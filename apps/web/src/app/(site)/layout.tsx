@@ -43,11 +43,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </div>
       <header className="sticky top-0 z-20 border-b-[3px] border-teal bg-white">
         <div className="wrap flex flex-wrap items-center justify-between gap-3 py-4">
-          <Link href="/" className="leading-tight">
-            <span className="block text-xl font-semibold tracking-tight text-navy">
-              Learning <span className="text-brand">Connect</span>
-            </span>
-            <span className="block text-xs font-medium text-ink/60">Construction</span>
+          <Link href="/" aria-label={`${settings.siteName} home`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto sm:h-14" />
           </Link>
           <nav className="flex flex-wrap items-center gap-x-7 gap-y-2 text-[15px] font-semibold text-ink">
             {nav.map((l, i) =>
@@ -66,7 +64,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <footer className="border-t-4 border-teal bg-bar text-white/80">
         <div className="wrap grid gap-8 py-12 md:grid-cols-3">
           <div>
-            <p className="text-lg font-semibold text-white">{settings.siteName}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/lcc_logo.png" alt={settings.siteName} className="h-14 w-auto" />
+            <p className="mt-4 text-lg font-semibold text-white">{settings.siteName}</p>
             <p className="mt-3 text-sm">{settings.address}</p>
           </div>
           <div className="text-sm">
