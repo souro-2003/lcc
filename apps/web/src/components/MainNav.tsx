@@ -57,7 +57,7 @@ export default function MainNav({ groups }: { groups: MenuGroup[] }) {
               href={g.href}
               aria-expanded={isOpen}
               aria-haspopup="true"
-              className={`relative flex items-center gap-1.5 px-3.5 text-[15px] font-semibold transition-colors xl:px-4 ${
+              className={`relative flex items-center gap-1.5 whitespace-nowrap px-3 text-[15px] font-semibold transition-colors xl:px-4 ${
                 active || isOpen ? "text-brand" : "text-ink hover:text-brand"
               }`}
             >

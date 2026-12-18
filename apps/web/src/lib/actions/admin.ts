@@ -145,17 +145,17 @@ export async function saveSettings(fd: FormData) {
 
 export async function updateBooking(fd: FormData) {
   await admin(`/admin/bookings/${id(fd)}`, "PATCH", fields(fd));
-  redirect(`/admin/bookings/${id(fd)}?saved=1`);
+  redirect(`/admin/bookings/${id(fd)}?saved=${Date.now()}`);
 }
 
 export async function recordPayment(fd: FormData) {
   await admin(`/admin/bookings/${id(fd)}/payment`, "POST", fields(fd));
-  redirect(`/admin/bookings/${id(fd)}`);
+  redirect(`/admin/bookings/${id(fd)}?saved=${Date.now()}`);
 }
 
 export async function setBookingCancelled(fd: FormData) {
   await admin(`/admin/bookings/${id(fd)}/cancel`, "POST");
-  redirect(`/admin/bookings/${id(fd)}`);
+  redirect(`/admin/bookings/${id(fd)}?saved=${Date.now()}`);
 }
 
 export async function deleteBooking(fd: FormData) {

@@ -54,7 +54,7 @@ export default function BookingTable({ rows }: { rows: Row[] }) {
               <td className="td whitespace-nowrap">{gbp(b.amountPaidPence)}</td>
               <td className="td"><span className={`badge whitespace-nowrap ${STATUS_STYLE[b.status]}`}>{STATUS_LABEL[b.status]}</span></td>
               <td className="td">{b.contacted ? "Yes" : "No"}</td>
-              <td className="td"><Link href={`/admin/bookings/${b.id}`} className="btn-outline btn-sm">Open</Link></td>
+              <td className="td"><Link href={`/admin/bookings/${b.id}`} prefetch={false} className="btn-outline btn-sm">Open</Link></td>
             </tr>
           ))}
         </tbody>

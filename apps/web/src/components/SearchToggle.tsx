@@ -20,7 +20,7 @@ export default function SearchToggle() {
 
   return (
     <>
-      <form action="/courses" role="search" className="group hidden h-11 w-full max-w-[380px] border border-line bg-[#f5f8fa] transition-colors focus-within:border-brand focus-within:bg-white hover:border-brand/50 xl:flex">
+      <form action="/courses" role="search" className="group hidden h-11 min-w-0 flex-1 max-w-[380px] border border-line bg-[#f5f8fa] transition-colors focus-within:border-brand focus-within:bg-white hover:border-brand/50 xl:flex">
         <label htmlFor="header-search" className="sr-only">Search courses</label>
         <span className="flex w-10 shrink-0 items-center justify-center text-teal group-focus-within:text-brand" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" strokeLinecap="round" /></svg>
@@ -28,7 +28,7 @@ export default function SearchToggle() {
         <input
           id="header-search"
           name="q"
-          placeholder="Search courses, e.g. SMSTS"
+          placeholder="Search courses"
           className="min-w-0 flex-1 bg-transparent pr-2 text-sm text-ink outline-none placeholder:text-ink/45"
         />
         <button className="shrink-0 bg-brand/10 px-4 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white">Search</button>

@@ -91,7 +91,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto bg-navy px-3 py-2 sm:h-[52px]" />
           </Link>
           <MainNav groups={menu} />
-          <div className="ml-auto flex flex-1 items-center justify-end gap-2.5">
+          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2.5 pl-2">
             <SearchToggle />
             {wa ? (
               <a
@@ -100,12 +100,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 rel="noreferrer"
                 aria-label="Chat with us on WhatsApp"
                 title="Chat with us on WhatsApp"
-                className="flex h-11 w-11 items-center justify-center bg-[#25d366] text-white transition-opacity hover:opacity-90"
+                className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#25d366] text-white transition-opacity hover:opacity-90"
               >
                 <WhatsAppIcon className="h-6 w-6" />
               </a>
             ) : null}
-            <Link href={bookLink.href} className="btn btn-sm hidden min-h-[44px] sm:inline-flex">{bookLink.label}</Link>
+            <Link href={bookLink.href} className="btn btn-sm hidden min-h-[44px] shrink-0 whitespace-nowrap sm:inline-flex">{bookLink.label}</Link>
             <MobileMenu groups={menu} />
           </div>
         </div>
