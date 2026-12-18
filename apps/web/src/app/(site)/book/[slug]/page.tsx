@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import JsonLd from "@/components/JsonLd";
+import { SITE_URL } from "@/lib/settings";
 import { notFound } from "next/navigation";
 import { cached } from "@/lib/api";
 import { getSite } from "@/lib/settings";
@@ -12,6 +16,19 @@ export const revalidate = 60;
 // Built on first visit, then served from cache.
 export function generateStaticParams() {
   return [];
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const course = await cached<Course | null>(`/public/courses/${encodeURIComponent(slug)}`, null);
+  if (!course) return { title: "Course not found" };
+  const where = course.location ? ` ${course.location}.` : "";
+  return {
+    title: `${course.title} - Book Online from ${gbp(course.pricePence)}`,
+    description: (course.summary || `${course.title}.`) + where + " Book in two minutes, no account needed.",
+    alternates: { canonical: `/book/${course.slug}` },
+    openGraph: course.imageUrl ? { images: [course.imageUrl] } : undefined,
+  };
 }
 
 export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -43,7 +60,28 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
 
   return (
     <div className="bg-soft">
-    <div className="wrap grid gap-8 py-10 lg:grid-cols-2">
+    <div className="wrap pt-6">
+      <Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.title }]} />
+    </div>
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "Course",
+        name: course.title,
+        description: course.summary || course.title,
+        url: `${SITE_URL}/book/${course.slug}`,
+        ...(course.imageUrl ? { image: course.imageUrl.startsWith("/") ? SITE_URL + course.imageUrl : course.imageUrl } : {}),
+        provider: { "@type": "Organization", name: site.settings.siteName, sameAs: SITE_URL },
+        offers: { "@type": "Offer", price: (course.pricePence / 100).toFixed(2), priceCurrency: "GBP", availability: "https://schema.org/InStock", category: "Paid", url: `${SITE_URL}/book/${course.slug}` },
+        hasCourseInstance: {
+          "@type": "CourseInstance",
+          courseMode: course.type === "CLASSROOM" ? "Onsite" : "Online",
+          ...(course.location ? { location: course.location } : {}),
+          ...(course.duration ? { courseWorkload: course.duration } : {}),
+        },
+      }}
+    />
+    <div className="wrap grid gap-8 py-8 lg:grid-cols-2">
       <section>
         {course.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -96,6 +134,18 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
             policies={policies}
           />
         </Suspense>
+        <ul className="mt-4 grid gap-3 text-sm text-ink/80 sm:grid-cols-3">
+          {["Secure card payment", "Booking reference straight away", "No account or password"].map((t) => (
+            <li key={t} className="flex items-center gap-2 border border-line bg-white px-3 py-2.5">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-teal" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              {t}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-ink/70">
+          Prefer to book by phone? Call{" "}
+          <a href={`tel:${site.settings.phone1.replace(/\s/g, "")}`} className="link">{site.settings.phone1}</a>, {site.settings.hours}.
+        </p>
       </section>
     </div>
     </div>

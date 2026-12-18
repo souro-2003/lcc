@@ -17,6 +17,13 @@ export const DEFAULT_SETTINGS = {
     "Home | /\nCITB Courses | /courses?category=CITB\nNVQ | /courses?category=NVQ\nFirst Aid | /courses?category=FIRST_AID\nApply CSCS Card | /cscs-cards",
   cardsIntro:
     "Here are the CSCS cards you can apply for. You need the right qualification, or proof you are registered for it, for the card you choose. Most cards also need a pass in the CITB Health, Safety and Environment test within the last two years. Open Know more on any card to see what applies.",
+  whatsapp: "447417479393",
+  seoDescription:
+    "Book CSCS cards, CITB SMSTS and SSSTS, the CITB HS&E test and first aid courses in London. Classroom in Southall or live online. No account needed, pay in full or by deposit.",
+  whyPoints:
+    "CITB approved centre | Site safety training delivered to CITB standards.\nNo account needed | One short form, then pay securely online.\nPay your way | Pay in full, or secure your place with a deposit where offered.\nLearn how it suits you | Classroom in Southall, live online or self paced.",
+  faqs:
+    "Do I need to create an account to book? | No. Enter your name, email and mobile, then pay. That is all.\nCan I pay a deposit? | Yes, on any course that shows a deposit price. Pay the deposit today and the rest later from the link we send you.\nWhere are classroom courses held? | At our training centre in Southall, West London. The full address is at the bottom of every page.\nCan I do the course online? | Many courses run live on Zoom, so you can join from anywhere in the UK. Look for Online on the course card.\nHow do I get my CSCS card? | Most cards need the right qualification and a pass in the CITB Health, Safety and Environment test within the last two years. Use the card finder on our Apply CSCS Card page to see what you need.\nWhat should I bring on the day? | Bring valid photo ID. Each course page lists anything else you need.\nI started a booking but did not finish. What now? | Your details are saved. Call or WhatsApp us and we will send you a link to finish where you left off.",
   phone1: "020 3745 5558",
   phone2: "07417 479393",
   email: "",
@@ -39,6 +46,10 @@ export const SETTING_LABELS: Record<keyof Settings, string> = {
   partnerLogos: "Home page partner logos, one photo link per line",
   navLinks: "Top menu: one per line as Menu text | link",
   cardsIntro: "Apply CSCS Card page: introduction text",
+  whatsapp: "WhatsApp number in international form without + (for example 447417479393)",
+  seoDescription: "Google description for the home page",
+  whyPoints: "Home page trust points, one per line as Title | text",
+  faqs: "Home page questions, one per line as Question | Answer",
   phone1: "Phone number 1",
   phone2: "Phone number 2",
   email: "Contact email",
@@ -69,6 +80,19 @@ export function parseTiles(text: string) {
     })
     .filter((t) => t.label && t.href && t.image && (t.href.startsWith("/") || /^https?:\/\//.test(t.href)));
 }
+
+// Turns "Title | text" lines into pairs (used for trust points and questions).
+export function parsePairs(text: string) {
+  return (text ?? "")
+    .split("\n")
+    .map((line) => {
+      const [title, ...rest] = line.split("|");
+      return { title: title.trim(), text: rest.join("|").trim() };
+    })
+    .filter((p) => p.title && p.text);
+}
+
+export const SITE_URL = (process.env.SITE_URL ?? "https://learningconnectconstruction.co.uk").replace(/\/$/, "");
 
 // Settings and policy page links. Cached, and refreshed the moment the admin saves a change.
 export async function getSite() {

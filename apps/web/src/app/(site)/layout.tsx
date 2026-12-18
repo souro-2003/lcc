@@ -1,19 +1,43 @@
 import Link from "next/link";
-import { getSite, parseLinks } from "@/lib/settings";
+import { cached } from "@/lib/api";
+import { getSite, parseLinks, SITE_URL } from "@/lib/settings";
+import type { Course } from "@/lib/types";
+import JsonLd from "@/components/JsonLd";
+import MobileMenu from "@/components/MobileMenu";
 import { gbp } from "@/lib/pricing";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const site = await getSite();
+  const [site, courses] = await Promise.all([getSite(), cached<Course[]>("/public/courses", [])]);
   const settings = site.settings;
   const pages = site.pages.filter((p) => p.showInFooter);
   const nav = parseLinks(settings.navLinks);
   const tel = (n: string) => `tel:${n.replace(/\s/g, "")}`;
+  const wa = settings.whatsapp ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}` : "";
+  const bookLink = nav.length ? nav[nav.length - 1] : { label: "Book now", href: "/courses" };
 
   const promo = site.promo;
   const saving = promo ? (promo.type === "PERCENT" ? `${promo.value}% off` : `${gbp(promo.value)} off`) : "";
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col pb-16 lg:pb-0">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-3 focus:text-navy">
+        Skip to main content
+      </a>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": ["EducationalOrganization", "LocalBusiness"],
+          name: settings.siteName,
+          url: SITE_URL,
+          logo: `${SITE_URL}/lcc_logo.png`,
+          image: `${SITE_URL}/images/hero.jpg`,
+          telephone: settings.phone1,
+          ...(settings.email ? { email: settings.email } : {}),
+          address: { "@type": "PostalAddress", streetAddress: settings.address, addressLocality: "Southall", addressRegion: "London", addressCountry: "GB" },
+          areaServed: ["London", "United Kingdom"],
+          priceRange: "££",
+        }}
+      />
       {settings.announcement ? (
         <div className="bg-neutral/40 px-4 py-2 text-center text-sm font-medium text-navy">{settings.announcement}</div>
       ) : null}
@@ -26,11 +50,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <div className="bg-bar text-white">
         <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2 text-sm">
           <span className="flex flex-wrap items-center gap-x-5 font-medium">
-            <span className="text-neutral">Toll Free</span>
+            <span className="hidden text-neutral sm:inline">{settings.hours}</span>
             {settings.phone1 ? <a href={tel(settings.phone1)} className="hover:underline">{settings.phone1}</a> : null}
             {settings.phone2 ? <a href={tel(settings.phone2)} className="hover:underline">{settings.phone2}</a> : null}
           </span>
-          <form action="/courses" className="flex items-center gap-2">
+          <form action="/courses" role="search" className="hidden items-center gap-2 md:flex">
             <input
               name="q"
               aria-label="Search courses"
@@ -42,12 +66,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </div>
       </div>
       <header className="sticky top-0 z-20 border-b-[3px] border-teal bg-white">
-        <div className="wrap flex flex-wrap items-center justify-between gap-3 py-4">
+        <div className="wrap relative flex items-center justify-between gap-3 py-3 lg:py-4">
           <Link href="/" aria-label={`${settings.siteName} home`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/lcc_logo.png" alt={settings.siteName} className="h-14 w-auto bg-navy px-4 py-2 sm:h-16" />
+            <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto bg-navy px-3 py-2 sm:h-16 sm:px-4" />
           </Link>
-          <nav className="flex flex-wrap items-center gap-x-7 gap-y-2 text-[15px] font-semibold text-ink">
+          <nav aria-label="Main" className="hidden items-center gap-x-7 text-[15px] font-semibold text-ink lg:flex">
             {nav.map((l, i) =>
               i === nav.length - 1 ? (
                 <Link key={l.href + l.label} href={l.href} className="btn btn-sm">{l.label}</Link>
@@ -56,13 +80,46 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               )
             )}
           </nav>
+          <MobileMenu links={[...nav, { label: "All courses", href: "/courses" }]} />
         </div>
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main id="main" className="flex-1">{children}</main>
+
+      {/* Phones: always one tap from calling or booking */}
+      <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-white text-sm font-semibold lg:hidden">
+        <a href={tel(settings.phone1)} className="flex flex-col items-center gap-1 py-2.5 text-navy">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" strokeLinejoin="round" /></svg>
+          Call
+        </a>
+        {wa ? (
+          <a href={wa} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1 border-x border-line py-2.5 text-navy">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11 11 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z" /></svg>
+            WhatsApp
+          </a>
+        ) : <span className="border-x border-line" />}
+        <a href={bookLink.href} className="flex flex-col items-center justify-center gap-1 bg-action py-2.5 text-white">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12l5 5L20 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          {bookLink.label}
+        </a>
+      </div>
+
+      {/* Larger screens: WhatsApp button in the corner */}
+      {wa ? (
+        <a
+          href={wa}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Chat with us on WhatsApp"
+          className="fixed bottom-6 right-6 z-30 hidden items-center gap-2 bg-navy px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-brand lg:flex"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z" /></svg>
+          Questions? WhatsApp us
+        </a>
+      ) : null}
 
       <footer className="border-t-4 border-teal bg-bar text-white/80">
-        <div className="wrap grid gap-8 py-12 md:grid-cols-3">
+        <div className="wrap grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/lcc_logo.png" alt={settings.siteName} className="h-14 w-auto" />
@@ -74,14 +131,24 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <ul className="mt-3 space-y-1">
               {settings.phone1 ? <li><a href={tel(settings.phone1)} className="hover:text-white">{settings.phone1}</a></li> : null}
               {settings.phone2 ? <li><a href={tel(settings.phone2)} className="hover:text-white">{settings.phone2}</a></li> : null}
+              {wa ? <li><a href={wa} target="_blank" rel="noreferrer" className="hover:text-white">WhatsApp us</a></li> : null}
               {settings.email ? <li><a href={`mailto:${settings.email}`} className="hover:text-white">{settings.email}</a></li> : null}
               <li>{settings.hours}</li>
+            </ul>
+          </div>
+          <div className="text-sm">
+            <p className="font-semibold text-white">Popular courses</p>
+            <ul className="mt-3 space-y-1">
+              {courses.slice(0, 7).map((c) => (
+                <li key={c.id}><Link href={`/book/${c.slug}`} className="hover:text-white">{c.title}</Link></li>
+              ))}
             </ul>
           </div>
           <div className="text-sm">
             <p className="font-semibold text-white">Information</p>
             <ul className="mt-3 space-y-1">
               <li><Link href="/courses" className="hover:text-white">All courses</Link></li>
+              <li><Link href="/cscs-cards" className="hover:text-white">CSCS card types</Link></li>
               {pages.map((p) => (
                 <li key={p.id}><Link href={`/policies/${p.slug}`} className="hover:text-white">{p.title}</Link></li>
               ))}

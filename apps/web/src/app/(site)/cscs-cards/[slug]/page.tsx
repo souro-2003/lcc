@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cached } from "@/lib/api";
@@ -13,6 +15,17 @@ export const revalidate = 60;
 // Built on first visit, then served from cache.
 export function generateStaticParams() {
   return [];
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const card = await cached<CscsCard | null>(`/public/cards/${encodeURIComponent(slug)}`, null);
+  if (!card) return { title: "Card not found" };
+  return {
+    title: `${card.title}: Who Needs It, Validity and How to Apply`,
+    description: `${card.summary}${card.validity ? ` Valid for ${card.validity}.` : ""} Check what you need and apply online in London.`,
+    alternates: { canonical: `/cscs-cards/${card.slug}` },
+  };
 }
 
 export default async function CscsCardPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -34,7 +47,7 @@ export default async function CscsCardPage({ params }: { params: Promise<{ slug:
   return (
     <div className="bg-soft">
       <div className="wrap py-10">
-        <Link href="/cscs-cards" className="link text-sm">Back to all card types</Link>
+        <Breadcrumbs items={[{ label: "CSCS card types", href: "/cscs-cards" }, { label: card.title }]} />
         <div className="mt-6 grid gap-10 lg:grid-cols-2">
           <section>
             <div className="grid items-center gap-6 sm:grid-cols-2">

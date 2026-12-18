@@ -1,0 +1,24 @@
+import type { MetadataRoute } from "next";
+import { cached } from "@/lib/api";
+import { getSite, SITE_URL } from "@/lib/settings";
+import type { Course, CscsCard } from "@/lib/types";
+
+export const revalidate = 3600;
+
+// Every public page, so Google finds new courses and cards as soon as the admin adds them.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [courses, cards, site] = await Promise.all([
+    cached<Course[]>("/public/courses", []),
+    cached<CscsCard[]>("/public/cards", []),
+    getSite(),
+  ]);
+  const now = new Date();
+  return [
+    { url: `${SITE_URL}/`, lastModified: now, priority: 1 },
+    { url: `${SITE_URL}/courses`, lastModified: now, priority: 0.9 },
+    { url: `${SITE_URL}/cscs-cards`, lastModified: now, priority: 0.9 },
+    ...courses.map((c) => ({ url: `${SITE_URL}/book/${c.slug}`, lastModified: now, priority: 0.8 })),
+    ...cards.map((c) => ({ url: `${SITE_URL}/cscs-cards/${c.slug}`, lastModified: now, priority: 0.7 })),
+    ...site.pages.map((p) => ({ url: `${SITE_URL}/policies/${p.slug}`, lastModified: now, priority: 0.3 })),
+  ];
+}

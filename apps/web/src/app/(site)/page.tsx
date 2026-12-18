@@ -1,25 +1,35 @@
 import Link from "next/link";
 import { cached } from "@/lib/api";
-import { getSite, parseLinks, parseTiles } from "@/lib/settings";
-import type { Course } from "@/lib/types";
+import type { Metadata } from "next";
+import { getSite, parsePairs, parseLinks, parseTiles } from "@/lib/settings";
+import type { Course, CscsCard } from "@/lib/types";
+import CardFinder from "@/components/CardFinder";
+import JsonLd from "@/components/JsonLd";
+import MapPanel from "@/components/MapPanel";
 import { TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
 import CourseCard from "@/components/CourseCard";
-
-const WHY = [
-  ["No account needed", "Fill in one short form and you are done."],
-  ["Pay your way", "Pay in full, or secure your place with a deposit where offered."],
-  ["Learn how it suits you", "Classroom, live online or self paced courses."],
-];
 
 // Served from cache. Refreshed every minute and straight after any admin change.
 export const revalidate = 60;
 
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getSite();
+  return { description: settings.seoDescription, alternates: { canonical: "/" } };
+}
+
 export default async function HomePage() {
-  const [site, allCourses] = await Promise.all([getSite(), cached<Course[]>("/public/courses", [])]);
+  const [site, allCourses, cards] = await Promise.all([
+    getSite(),
+    cached<Course[]>("/public/courses", []),
+    cached<CscsCard[]>("/public/cards", []),
+  ]);
   const settings = site.settings;
   const courses = allCourses.slice(0, 6);
   const policies = site.pages.filter((p) => p.showAtBooking);
   const tiles = parseTiles(settings.homeTiles);
+  const WHY = parsePairs(settings.whyPoints).map((p) => [p.title, p.text]);
+  const faqs = parsePairs(settings.faqs);
+  const tel = (n: string) => `tel:${n.replace(/\s/g, "")}`;
   const logos = (settings.partnerLogos ?? "").split("\n").map((l) => l.trim()).filter((l) => l.startsWith("/") || /^https?:\/\//.test(l));
 
   return (
@@ -54,7 +64,7 @@ export default async function HomePage() {
             <div className="relative mr-4 mb-4">
               <div className="absolute -bottom-4 -right-4 h-full w-full bg-teal" aria-hidden="true" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={settings.heroImage} alt="Construction training" className="relative h-72 w-full object-cover sm:h-[440px]" />
+              <img src={settings.heroImage} alt="Construction site safety training" fetchPriority="high" className="relative h-72 w-full object-cover sm:h-[440px]" />
             </div>
           ) : (
             <div className="bg-teal p-8 sm:p-10">
@@ -74,7 +84,7 @@ export default async function HomePage() {
 
       {settings.heroImage ? (
         <section className="bg-teal">
-          <ul className="wrap grid gap-6 py-7 sm:grid-cols-3">
+          <ul className="wrap grid gap-6 py-7 sm:grid-cols-2 lg:grid-cols-4">
             {WHY.map(([title, text]) => (
               <li key={title} className="flex gap-4">
                 <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center bg-white text-navy">
@@ -99,10 +109,10 @@ export default async function HomePage() {
             {tiles.map((t) => (
               <Link key={t.href + t.label} href={t.href} className="group relative block h-72 overflow-hidden bg-navy">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <img src={t.image} alt={t.label} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <span
                   className="absolute inset-0"
-                  style={{ backgroundImage: "linear-gradient(180deg, rgba(25,61,104,0) 35%, rgba(25,61,104,0.92) 100%)" }}
+                  style={{ backgroundImage: "linear-gradient(180deg, rgba(25,61,104,0.45) 0%, rgba(25,61,104,0.6) 45%, rgba(25,61,104,0.95) 100%)" }}
                 />
                 <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-6 text-white">
                   <span className="text-2xl font-semibold">{t.label}</span>
@@ -155,6 +165,71 @@ export default async function HomePage() {
           ))}
         </div>
         </div>
+      </section>
+
+      {cards.length ? (
+        <section className="wrap mt-16 grid items-center gap-8 lg:grid-cols-2">
+          <div>
+            <h2 className="accent text-2xl font-semibold text-navy sm:text-3xl">Apply for your CSCS card with us</h2>
+            <p className="mt-5 text-lg leading-relaxed text-ink/70">
+              Tell us what you do and we will point you to the right card. Then book the test or course you need and apply, all
+              in one place.
+            </p>
+            <Link href="/cscs-cards" className="link mt-4 inline-block">See all {cards.length} card types</Link>
+          </div>
+          <CardFinder cards={cards.map((c) => ({ slug: c.slug, title: c.title, validity: c.validity, colour: c.colour }))} />
+        </section>
+      ) : null}
+
+      {faqs.length ? (
+        <section className="wrap mt-16">
+          <h2 className="accent text-2xl font-semibold text-navy sm:text-3xl">Questions people ask</h2>
+          <div className="mt-6 grid gap-x-8 lg:grid-cols-2">
+            {faqs.map((f) => (
+              <details key={f.title} className="group border-b border-line py-4">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-semibold text-navy [&::-webkit-details-marker]:hidden">
+                  {f.title}
+                  <span className="mt-0.5 text-xl leading-none text-brand group-open:rotate-45" aria-hidden="true">+</span>
+                </summary>
+                <p className="mt-3 text-[15px] leading-relaxed text-ink/70">{f.text}</p>
+              </details>
+            ))}
+          </div>
+          <JsonLd
+            data={{
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.title, acceptedAnswer: { "@type": "Answer", text: f.text } })),
+            }}
+          />
+        </section>
+      ) : null}
+
+      <section className="wrap mt-16 grid border border-line lg:grid-cols-2">
+        <div className="bg-navy p-8 text-white sm:p-10">
+          <h2 className="text-2xl font-semibold sm:text-3xl">Visit our training centre</h2>
+          <p className="mt-4 text-white/85">{settings.address}</p>
+          <dl className="mt-6 space-y-3 text-sm">
+            <div><dt className="text-neutral">Phone lines open</dt><dd className="font-semibold">{settings.hours}</dd></div>
+            <div>
+              <dt className="text-neutral">Call us</dt>
+              <dd className="font-semibold">
+                {[settings.phone1, settings.phone2].filter(Boolean).map((n, i) => (
+                  <span key={n}>{i > 0 ? " or " : ""}<a href={tel(n)} className="hover:underline">{n}</a></span>
+                ))}
+              </dd>
+            </div>
+          </dl>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href={tel(settings.phone1)} className="inline-flex min-h-[47px] items-center bg-white px-6 font-semibold text-navy hover:bg-neutral">Call now</a>
+            {settings.whatsapp ? (
+              <a href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[47px] items-center border border-white/60 px-6 font-semibold text-white hover:bg-white/10">
+                WhatsApp us
+              </a>
+            ) : null}
+          </div>
+        </div>
+        <MapPanel address={settings.address} />
       </section>
 
       {logos.length ? (

@@ -10,6 +10,12 @@ export function generateStaticParams() {
   return [];
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const page = await cached<ContentPage | null>(`/public/pages/${encodeURIComponent(slug)}`, null);
+  return { title: page?.title ?? "Page", alternates: { canonical: `/policies/${slug}` } };
+}
+
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const page = await cached<ContentPage | null>(`/public/pages/${encodeURIComponent(slug)}`, null, true);

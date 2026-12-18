@@ -1,13 +1,25 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "./globals.css";
+import { SITE_URL } from "@/lib/settings";
 
 export const metadata: Metadata = {
-  title: "Learning Connect Construction | CSCS Cards, CITB Courses, First Aid",
-  description: "Book your CSCS Green Card course, CITB courses and first aid training online in minutes.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "CSCS Cards, CITB Courses and First Aid Training in London | Learning Connect Construction",
+    template: "%s | Learning Connect Construction",
+  },
+  description:
+    "Book CSCS cards, CITB SMSTS and SSSTS, the CITB HS&E test and first aid courses in London. Classroom in Southall or live online. No account needed.",
+  openGraph: { type: "website", locale: "en_GB", siteName: "Learning Connect Construction", images: ["/images/hero.jpg"] },
+  twitter: { card: "summary_large_image" },
+  icons: { icon: "/lcc_logo.png" },
+  formatDetection: { telephone: true },
 };
+
+export const viewport: Viewport = { themeColor: "#193d68" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

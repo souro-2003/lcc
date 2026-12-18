@@ -3,10 +3,15 @@ import { cached } from "@/lib/api";
 import { getSite } from "@/lib/settings";
 import type { CscsCard } from "@/lib/types";
 import CardVisual from "@/components/CardVisual";
+import CardFinder from "@/components/CardFinder";
 
 export const revalidate = 60;
 
-export const metadata = { title: "Apply for a CSCS Card | Learning Connect Construction" };
+export const metadata = {
+  title: "Apply for a CSCS Card in London: All Card Types Explained",
+  description: "Green, blue, gold, black, red and white CSCS cards explained: who each card is for, how long it lasts and what you need. Find your card and apply online.",
+  alternates: { canonical: "/cscs-cards" },
+};
 
 export default async function CscsCardsPage() {
   const [cards, site] = await Promise.all([cached<CscsCard[]>("/public/cards", []), getSite()]);
@@ -37,6 +42,12 @@ export default async function CscsCardsPage() {
           ) : null}
         </div>
       </section>
+
+      {cards.length ? (
+        <section className="wrap -mt-8 relative z-10">
+          <CardFinder cards={cards.map((c) => ({ slug: c.slug, title: c.title, validity: c.validity, colour: c.colour }))} />
+        </section>
+      ) : null}
 
       {groups.map((g) => (
         <section key={g} id={g.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="wrap mt-14 scroll-mt-28">
