@@ -66,14 +66,14 @@ export default function TrustIcons({ points }: { points: { title: string; text: 
   const cols = points.length >= 5 ? "lg:grid-cols-5" : points.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3";
   return (
     <section aria-label="Why book with us" className="border-b border-line bg-[#f7f9fb]">
-      <ul className={`wrap grid gap-x-8 gap-y-12 py-14 sm:grid-cols-2 ${cols}`}>
+      <ul className={`wrap grid grid-cols-2 gap-x-5 gap-y-10 py-12 sm:gap-x-8 sm:gap-y-12 sm:py-14 ${cols}`}>
         {points.map((p, i) => {
           const icon = ICONS.find((x) => x.match.test(p.title))?.icon ?? FALLBACK;
           return (
             <li key={p.title + i} data-reveal className="group flex flex-col items-center px-2 text-center">
               <svg
                 viewBox="0 0 48 48"
-                className="h-14 w-14 transition-transform duration-300 group-hover:-translate-y-1"
+                className="h-16 w-16 transition-transform duration-300 group-hover:-translate-y-1"
                 fill="none"
                 strokeWidth="2.2"
                 strokeLinecap="round"
@@ -81,10 +81,10 @@ export default function TrustIcons({ points }: { points: { title: string; text: 
                 aria-hidden="true"
               >
                 <g stroke="#0065bd">{icon.main}</g>
-                <g stroke="#78a2a7" strokeWidth="2.6">{icon.accent}</g>
+                <g stroke="#5f8c92" strokeWidth="3">{icon.accent}</g>
               </svg>
-              <h3 className="mt-6 text-lg font-semibold text-navy">{p.title}</h3>
-              <p className="mt-2 max-w-[300px] text-[15px] leading-relaxed text-ink/70">{p.text}</p>
+              <h3 className="mt-5 text-base font-semibold text-navy sm:mt-6 sm:text-lg">{p.title}</h3>
+              <p className="mt-2 max-w-[300px] text-sm leading-relaxed text-ink/70 sm:text-[15px]">{p.text}</p>
             </li>
           );
         })}
