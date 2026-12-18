@@ -290,7 +290,7 @@ export class AdminService {
     const before = await this.db.setting.findMany({ select: { value: true } });
     await this.db.$transaction(
       Object.keys(DEFAULT_SETTINGS).map((key) => {
-        const value = clean(body[key], 1000);
+        const value = clean(body[key], 10000);
         return this.db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
       })
     );

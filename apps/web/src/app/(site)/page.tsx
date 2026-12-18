@@ -6,10 +6,11 @@ import type { Course, CscsCard } from "@/lib/types";
 import CardFinder from "@/components/CardFinder";
 import JsonLd from "@/components/JsonLd";
 import MapPanel from "@/components/MapPanel";
-import { TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
+import { CATEGORY_LABEL, gbp, savingPence, TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
 import CourseCard from "@/components/CourseCard";
 import PhotoTile from "@/components/PhotoTile";
 import TrustIcons from "@/components/TrustIcons";
+import HeroSlider, { type HeroSlide } from "@/components/HeroSlider";
 
 // Which courses show as quick links on each photo tile, and the text used when admin gives none
 const TILE_CATEGORY: Record<string, string> = { "/citb-courses": "CITB", "/cscs-cards": "CSCS", "/first-aid": "FIRST_AID", "/nvq": "NVQ" };
@@ -44,63 +45,62 @@ export default async function HomePage() {
   const courses = allCourses.slice(0, 6);
   const policies = site.pages.filter((p) => p.showAtBooking);
   const tiles = parseTiles(settings.homeTiles);
-  const WHY = parsePairs(settings.whyPoints).map((p) => [p.title, p.text]);
   const faqs = parsePairs(settings.faqs);
   const steps = parsePairs(settings.homeSteps).map((p, i) => [String(i + 1), p.title, p.text]);
   const tel = (n: string) => `tel:${n.replace(/\s/g, "")}`;
+  // Home banner slides: the main hero first, then the admin's own slides, or courses on offer
+  // and popular courses with a photo when no slides are set
+  const heroLinks = parseLinks(settings.heroButtons);
+  const policyNote = policies.length ? (
+    <p>
+      Please read our{" "}
+      {policies.map((p, i) => (
+        <span key={p.id}>
+          {i > 0 ? (i === policies.length - 1 ? " and " : ", ") : ""}
+          <Link href={`/policies/${p.slug}`} className="link">{p.title}</Link>
+        </span>
+      ))}{" "}
+      before you book.
+    </p>
+  ) : null;
+  const mainSlide: HeroSlide = {
+    tag: "CSCS",
+    kicker: settings.heroKicker,
+    title: settings.heroTitle,
+    text: settings.heroSubtitle,
+    image: settings.heroImage,
+    cta: heroLinks[0] ?? { label: "See all courses", href: "/courses" },
+    more: heroLinks.slice(1),
+    note: policyNote,
+  };
+  const ownSlides: HeroSlide[] = (settings.heroSlides ?? "")
+    .split("\n")
+    .map((line) => line.split("|").map((part) => part.trim()))
+    .filter(([title, , label, href]) => title && label && href && (href.startsWith("/") || /^https?:\/\//.test(href)))
+    .map(([title, text, label, href, image]) => ({ tag: "", kicker: "Learning Connect", title, text: text ?? "", image: image ?? "", cta: { label, href } }));
+  const courseSlides: HeroSlide[] = [...allCourses.filter((c) => savingPence(c) > 0), ...allCourses]
+    .filter((c, i, list) => c.imageUrl && list.findIndex((x) => x.id === c.id) === i)
+    .slice(0, 3)
+    .map((c) => {
+      const save = savingPence(c);
+      return {
+        tag: c.category === "OTHER" ? "" : CATEGORY_LABEL[c.category] ?? "",
+        kicker: save ? `Offer: save ${gbp(save)}` : `${TYPE_LABEL[c.type] ?? ""} course`,
+        title: c.title.replace(/\s*\(.*\)$/, ""),
+        text: c.summary || `${[c.duration, c.location].filter(Boolean).join(", ")}`,
+        image: c.imageUrl,
+        cta: { label: save ? `Book now for ${gbp(c.pricePence)}` : `Book now from ${gbp(c.pricePence)}`, href: `/book/${c.slug}` },
+        more: [{ label: "View details", href: `/book/${c.slug}` }],
+      };
+    });
+  const slides = [mainSlide, ...(ownSlides.length ? ownSlides : courseSlides)].slice(0, 6);
   const logos = (settings.partnerLogos ?? "").split("\n").map((l) => l.trim()).filter((l) => l.startsWith("/") || /^https?:\/\//.test(l));
 
   return (
     <>
-      <section className="border-b border-line bg-hero">
-        <div className="wrap grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
-          <div>
-            <p className="text-sm font-semibold text-brand">{settings.heroKicker}</p>
-            <h1 className="mt-3 text-4xl font-semibold leading-[1.1] text-navy sm:text-[56px]">{settings.heroTitle}</h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink/70">{settings.heroSubtitle}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {parseLinks(settings.heroButtons).map((b, i) => (
-                <Link key={b.href + b.label} href={b.href} className={i === 0 ? "btn" : "btn-outline"}>
-                  {b.label}
-                </Link>
-              ))}
-            </div>
-            {policies.length ? (
-              <p className="mt-6 text-sm text-ink/60">
-                Please read our{" "}
-                {policies.map((p, i) => (
-                  <span key={p.id}>
-                    {i > 0 ? (i === policies.length - 1 ? " and " : ", ") : ""}
-                    <Link href={`/policies/${p.slug}`} className="link">{p.title}</Link>
-                  </span>
-                ))}{" "}
-                before you book.
-              </p>
-            ) : null}
-          </div>
-          {settings.heroImage ? (
-            <div className="relative mr-4 mb-4">
-              <div className="absolute -bottom-4 -right-4 h-full w-full bg-teal" aria-hidden="true" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={settings.heroImage} alt="Construction site safety training" fetchPriority="high" className="relative w-full object-cover" style={{ aspectRatio: "2 / 1" }} />
-            </div>
-          ) : (
-            <div className="bg-teal p-8 sm:p-10">
-              <p className="text-sm font-semibold text-navy">Why book with us</p>
-              <ul className="mt-5 space-y-5">
-                {WHY.map(([title, text]) => (
-                  <li key={title}>
-                    <span className="block font-semibold text-ink">{title}</span>
-                    <span className="block text-[15px] text-ink/80">{text}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      </section>
+      <HeroSlider slides={slides} />
 
-      {settings.heroImage ? <TrustIcons points={parsePairs(settings.whyPoints)} /> : null}
+      <TrustIcons points={parsePairs(settings.whyPoints)} />
 
       {tiles.length ? (
         <section className="wrap mt-14">

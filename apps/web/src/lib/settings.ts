@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   heroButtons:
     "Book CSCS Green Card | /book/cscs-green-card-course\nApply for CSCS Card | /cscs-cards\nBook CITB HSE Test | /book/citb-hse-test\nSSSTS | /book/sssts-online\nSMSTS | /book/smsts-online",
   heroImage: "/images/hero.jpg",
+  heroSlides: "",
   homeTiles:
     "CITB Courses | /citb-courses | /images/tile-citb.jpg\nCSCS Cards | /cscs-cards | /images/tile-cscs.jpg\nFirst Aid | /first-aid | /images/tile-first-aid.jpg",
   partnerLogos: "/images/partner-1.jpg\n/images/partner-2.jpg\n/images/partner-3.jpg",
@@ -52,6 +53,8 @@ export const SETTING_LABELS: Record<keyof Settings, string> = {
   heroSubtitle: "Home banner: text under the title",
   heroButtons: "Home banner: buttons, one per line as Button text | link (the first one is the main blue button)",
   heroImage: "Home banner: photo link",
+  heroSlides:
+    "Home banner: extra slides, one per line as Title | short text | button text | link | photo link. Leave empty and the slider shows courses on offer and popular courses with a photo",
   homeTiles: "Home page photo tiles, one per line as Title | link | photo link | short text (optional)",
   partnerLogos: "Home page partner logos, one photo link per line",
   cardsIntro: "Apply CSCS Card page: introduction text",
