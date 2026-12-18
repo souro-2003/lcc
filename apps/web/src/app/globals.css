@@ -46,6 +46,6 @@ h3 {
   }
   /* Page width: uses nearly the full screen with a small margin each side */
   .wrap {
-    @apply mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[1800px] px-4 sm:px-6 lg:px-10;
   }
 }
