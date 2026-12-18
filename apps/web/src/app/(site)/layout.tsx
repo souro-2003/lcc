@@ -67,9 +67,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <StickyTop
         strip={offers.length ? <OffersStrip offers={offers} /> : null}
         header={
-      <header className="border-b border-brand/10">
+      <header className="border-b border-brand/15">
         <div className="wrap relative flex h-[76px] items-stretch gap-4">
-          <Link href="/" aria-label={`${settings.siteName} home`} className="flex shrink-0 items-center">
+          <Link href="/" aria-label={`${settings.siteName} home`} className="flex shrink-0 items-center outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto bg-navy px-3 py-2 sm:h-[52px]" />
           </Link>

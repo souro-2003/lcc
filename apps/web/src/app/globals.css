@@ -132,7 +132,7 @@ h3 {
 
 /* Header: slightly deeper blue tint at the top, lighter towards the offers strip */
 .site-top {
-  background-image: linear-gradient(180deg, #d9e7f4 0%, #eef4fa 62%, #f9fbfd 100%);
+  background-image: linear-gradient(180deg, #c7dbee 0%, #dde9f5 60%, #eef4fa 100%);
 }
 .strip-wrap {
   grid-template-rows: 1fr;
@@ -146,5 +146,5 @@ h3 {
   .strip-wrap { transition: none; }
 }
 .strip-wrap {
-  background-image: linear-gradient(180deg, #f6f9fc 0%, #ffffff 100%);
+  background-image: linear-gradient(180deg, #eef4fa 0%, #fbfdfe 100%);
 }

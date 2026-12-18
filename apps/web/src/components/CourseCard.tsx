@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { gbp, savingPence, TYPE_LABEL } from "@/lib/pricing";
 import { upcomingLabels } from "@/lib/dates";
+import ZoomText from "@/components/ZoomText";
 
 export type CardCourse = {
   slug: string;
@@ -50,7 +51,10 @@ export default function CourseCard({ course }: { course: CardCourse }) {
         </h3>
         {course.summary ? <p className="mt-2 text-sm text-ink/70">{course.summary}</p> : null}
         {course.duration || course.location ? (
-          <p className="mt-3 text-sm text-ink/60">{[course.duration, course.location].filter(Boolean).join(", ")}</p>
+          <p className="mt-3 flex flex-wrap items-center gap-x-1.5 text-sm text-ink/60">
+            {course.duration ? <span>{course.duration}{course.location ? "," : ""}</span> : null}
+            {course.location ? <ZoomText text={course.location} /> : null}
+          </p>
         ) : null}
         {nextDate ? <p className="mt-1 text-sm font-semibold text-navy">Next date: {nextDate}</p> : null}
 

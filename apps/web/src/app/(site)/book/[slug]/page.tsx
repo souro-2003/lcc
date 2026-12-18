@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ZoomText from "@/components/ZoomText";
 import { Suspense } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
@@ -51,7 +52,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     ["Course type", TYPE_LABEL[course.type]],
     ["Duration", course.duration],
     ["Where", course.location],
-    ["Price", gbp(course.pricePence)],
+    ["Price", course.wasPricePence && course.wasPricePence > course.pricePence ? `${gbp(course.pricePence)} (normally ${gbp(course.wasPricePence)})` : gbp(course.pricePence)],
     ["Deposit", deposit ? `${gbp(course.depositPence)} today, the rest later` : ""],
     ...(course.details ?? "").split("\n").map((line): [string, string] => {
       const [label, ...rest] = line.split("|");
@@ -111,7 +112,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
           {shownFacts.map(([label, value], n) => (
             <div key={label + n} className="flex gap-4 border-b border-line px-4 py-3 text-[15px] last:border-0">
               <dt className="-my-3 -ml-4 w-44 shrink-0 bg-neutral/60 px-4 py-3 font-semibold text-navy">{label}</dt>
-              <dd className="text-ink/80">{value}</dd>
+              <dd className="text-ink/80"><ZoomText text={value} /></dd>
             </div>
           ))}
         </dl>
