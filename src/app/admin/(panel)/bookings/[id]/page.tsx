@@ -1,0 +1,113 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+import { gbp, STATUS_LABEL } from "@/lib/pricing";
+import { STATUS_STYLE } from "@/components/BookingTable";
+import { deleteBooking, recordPayment, setBookingCancelled, updateBooking } from "@/lib/actions/admin";
+
+export default async function BookingDetail({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string }>;
+}) {
+  const { id } = await params;
+  const { saved } = await searchParams;
+  const b = await db.booking.findUnique({ where: { id }, include: { course: true } });
+  if (!b) notFound();
+
+  const base = (process.env.SITE_URL ?? "").replace(/\/$/, "");
+  const balance = Math.max(0, b.totalPence - b.amountPaidPence);
+  const unpaid = b.status === "LEAD" || b.status === "UNPAID";
+  const payLink = unpaid ? `${base}/book/${b.course.slug}?b=${b.id}` : b.status === "PARTIAL" ? `${base}/pay/${b.id}` : "";
+  const mail = `mailto:${b.email}?subject=${encodeURIComponent(`Your ${b.course.title} booking (${b.ref})`)}&body=${encodeURIComponent(
+    `Hi ${b.firstName},\n\nYou can finish your booking here:\n${payLink}\n\nLearning Connect Construction`
+  )}`;
+
+  const row = (label: string, value: React.ReactNode) => (
+    <div className="flex justify-between gap-4 border-b border-slate-100 py-2 text-sm last:border-0">
+      <dt className="text-slate-500">{label}</dt>
+      <dd className="text-right font-medium text-navy">{value || "Not given"}</dd>
+    </div>
+  );
+
+  return (
+    <div className="max-w-4xl space-y-6">
+      <Link href="/admin/bookings" className="text-sm font-semibold text-brand">Back to bookings</Link>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-bold text-navy">{b.firstName} {b.lastName}</h1>
+        <span className={`badge ${STATUS_STYLE[b.status]}`}>{STATUS_LABEL[b.status]}</span>
+      </div>
+      {saved ? <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Saved.</p> : null}
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <dl className="card">
+          {row("Reference", b.ref)}
+          {row("Email", <a className="text-brand underline" href={`mailto:${b.email}`}>{b.email}</a>)}
+          {row("Phone", <a href={`tel:${b.phone}`}>{b.phone}</a>)}
+          {row("Course", b.course.title)}
+          {row("Chosen date", b.preferredDate)}
+          {row("Started", b.createdAt.toLocaleString("en-GB", { timeZone: "Europe/London" }))}
+          {row("Marketing emails", b.marketingOk ? "Agreed" : "Not agreed")}
+        </dl>
+        <dl className="card">
+          {row("Course price", gbp(b.subtotalPence))}
+          {row("Coupon", b.couponCode)}
+          {row("Discount", gbp(b.discountPence))}
+          {row("Total", gbp(b.totalPence))}
+          {row("Payment choice", b.payOption === "PARTIAL" ? "Deposit" : "Full")}
+          {row("Paid so far", gbp(b.amountPaidPence))}
+          {row("Still to pay", gbp(balance))}
+        </dl>
+      </div>
+
+      {payLink && b.status !== "CANCELLED" ? (
+        <div className="card space-y-3">
+          <h2 className="font-semibold text-navy">Chase this payment</h2>
+          <p className="text-sm text-slate-600">Send the candidate this link. It opens their booking at the payment step.</p>
+          <input readOnly value={payLink} className="input text-sm" />
+          <a href={mail} className="btn-outline">Email the link to {b.email}</a>
+        </div>
+      ) : null}
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <form action={updateBooking} className="card space-y-4">
+          <h2 className="font-semibold text-navy">Follow up notes</h2>
+          <input type="hidden" name="id" value={b.id} />
+          <textarea name="adminNotes" defaultValue={b.adminNotes} rows={4} className="input" placeholder="e.g. Called on Monday, will pay Friday" />
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="contacted" defaultChecked={b.contacted} className="h-4 w-4" /> We have contacted this candidate
+          </label>
+          <button className="btn">Save notes</button>
+        </form>
+
+        <div className="space-y-6">
+          {balance > 0 && b.status !== "CANCELLED" ? (
+            <form action={recordPayment} className="card space-y-4">
+              <h2 className="font-semibold text-navy">Record a payment taken by phone, bank or cash</h2>
+              <input type="hidden" name="id" value={b.id} />
+              <div>
+                <label className="label" htmlFor="amount">Amount received (£)</label>
+                <input id="amount" name="amount" type="number" step="0.01" min="0.01" defaultValue={(balance / 100).toFixed(2)} className="input" />
+              </div>
+              <button className="btn">Add payment</button>
+            </form>
+          ) : null}
+          <div className="card flex flex-wrap gap-3">
+            {b.status !== "CANCELLED" ? (
+              <form action={setBookingCancelled}>
+                <input type="hidden" name="id" value={b.id} />
+                <button className="btn-outline">Mark as cancelled</button>
+              </form>
+            ) : null}
+            <form action={deleteBooking}>
+              <input type="hidden" name="id" value={b.id} />
+              <button className="btn-outline text-red-700">Delete permanently</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

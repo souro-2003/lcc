@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CourseType {
+  CLASSROOM
+  ONLINE
+  SELF_PACED
+}
+
+enum BookingStatus {
+  LEAD
+  UNPAID
+  PARTIAL
+  PAID
+  CANCELLED
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+model Course {
+  id           String     @id @default(cuid())
+  title        String
+  slug         String     @unique
+  type         CourseType
+  summary      String     @default("")
+  description  String     @default("")
+  pricePence   Int
+  allowPartial Boolean    @default(false)
+  depositPence Int        @default(0)
+  duration     String     @default("")
+  location     String     @default("")
+  dates        String     @default("")
+  imageUrl     String     @default("")
+  isActive     Boolean    @default(true)
+  sortOrder    Int        @default(0)
+  bookings     Booking[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  ref             String        @unique
+  course          Course        @relation(fields: [courseId], references: [id])
+  courseId        String
+  firstName       String
+  lastName        String
+  email           String
+  phone           String
+  preferredDate   String        @default("")
+  payOption       String        @default("FULL")
+  couponCode      String        @default("")
+  subtotalPence   Int           @default(0)
+  discountPence   Int           @default(0)
+  totalPence      Int           @default(0)
+  amountPaidPence Int           @default(0)
+  status          BookingStatus @default(LEAD)
+  stripeSessionId String        @default("")
+  paidSessionId   String        @default("")
+  acceptedTerms   Boolean       @default(false)
+  marketingOk     Boolean       @default(false)
+  contacted       Boolean       @default(false)
+  adminNotes      String        @default("")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status])
+  @@index([email])
+}
+
+model Coupon {
+  id        String     @id @default(cuid())
+  code      String     @unique
+  type      CouponType
+  value     Int
+  maxUses   Int        @default(0)
+  usedCount Int        @default(0)
+  expiresAt DateTime?
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+}
+
+model ContentPage {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  body         String   @default("")
+  showInFooter Boolean  @default(true)
+  showAtBooking Boolean @default(true)
+  updatedAt    DateTime @updatedAt
+}
+
+model Setting {
+  key   String @id
+  value String
+}
