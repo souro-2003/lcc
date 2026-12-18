@@ -40,7 +40,10 @@ export const DEFAULT_SETTINGS = {
     "Book your course in two minutes. No account needed. Pay in full or secure your place with a deposit.",
   heroButtons:
     "Book CSCS Green Card | /book/cscs-green-card-course\nApply for CSCS Card | /cscs-cards\nBook CITB HSE Test | /book/citb-hse-test\nSSSTS | /book/sssts-online\nSMSTS | /book/smsts-online",
-  heroImage: "",
+  heroImage: "/images/hero.jpg",
+  homeTiles:
+    "CITB Courses | /courses?category=CITB | /images/tile-citb.jpg\nCSCS Cards | /cscs-cards | /images/tile-cscs.jpg\nFirst Aid | /courses?category=FIRST_AID | /images/tile-first-aid.jpg",
+  partnerLogos: "/images/partner-1.jpg\n/images/partner-2.jpg\n/images/partner-3.jpg",
   navLinks:
     "Home | /\nCITB Courses | /courses?category=CITB\nNVQ | /courses?category=NVQ\nFirst Aid | /courses?category=FIRST_AID\nApply CSCS Card | /cscs-cards",
   cardsIntro:

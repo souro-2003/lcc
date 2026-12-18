@@ -3,7 +3,7 @@ import { SETTING_LABELS, type Settings } from "@/lib/settings";
 import { saveSettings } from "@/lib/actions/admin";
 
 const LONG: (keyof Settings)[] = ["heroSubtitle", "cardsIntro", "address", "companyLine", "announcement"];
-const LISTS: (keyof Settings)[] = ["heroButtons", "navLinks"];
+const LISTS: (keyof Settings)[] = ["heroButtons", "navLinks", "homeTiles", "partnerLogos"];
 
 export default async function SettingsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { saved } = await searchParams;
@@ -23,7 +23,8 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
               <>
                 <textarea id={key} name={key} defaultValue={settings[key]} rows={6} className="input font-mono text-sm" />
                 <p className="mt-1 text-xs text-ink/60">
-                  To book a course use /book/ plus the course web address name shown on the Courses page.
+                  To book a course use /book/ plus the course web address name shown on the Courses page. Photos kept in the
+                  project start with /images/.
                 </p>
               </>
             ) : LONG.includes(key) ? (

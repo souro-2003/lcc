@@ -45,7 +45,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="wrap flex flex-wrap items-center justify-between gap-3 py-4">
           <Link href="/" aria-label={`${settings.siteName} home`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto sm:h-14" />
+            <img src="/lcc_logo.png" alt={settings.siteName} className="h-14 w-auto bg-navy px-4 py-2 sm:h-16" />
           </Link>
           <nav className="flex flex-wrap items-center gap-x-7 gap-y-2 text-[15px] font-semibold text-ink">
             {nav.map((l, i) =>

@@ -20,7 +20,7 @@ export default function CourseCard({ course }: { course: CardCourse }) {
     <article className="card flex flex-col overflow-hidden border-t-4 border-t-teal p-0 transition-colors hover:border-brand">
       {course.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={course.imageUrl} alt="" className="h-40 w-full object-cover" />
+        <img src={course.imageUrl} alt="" className="h-48 w-full object-cover" />
       ) : null}
       <div className="flex flex-1 flex-col p-6">
         <span className="badge self-start">

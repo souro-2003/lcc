@@ -322,6 +322,17 @@ for (const c of courses) {
 for (const p of pages) {
   await db.contentPage.upsert({ where: { slug: p.slug }, update: {}, create: p });
 }
+// Photos for the starter courses, only where the admin has not set one
+const coursePhotos = {
+  "cscs-green-card-course": "/images/course-cscs.jpg",
+  "smsts-online": "/images/course-smsts.png",
+  "sssts-online": "/images/course-sssts.jpg",
+  "emergency-first-aid-at-work": "/images/course-first-aid.jpg",
+};
+for (const [slug, imageUrl] of Object.entries(coursePhotos)) {
+  await db.course.updateMany({ where: { slug, imageUrl: "" }, data: { imageUrl } });
+}
+
 for (const c of cards) {
   await db.cscsCard.upsert({ where: { slug: c.slug }, update: {}, create: c });
 }

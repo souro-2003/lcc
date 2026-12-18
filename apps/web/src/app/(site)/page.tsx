@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { cached } from "@/lib/api";
-import { getSite, parseLinks } from "@/lib/settings";
+import { getSite, parseLinks, parseTiles } from "@/lib/settings";
 import type { Course } from "@/lib/types";
 import { TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
 import CourseCard from "@/components/CourseCard";
+
+const WHY = [
+  ["No account needed", "Fill in one short form and you are done."],
+  ["Pay your way", "Pay in full, or secure your place with a deposit where offered."],
+  ["Learn how it suits you", "Classroom, live online or self paced courses."],
+];
 
 // Served from cache. Refreshed every minute and straight after any admin change.
 export const revalidate = 60;
@@ -13,6 +19,8 @@ export default async function HomePage() {
   const settings = site.settings;
   const courses = allCourses.slice(0, 6);
   const policies = site.pages.filter((p) => p.showAtBooking);
+  const tiles = parseTiles(settings.homeTiles);
+  const logos = (settings.partnerLogos ?? "").split("\n").map((l) => l.trim()).filter((l) => l.startsWith("/") || /^https?:\/\//.test(l));
 
   return (
     <>
@@ -43,27 +51,19 @@ export default async function HomePage() {
             ) : null}
           </div>
           {settings.heroImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={settings.heroImage} alt="" className="h-full max-h-[440px] w-full rounded-xl object-cover" />
+            <div className="relative mr-4 mb-4">
+              <div className="absolute -bottom-4 -right-4 h-full w-full bg-teal" aria-hidden="true" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={settings.heroImage} alt="Construction training" className="relative h-72 w-full object-cover sm:h-[440px]" />
+            </div>
           ) : (
             <div className="bg-teal p-8 sm:p-10">
               <p className="text-sm font-semibold text-navy">Why book with us</p>
               <ul className="mt-5 space-y-5">
-                {[
-                  ["No account needed", "Fill in one short form and you are done."],
-                  ["Pay your way", "Pay in full, or secure your place with a deposit where offered."],
-                  ["Learn how it suits you", "Classroom, live online or self paced courses."],
-                ].map(([title, text]) => (
-                  <li key={title} className="flex gap-4">
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-navy">
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                    <span>
-                      <span className="block font-semibold text-ink">{title}</span>
-                      <span className="block text-[15px] text-ink/80">{text}</span>
-                    </span>
+                {WHY.map(([title, text]) => (
+                  <li key={title}>
+                    <span className="block font-semibold text-ink">{title}</span>
+                    <span className="block text-[15px] text-ink/80">{text}</span>
                   </li>
                 ))}
               </ul>
@@ -71,6 +71,48 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      {settings.heroImage ? (
+        <section className="bg-teal">
+          <ul className="wrap grid gap-6 py-7 sm:grid-cols-3">
+            {WHY.map(([title, text]) => (
+              <li key={title} className="flex gap-4">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center bg-white text-navy">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span className="block font-semibold text-ink">{title}</span>
+                  <span className="block text-[15px] text-ink/80">{text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {tiles.length ? (
+        <section className="wrap mt-14">
+          <h2 className="accent text-2xl font-semibold text-navy sm:text-3xl">What do you need?</h2>
+          <div className="mt-6 grid gap-6 md:grid-cols-3">
+            {tiles.map((t) => (
+              <Link key={t.href + t.label} href={t.href} className="group relative block h-72 overflow-hidden bg-navy">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <span
+                  className="absolute inset-0"
+                  style={{ backgroundImage: "linear-gradient(180deg, rgba(25,61,104,0) 35%, rgba(25,61,104,0.92) 100%)" }}
+                />
+                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-6 text-white">
+                  <span className="text-2xl font-semibold">{t.label}</span>
+                  <span className="border border-white/70 px-3 py-1.5 text-sm font-semibold group-hover:bg-white group-hover:text-navy">View</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="wrap mt-14 grid gap-5 sm:grid-cols-3">
         {(["CLASSROOM", "ONLINE", "SELF_PACED"] as const).map((t) => (
@@ -114,6 +156,18 @@ export default async function HomePage() {
         </div>
         </div>
       </section>
+
+      {logos.length ? (
+        <section className="wrap py-12">
+          <p className="text-center text-sm font-semibold text-ink/60">Approved and accredited</p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-14 gap-y-6">
+            {logos.map((src) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={src} src={src} alt="Partner logo" className="h-16 w-auto object-contain" />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

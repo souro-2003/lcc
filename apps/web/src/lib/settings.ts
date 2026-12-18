@@ -9,7 +9,10 @@ export const DEFAULT_SETTINGS = {
     "Book your course in two minutes. No account needed. Pay in full or secure your place with a deposit.",
   heroButtons:
     "Book CSCS Green Card | /book/cscs-green-card-course\nApply for CSCS Card | /cscs-cards\nBook CITB HSE Test | /book/citb-hse-test\nSSSTS | /book/sssts-online\nSMSTS | /book/smsts-online",
-  heroImage: "",
+  heroImage: "/images/hero.jpg",
+  homeTiles:
+    "CITB Courses | /courses?category=CITB | /images/tile-citb.jpg\nCSCS Cards | /cscs-cards | /images/tile-cscs.jpg\nFirst Aid | /courses?category=FIRST_AID | /images/tile-first-aid.jpg",
+  partnerLogos: "/images/partner-1.jpg\n/images/partner-2.jpg\n/images/partner-3.jpg",
   navLinks:
     "Home | /\nCITB Courses | /courses?category=CITB\nNVQ | /courses?category=NVQ\nFirst Aid | /courses?category=FIRST_AID\nApply CSCS Card | /cscs-cards",
   cardsIntro:
@@ -31,7 +34,9 @@ export const SETTING_LABELS: Record<keyof Settings, string> = {
   heroTitle: "Home banner: main title",
   heroSubtitle: "Home banner: text under the title",
   heroButtons: "Home banner: buttons, one per line as Button text | link (the first one is the main blue button)",
-  heroImage: "Home banner: background photo link (optional)",
+  heroImage: "Home banner: photo link",
+  homeTiles: "Home page photo tiles, one per line as Title | link | photo link",
+  partnerLogos: "Home page partner logos, one photo link per line",
   navLinks: "Top menu: one per line as Menu text | link",
   cardsIntro: "Apply CSCS Card page: introduction text",
   phone1: "Phone number 1",
@@ -52,6 +57,17 @@ export function parseLinks(text: string) {
       return { label, href };
     })
     .filter((l) => l.label && l.href && (l.href.startsWith("/") || /^https?:\/\//.test(l.href)));
+}
+
+// Turns "Title | /link | /photo" lines into photo tiles for the home page.
+export function parseTiles(text: string) {
+  return (text ?? "")
+    .split("\n")
+    .map((line) => {
+      const [label, href, image] = line.split("|").map((part) => part.trim());
+      return { label, href, image };
+    })
+    .filter((t) => t.label && t.href && t.image && (t.href.startsWith("/") || /^https?:\/\//.test(t.href)));
 }
 
 // Settings and policy page links. Cached, and refreshed the moment the admin saves a change.
