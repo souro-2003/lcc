@@ -41,7 +41,7 @@ export default function CourseList({ courses, filter }: { courses: Item[]; filte
   };
   const tab = (on: boolean) =>
     `rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-      on ? "bg-navy text-white" : "bg-neutral/20 text-ink hover:bg-neutral/60"
+      on ? "bg-navy text-white" : "bg-neutral text-ink hover:bg-teal"
     }`;
   const heading = q
     ? `Search results for "${filter.q.trim()}"`
@@ -49,7 +49,7 @@ export default function CourseList({ courses, filter }: { courses: Item[]; filte
 
   return (
     <>
-      <h1 className="text-3xl font-semibold text-navy">{heading}</h1>
+      <h1 className="accent text-3xl font-semibold text-navy">{heading}</h1>
       <div className="mt-5 flex flex-wrap gap-2">
         <Link href={href({ category: null })} className={tab(!category)}>All subjects</Link>
         {CATEGORIES.map((c) => (

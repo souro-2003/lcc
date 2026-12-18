@@ -55,12 +55,12 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         </div>
         <h1 className="mt-4 text-3xl font-semibold text-navy sm:text-4xl">{course.title}</h1>
         {course.summary ? <p className="mt-3 text-lg text-ink/70">{course.summary}</p> : null}
-        <p className="mt-4 text-3xl font-semibold text-brand">{gbp(course.pricePence)}</p>
+        <p className="accent mt-4 text-3xl font-semibold text-brand">{gbp(course.pricePence)}</p>
 
         <dl className="mt-6 border border-line bg-white">
           {shownFacts.map(([label, value], n) => (
             <div key={label + n} className="flex gap-4 border-b border-line px-4 py-3 text-[15px] last:border-0">
-              <dt className="w-40 shrink-0 font-semibold text-navy">{label}</dt>
+              <dt className="-my-3 -ml-4 w-44 shrink-0 bg-neutral/60 px-4 py-3 font-semibold text-navy">{label}</dt>
               <dd className="text-ink/80">{value}</dd>
             </div>
           ))}

@@ -149,8 +149,8 @@ export default function BookingForm({ course, policies }: Props) {
       <div className="mb-6">
         <p className="text-sm font-semibold text-brand">Step {step} of 2</p>
         <h2 className="text-2xl font-semibold text-navy">{step === 1 ? "Your details" : "Confirm and pay"}</h2>
-        <div className="mt-3 h-1.5 rounded-full bg-neutral/50">
-          <div className="h-1.5 rounded-full bg-brand transition-all" style={{ width: step === 1 ? "50%" : "100%" }} />
+        <div className="mt-3 h-1.5 bg-neutral">
+          <div className="h-1.5 bg-teal transition-all" style={{ width: step === 1 ? "50%" : "100%" }} />
         </div>
       </div>
 
@@ -207,7 +207,7 @@ export default function BookingForm({ course, policies }: Props) {
           <div className="rounded-xl bg-neutral/20 p-4 text-sm">
             <div className="flex justify-between"><span>{course.title}</span><span>{gbp(q.subtotal)}</span></div>
             {q.discount > 0 ? (
-              <div className="mt-1 flex justify-between text-navy"><span>Discount ({coupon?.code})</span><span>minus {gbp(q.discount)}</span></div>
+              <div className="mt-1 flex justify-between font-semibold text-error"><span>Discount ({coupon?.code})</span><span>minus {gbp(q.discount)}</span></div>
             ) : null}
             <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold text-navy"><span>Total</span><span>{gbp(q.total)}</span></div>
             {q.partial ? (

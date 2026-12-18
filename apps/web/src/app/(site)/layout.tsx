@@ -17,6 +17,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       {settings.announcement ? (
         <div className="bg-neutral/40 px-4 py-2 text-center text-sm font-medium text-navy">{settings.announcement}</div>
       ) : null}
+      {promo ? (
+        <div className="bg-error px-4 py-2 text-center text-sm font-medium text-white">
+          Get {saving} with code{" "}
+          <span className="ml-1 border border-white/70 px-2.5 py-0.5 font-semibold tracking-wide">{promo.code}</span>
+        </div>
+      ) : null}
       <div className="bg-bar text-white">
         <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2 text-sm">
           <span className="flex flex-wrap items-center gap-x-5 font-medium">
@@ -24,12 +30,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             {settings.phone1 ? <a href={tel(settings.phone1)} className="hover:underline">{settings.phone1}</a> : null}
             {settings.phone2 ? <a href={tel(settings.phone2)} className="hover:underline">{settings.phone2}</a> : null}
           </span>
-          {promo ? (
-            <span className="flex items-center gap-2 font-medium">
-              <span>Get {saving} with code</span>
-              <span className="border border-white/60 bg-white/15 px-2.5 py-0.5 font-semibold tracking-wide">{promo.code}</span>
-            </span>
-          ) : null}
           <form action="/courses" className="flex items-center gap-2">
             <input
               name="q"
@@ -41,7 +41,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </form>
         </div>
       </div>
-      <header className="sticky top-0 z-20 border-b border-line bg-white">
+      <header className="sticky top-0 z-20 border-b-[3px] border-teal bg-white">
         <div className="wrap flex flex-wrap items-center justify-between gap-3 py-4">
           <Link href="/" className="leading-tight">
             <span className="block text-xl font-semibold tracking-tight text-navy">
@@ -63,7 +63,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
       <main className="flex-1">{children}</main>
 
-      <footer className="bg-bar text-white/80">
+      <footer className="border-t-4 border-teal bg-bar text-white/80">
         <div className="wrap grid gap-8 py-12 md:grid-cols-3">
           <div>
             <p className="text-lg font-semibold text-white">{settings.siteName}</p>

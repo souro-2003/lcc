@@ -46,7 +46,7 @@ export default async function HomePage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={settings.heroImage} alt="" className="h-full max-h-[440px] w-full rounded-xl object-cover" />
           ) : (
-            <div className="border border-line bg-white/80 p-8 sm:p-10">
+            <div className="bg-teal p-8 sm:p-10">
               <p className="text-sm font-semibold text-navy">Why book with us</p>
               <ul className="mt-5 space-y-5">
                 {[
@@ -55,14 +55,14 @@ export default async function HomePage() {
                   ["Learn how it suits you", "Classroom, live online or self paced courses."],
                 ].map(([title, text]) => (
                   <li key={title} className="flex gap-4">
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-navy">
                       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </span>
                     <span>
                       <span className="block font-semibold text-ink">{title}</span>
-                      <span className="block text-[15px] text-ink/70">{text}</span>
+                      <span className="block text-[15px] text-ink/80">{text}</span>
                     </span>
                   </li>
                 ))}
@@ -74,7 +74,7 @@ export default async function HomePage() {
 
       <section className="wrap mt-14 grid gap-5 sm:grid-cols-3">
         {(["CLASSROOM", "ONLINE", "SELF_PACED"] as const).map((t) => (
-          <Link key={t} href={`/courses?type=${t}`} className="card transition-colors hover:border-brand">
+          <Link key={t} href={`/courses?type=${t}`} className="card border-t-4 border-t-teal bg-neutral/40 transition-colors hover:border-brand">
             <p className="text-lg font-semibold text-navy">{TYPE_LABEL[t]} courses</p>
             <p className="mt-1 text-[15px] text-ink/70">{TYPE_HINT[t]}</p>
             <p className="link mt-4 text-sm">View courses</p>
@@ -84,7 +84,7 @@ export default async function HomePage() {
 
       <section className="wrap mt-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-semibold text-navy sm:text-3xl">Our popular courses</h2>
+          <h2 className="accent text-2xl font-semibold text-navy sm:text-3xl">Our popular courses</h2>
           <Link href="/courses" className="link text-sm">See all courses</Link>
         </div>
         {courses.length ? (
@@ -96,9 +96,9 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="mt-16 bg-soft py-14">
+      <section className="mt-16 bg-neutral py-14">
         <div className="wrap">
-        <h2 className="text-2xl font-semibold text-navy sm:text-3xl">Booking takes two minutes</h2>
+        <h2 className="accent text-2xl font-semibold text-navy sm:text-3xl">Booking takes two minutes</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           {[
             ["1", "Choose a course", "Pick classroom, online or self paced."],
@@ -106,7 +106,7 @@ export default async function HomePage() {
             ["3", "Pay securely", "Pay in full, or pay a deposit where it is offered."],
           ].map(([n, title, text]) => (
             <div key={n} className="card">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand/10 text-sm font-semibold text-brand">{n}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-error text-sm font-semibold text-white">{n}</span>
               <p className="mt-3 font-semibold text-navy">{title}</p>
               <p className="mt-1 text-sm text-ink/70">{text}</p>
             </div>

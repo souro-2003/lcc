@@ -19,8 +19,8 @@ const config: Config = {
       },
       backgroundImage: {
         // Soft, light gradients built from the palette
-        hero: "linear-gradient(120deg, #ffffff 0%, rgba(191,206,214,0.38) 55%, rgba(120,162,167,0.32) 100%)",
-        soft: "linear-gradient(180deg, #ffffff 0%, rgba(191,206,214,0.28) 100%)",
+        hero: "linear-gradient(120deg, #ffffff 0%, #bfced6 100%)",
+        soft: "linear-gradient(180deg, #ffffff 0%, rgba(191,206,214,0.6) 100%)",
         bar: "linear-gradient(90deg, #193d68 0%, #0065bd 100%)",
         action: "linear-gradient(90deg, #0065bd 0%, #193d68 100%)",
       },
