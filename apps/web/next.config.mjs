@@ -10,7 +10,7 @@ const nextConfig = {
   async rewrites() {
     return [{ source: "/media/:id", destination: `${api}/public/media/:id` }];
   },
-  // Room for image uploads from the admin panel (the API limits each image to 5 MB)
-  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // Room for image uploads from the admin panel (the API takes up to 15 MB and compresses each image)
+  experimental: { serverActions: { bodySizeLimit: "16mb" } },
 };
 export default nextConfig;

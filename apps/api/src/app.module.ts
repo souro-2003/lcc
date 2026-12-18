@@ -9,9 +9,10 @@ import { PaymentsService } from "./bookings/payments.service";
 import { AdminController } from "./admin/admin.controller";
 import { AdminService } from "./admin/admin.service";
 import { MediaController } from "./media/media.controller";
+import { MediaService } from "./media/media.service";
 
 @Module({
   controllers: [AuthController, PublicController, BookingsController, AdminController, MediaController],
-  providers: [PrismaService, AdminGuard, BookingsService, PaymentsService, AdminService],
+  providers: [PrismaService, AdminGuard, BookingsService, PaymentsService, AdminService, MediaService],
 })
 export class AppModule {}

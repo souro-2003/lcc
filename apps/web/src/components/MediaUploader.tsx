@@ -17,12 +17,14 @@ export default function MediaUploader() {
     let done = 0;
     const failed: string[] = [];
     for (const file of files) {
-      if (file.size > 5 * 1024 * 1024) {
-        failed.push(`${file.name} (over 5 MB)`);
+      if (file.size > 15 * 1024 * 1024) {
+        failed.push(`${file.name} (over 15 MB)`);
         continue;
       }
       const fd = new FormData();
       fd.append("file", file);
+      // Kept in the Images library until deleted there
+      fd.append("library", "true");
       const res = await uploadImage(fd).catch(() => ({ ok: false }));
       if (res.ok) done++;
       else failed.push(file.name);

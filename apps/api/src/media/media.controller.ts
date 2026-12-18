@@ -8,6 +8,7 @@ import {
   Param,
   Post,
   Res,
+  Body,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -16,9 +17,11 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import type { Response } from "express";
 import { PrismaService } from "../prisma.service";
 import { AdminGuard } from "../auth/admin.guard";
-import { clean } from "../util";
+import { clean, isOn } from "../util";
+import { MediaService } from "./media.service";
 
-const MAX = 5 * 1024 * 1024;
+// Large phone photos are fine: they are compressed before they are stored
+const MAX = 15 * 1024 * 1024;
 
 // Checks the real file content, not just the name, so only genuine images are stored.
 function imageType(buf: Buffer) {
@@ -32,30 +35,48 @@ function imageType(buf: Buffer) {
 // Images uploaded in the admin panel. They are kept in the database so they move with it.
 @Controller()
 export class MediaController {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly media: MediaService
+  ) {}
 
   @Post("admin/media")
   @HttpCode(200)
   @UseGuards(AdminGuard)
   @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX, files: 1 } }))
-  async upload(@UploadedFile() file?: { buffer: Buffer; originalname: string; size: number }) {
+  async upload(
+    @UploadedFile() file?: { buffer: Buffer; originalname: string; size: number },
+    @Body() body?: Record<string, unknown>
+  ) {
     if (!file?.buffer?.length) throw new BadRequestException("Please choose an image");
-    const mimeType = imageType(file.buffer);
-    if (!mimeType) throw new BadRequestException("Please use a JPG, PNG, WebP or GIF image");
+    const type = imageType(file.buffer);
+    if (!type) throw new BadRequestException("Please use a JPG, PNG, WebP or GIF image");
+    const small = await this.media.compress(file.buffer, type);
     const media = await this.db.media.create({
-      data: { filename: clean(file.originalname, 200), mimeType, size: file.size, data: new Uint8Array(file.buffer) },
-      select: { id: true },
+      data: {
+        filename: clean(file.originalname, 200),
+        mimeType: small.mimeType,
+        size: small.data.length,
+        originalSize: file.size,
+        library: isOn(body?.library),
+        data: new Uint8Array(small.data),
+      },
+      select: { id: true, size: true },
     });
-    return { id: media.id, url: `/media/${media.id}` };
+    return { id: media.id, url: `/media/${media.id}`, size: media.size, originalSize: file.size };
   }
 
   @Get("admin/media")
   @UseGuards(AdminGuard)
-  list() {
-    return this.db.media.findMany({
-      select: { id: true, filename: true, mimeType: true, size: true, createdAt: true },
-      orderBy: { createdAt: "desc" },
-    });
+  async list() {
+    const [items, used] = await Promise.all([
+      this.db.media.findMany({
+        select: { id: true, filename: true, mimeType: true, size: true, originalSize: true, library: true, createdAt: true },
+        orderBy: { createdAt: "desc" },
+      }),
+      this.media.inUse(),
+    ]);
+    return items.map((m) => ({ ...m, inUse: used.has(m.id) }));
   }
 
   @Delete("admin/media/:id")

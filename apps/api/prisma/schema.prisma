@@ -131,6 +131,11 @@ model Media {
   filename  String   @default("")
   mimeType  String
   size      Int      @default(0)
+  // Size of the file before it was compressed
+  originalSize Int   @default(0)
+  // true: uploaded on the Images page and kept until deleted there.
+  // false: uploaded inside a course or settings form, removed once nothing uses it.
+  library   Boolean  @default(true)
   data      Bytes
   createdAt DateTime @default(now())
 }

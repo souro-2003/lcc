@@ -52,6 +52,7 @@ export async function uploadImage(fd: FormData): Promise<{ ok: boolean; url?: st
   if (!(file instanceof File) || !file.size) return { ok: false, error: "Please choose an image" };
   const form = new FormData();
   form.append("file", file, file.name);
+  if (fd.get("library")) form.append("library", "true");
   try {
     const res = await adminUpload<{ url: string }>("/admin/media", form);
     revalidatePath("/admin/media");

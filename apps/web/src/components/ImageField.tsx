@@ -30,8 +30,8 @@ export default function ImageField({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setError("This image is larger than 5 MB. Please use a smaller one.");
+    if (file.size > 15 * 1024 * 1024) {
+      setError("This image is larger than 15 MB. Please use a smaller one.");
       return;
     }
     setBusy(true);
@@ -95,7 +95,7 @@ export default function ImageField({
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={choose} />
       </div>
       {error ? <p className="mt-2 text-sm text-error">{error}</p> : null}
-      <p className="mt-2 text-xs text-ink/60">{hint ? `${hint} ` : ""}JPG, PNG, WebP or GIF, up to 5 MB. Click Save below to keep the change.</p>
+      <p className="mt-2 text-xs text-ink/60">{hint ? `${hint} ` : ""}JPG, PNG, WebP or GIF, up to 15 MB. It is compressed automatically so pages load fast. Click Save below to keep the change. A replaced or removed picture is then deleted for good.</p>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma.service";
 import { PaymentsService } from "../bookings/payments.service";
+import { MediaService } from "../media/media.service";
 import { clean, DEFAULT_SETTINGS, isOn, slugify, toInt, toPence, ukEndOfDay } from "../util";
 
 type Body = Record<string, unknown>;
@@ -10,7 +11,8 @@ type Body = Record<string, unknown>;
 export class AdminService {
   constructor(
     private readonly db: PrismaService,
-    private readonly payments: PaymentsService
+    private readonly payments: PaymentsService,
+    private readonly media: MediaService
   ) {}
 
   // Dashboard
@@ -134,8 +136,11 @@ export class AdminService {
       sortOrder: toInt(body.sortOrder),
     };
 
+    const before = id ? await this.db.course.findUnique({ where: { id } }) : null;
     if (id) await this.db.course.update({ where: { id }, data });
     else await this.db.course.create({ data });
+    // A replaced or removed banner is deleted from the database
+    if (before) await this.media.release([before.imageUrl, before.description, before.details]);
     return { ok: true };
   }
 
@@ -143,7 +148,11 @@ export class AdminService {
     const used = await this.db.booking.count({ where: { courseId: id } });
     // A course with bookings is hidden instead of deleted so booking history is kept.
     if (used > 0) await this.db.course.update({ where: { id }, data: { isActive: false } });
-    else await this.db.course.deleteMany({ where: { id } });
+    else {
+      const before = await this.db.course.findUnique({ where: { id } });
+      await this.db.course.deleteMany({ where: { id } });
+      if (before) await this.media.release([before.imageUrl, before.description, before.details]);
+    }
     return { ok: true };
   }
 
@@ -179,13 +188,17 @@ export class AdminService {
       isActive: isOn(body.isActive),
       sortOrder: toInt(body.sortOrder),
     };
+    const before = id ? await this.db.cscsCard.findUnique({ where: { id } }) : null;
     if (id) await this.db.cscsCard.update({ where: { id }, data });
     else await this.db.cscsCard.create({ data });
+    if (before) await this.media.release([before.body, before.summary, before.requirements]);
     return { ok: true };
   }
 
   async deleteCard(id: string) {
+    const before = await this.db.cscsCard.findUnique({ where: { id } });
     await this.db.cscsCard.deleteMany({ where: { id } });
+    if (before) await this.media.release([before.body, before.summary, before.requirements]);
     return { ok: true };
   }
 
@@ -257,25 +270,32 @@ export class AdminService {
       showInFooter: isOn(body.showInFooter),
       showAtBooking: isOn(body.showAtBooking),
     };
+    const before = id ? await this.db.contentPage.findUnique({ where: { id } }) : null;
     if (id) await this.db.contentPage.update({ where: { id }, data });
     else await this.db.contentPage.create({ data });
+    if (before) await this.media.release([before.body]);
     return { ok: true };
   }
 
   async deletePage(id: string) {
+    const before = await this.db.contentPage.findUnique({ where: { id } });
     await this.db.contentPage.deleteMany({ where: { id } });
+    if (before) await this.media.release([before.body]);
     return { ok: true };
   }
 
   // Settings
 
   async saveSettings(body: Body) {
+    const before = await this.db.setting.findMany({ select: { value: true } });
     await this.db.$transaction(
       Object.keys(DEFAULT_SETTINGS).map((key) => {
         const value = clean(body[key], 1000);
         return this.db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
       })
     );
+    // A replaced hero photo, tile photo or partner logo is deleted from the database
+    await this.media.release(before.map((r) => r.value));
     return { ok: true };
   }
 }
