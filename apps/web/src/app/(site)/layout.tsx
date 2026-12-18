@@ -4,6 +4,9 @@ import { getSite, parseLinks, SITE_URL } from "@/lib/settings";
 import type { Course } from "@/lib/types";
 import JsonLd from "@/components/JsonLd";
 import MobileMenu from "@/components/MobileMenu";
+import MainNav from "@/components/MainNav";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { Suspense } from "react";
 import { gbp } from "@/lib/pricing";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -42,45 +45,70 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="bg-neutral/40 px-4 py-2 text-center text-sm font-medium text-navy">{settings.announcement}</div>
       ) : null}
       {promo ? (
-        <div className="bg-error px-4 py-2 text-center text-sm font-medium text-white">
+        <div className="border-b border-error/15 bg-error/[0.07] px-4 py-2 text-center text-sm font-medium text-error">
           Get {saving} with code{" "}
-          <span className="ml-1 border border-white/70 px-2.5 py-0.5 font-semibold tracking-wide">{promo.code}</span>
+          <span className="ml-1 border border-error/40 bg-white px-2.5 py-0.5 font-semibold tracking-wide">{promo.code}</span>
         </div>
       ) : null}
-      <div className="bg-bar text-white">
-        <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2 text-sm">
-          <span className="flex flex-wrap items-center gap-x-5 font-medium">
-            <span className="hidden text-neutral sm:inline">{settings.hours}</span>
-            {settings.phone1 ? <a href={tel(settings.phone1)} className="hover:underline">{settings.phone1}</a> : null}
-            {settings.phone2 ? <a href={tel(settings.phone2)} className="hover:underline">{settings.phone2}</a> : null}
-          </span>
-          <form action="/courses" role="search" className="hidden items-center gap-2 md:flex">
+
+      {/* Top row: search, opening hours, phones, WhatsApp */}
+      <div className="hidden border-b border-line bg-gradient-to-r from-white via-[#f4f7f9] to-[#e9f0f3] md:block">
+        <div className="wrap flex items-center gap-6 py-3">
+          <form action="/courses" role="search" className="flex max-w-2xl flex-1 items-center border border-line bg-white focus-within:border-brand">
             <input
               name="q"
               aria-label="Search courses"
-              placeholder="Search courses"
-              className="w-44 border border-white/40 bg-white/10 px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/70 focus:border-white sm:w-56"
+              placeholder="Search CSCS, SMSTS, SSSTS, first aid..."
+              className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-[15px] text-ink outline-none placeholder:text-ink/45"
             />
-            <button className="bg-white px-4 py-1.5 text-sm font-semibold text-navy hover:bg-neutral">Search</button>
+            <button aria-label="Search" className="px-4 text-ink/60 hover:text-brand">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" strokeLinecap="round" /></svg>
+            </button>
           </form>
+          <div className="ml-auto flex items-center gap-6 text-sm font-medium text-ink/75">
+            <span className="hidden items-center gap-2 xl:flex">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>
+              {settings.hours}
+            </span>
+            <span className="flex items-center gap-2">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" strokeLinejoin="round" /></svg>
+              {[settings.phone1, settings.phone2].filter(Boolean).map((n, i) => (
+                <span key={n}>
+                  {i > 0 ? <span className="mx-1 text-ink/30">|</span> : null}
+                  <a href={tel(n)} className="hover:text-brand">{n}</a>
+                </span>
+              ))}
+            </span>
+          </div>
         </div>
       </div>
-      <header className="sticky top-0 z-20 border-b-[3px] border-teal bg-white">
-        <div className="wrap relative flex items-center justify-between gap-3 py-3 lg:py-4">
-          <Link href="/" aria-label={`${settings.siteName} home`}>
+
+      {/* Main row: logo, menu, apply button and WhatsApp in the corner */}
+      <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
+        <div className="wrap relative flex items-center gap-3 py-3">
+          <Link href="/" aria-label={`${settings.siteName} home`} className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto bg-navy px-3 py-2 sm:h-16 sm:px-4" />
+            <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto bg-navy px-3 py-2 sm:h-14" />
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-x-7 text-[15px] font-semibold text-ink lg:flex">
-            {nav.map((l, i) =>
-              i === nav.length - 1 ? (
-                <Link key={l.href + l.label} href={l.href} className="btn btn-sm">{l.label}</Link>
-              ) : (
-                <Link key={l.href + l.label} href={l.href} className="hover:text-brand">{l.label}</Link>
-              )
-            )}
-          </nav>
-          <MobileMenu links={[...nav, { label: "All courses", href: "/courses" }]} />
+          <div className="ml-auto flex items-center gap-2 lg:gap-4">
+            <Suspense fallback={null}>
+              <MainNav links={nav.slice(0, -1)} />
+            </Suspense>
+            <Link href={bookLink.href} className="btn btn-sm hidden sm:inline-flex">{bookLink.label}</Link>
+            {wa ? (
+              <a
+                href={wa}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Chat with us on WhatsApp"
+                title="Chat with us on WhatsApp"
+                className="flex h-11 w-11 items-center justify-center bg-[#25d366] text-white transition-opacity hover:opacity-90"
+              >
+                <WhatsAppIcon className="h-6 w-6" />
+              </a>
+            ) : null}
+            <MobileMenu links={[...nav, { label: "All courses", href: "/courses" }]} />
+          </div>
         </div>
       </header>
 
@@ -104,19 +132,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </a>
       </div>
 
-      {/* Larger screens: WhatsApp button in the corner */}
-      {wa ? (
-        <a
-          href={wa}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Chat with us on WhatsApp"
-          className="fixed bottom-6 right-6 z-30 hidden items-center gap-2 bg-navy px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-brand lg:flex"
-        >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z" /></svg>
-          Questions? WhatsApp us
-        </a>
-      ) : null}
 
       <footer className="border-t-4 border-teal bg-bar text-white/80">
         <div className="wrap grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
