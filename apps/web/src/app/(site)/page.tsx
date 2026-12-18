@@ -205,7 +205,8 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="wrap mt-16 grid border border-line lg:grid-cols-2">
+      <section className="wrap mt-16">
+        <div className="grid border border-line lg:grid-cols-2">
         <div className="bg-navy p-8 text-white sm:p-10">
           <h2 className="text-2xl font-semibold sm:text-3xl">Visit our training centre</h2>
           <p className="mt-4 text-white/85">{settings.address}</p>
@@ -230,6 +231,7 @@ export default async function HomePage() {
           </div>
         </div>
         <MapPanel address={settings.address} />
+        </div>
       </section>
 
       {logos.length ? (
