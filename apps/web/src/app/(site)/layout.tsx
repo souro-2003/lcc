@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { getSite } from "@/lib/settings";
+import { getSite, parseLinks } from "@/lib/settings";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const site = await getSite();
   const settings = site.settings;
   const pages = site.pages.filter((p) => p.showInFooter);
+  const nav = parseLinks(settings.navLinks);
   const tel = (n: string) => `tel:${n.replace(/\s/g, "")}`;
 
   return (
@@ -14,11 +15,20 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       ) : null}
       <div className="bg-brand text-white">
         <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2 text-sm">
-          <span>{settings.hours}</span>
-          <span className="flex gap-4 font-medium">
+          <span className="flex flex-wrap items-center gap-x-4 font-medium">
+            <span>Toll Free</span>
             {settings.phone1 ? <a href={tel(settings.phone1)}>{settings.phone1}</a> : null}
             {settings.phone2 ? <a href={tel(settings.phone2)}>{settings.phone2}</a> : null}
           </span>
+          <form action="/courses" className="flex items-center">
+            <input
+              name="q"
+              aria-label="Search courses"
+              placeholder="Search here..."
+              className="w-44 rounded-l-full border border-white/40 bg-brand-dark/40 px-4 py-1.5 text-sm text-white outline-none placeholder:text-pink-100 focus:border-white"
+            />
+            <button className="rounded-r-full border border-l-0 border-white/40 bg-navy px-4 py-1.5 text-sm font-semibold">Search</button>
+          </form>
         </div>
       </div>
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -30,11 +40,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <span className="block text-xs font-medium uppercase tracking-widest text-slate-500">Construction</span>
           </Link>
           <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-navy">
-            <Link href="/courses" className="hover:text-brand">All courses</Link>
-            <Link href="/courses?type=CLASSROOM" className="hover:text-brand">Classroom</Link>
-            <Link href="/courses?type=ONLINE" className="hover:text-brand">Online</Link>
-            <Link href="/courses?type=SELF_PACED" className="hover:text-brand">Self paced</Link>
-            <Link href={`/book/${settings.heroCourseSlug}`} className="btn btn-sm">{settings.heroButton}</Link>
+            {nav.map((l, i) =>
+              i === nav.length - 1 ? (
+                <Link key={l.href + l.label} href={l.href} className="btn btn-sm uppercase">{l.label}</Link>
+              ) : (
+                <Link key={l.href + l.label} href={l.href} className="uppercase hover:text-brand">{l.label}</Link>
+              )
+            )}
           </nav>
         </div>
       </header>

@@ -29,7 +29,17 @@ export default async function CourseEdit({
           <label className="label" htmlFor="title">Course title</label>
           <input id="title" name="title" defaultValue={c?.title} className="input" required />
         </div>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-3">
+          <div>
+            <label className="label" htmlFor="category">Menu group</label>
+            <select id="category" name="category" defaultValue={c?.category ?? "CITB"} className="input">
+              <option value="CITB">CITB Courses</option>
+              <option value="CSCS">CSCS Card</option>
+              <option value="NVQ">NVQ</option>
+              <option value="FIRST_AID">First Aid</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
           <div>
             <label className="label" htmlFor="type">Course type</label>
             <select id="type" name="type" defaultValue={c?.type ?? "CLASSROOM"} className="input">

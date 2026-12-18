@@ -15,6 +15,7 @@ const db = new PrismaClient();
 const courses = [
   {
     slug: "cscs-green-card-course",
+    category: "CSCS",
     title: "CSCS Green Card Course (Health and Safety Awareness)",
     type: "CLASSROOM",
     summary: "The one day course that meets the training requirement for the green CSCS Labourer card.",
@@ -30,6 +31,7 @@ const courses = [
   },
   {
     slug: "smsts-online",
+    category: "CITB",
     title: "SMSTS Online",
     type: "ONLINE",
     summary: "CITB Site Management Safety Training Scheme, five live days on Zoom.",
@@ -44,6 +46,7 @@ const courses = [
   },
   {
     slug: "sssts-online",
+    category: "CITB",
     title: "SSSTS Online",
     type: "ONLINE",
     summary: "CITB Site Supervision Safety Training Scheme, two live days on Zoom.",
@@ -58,6 +61,7 @@ const courses = [
   },
   {
     slug: "emergency-first-aid-at-work",
+    category: "FIRST_AID",
     title: "Emergency First Aid at Work",
     type: "CLASSROOM",
     summary: "One day first aid course at our Southall centre.",
@@ -72,6 +76,7 @@ const courses = [
   },
   {
     slug: "hse-test-revision",
+    category: "CITB",
     title: "CITB HS&E Test Revision",
     type: "SELF_PACED",
     summary: "Revise for the CITB Health, Safety and Environment test in your own time.",
@@ -83,6 +88,51 @@ const courses = [
     location: "Online",
     dates: "",
     sortOrder: 5,
+  },
+  {
+    slug: "citb-hse-test",
+    category: "CITB",
+    title: "CITB Health, Safety and Environment Test",
+    type: "CLASSROOM",
+    summary: "Book the CITB HS&E touch screen test needed for your CSCS card.",
+    description: "We book your CITB Health, Safety and Environment test for you.\n\nSample text. Edit this course in the admin panel.",
+    pricePence: 5000,
+    allowPartial: false,
+    depositPence: 0,
+    duration: "45 minutes",
+    location: "Test centre near you",
+    dates: "",
+    sortOrder: 6,
+  },
+  {
+    slug: "apply-for-cscs-card",
+    category: "CSCS",
+    title: "Apply for CSCS Card",
+    type: "ONLINE",
+    summary: "We handle your CSCS card application for you.",
+    description: "Tell us who you are and our team will complete your CSCS card application with you.\n\nSample text and price. Edit this in the admin panel.",
+    pricePence: 6000,
+    allowPartial: false,
+    depositPence: 0,
+    duration: "",
+    location: "Online",
+    dates: "",
+    sortOrder: 7,
+  },
+  {
+    slug: "nvq-level-2-construction",
+    category: "NVQ",
+    title: "NVQ Level 2 in Construction",
+    type: "SELF_PACED",
+    summary: "Work based NVQ assessed on site, leading to the Blue CSCS card.",
+    description: "Sample text and price. Edit this course in the admin panel.",
+    pricePence: 80000,
+    allowPartial: true,
+    depositPence: 20000,
+    duration: "8 to 12 weeks",
+    location: "Assessed at your workplace",
+    dates: "",
+    sortOrder: 8,
   },
 ];
 
@@ -106,7 +156,7 @@ const pages = [
 ];
 
 for (const c of courses) {
-  await db.course.upsert({ where: { slug: c.slug }, update: {}, create: c });
+  await db.course.upsert({ where: { slug: c.slug }, update: { category: c.category }, create: c });
 }
 for (const p of pages) {
   await db.contentPage.upsert({ where: { slug: p.slug }, update: {}, create: p });

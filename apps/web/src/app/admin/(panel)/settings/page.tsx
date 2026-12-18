@@ -1,18 +1,14 @@
-import { admin, call } from "@/lib/api";
+import { call } from "@/lib/api";
 import { SETTING_LABELS, type Settings } from "@/lib/settings";
-import type { Course } from "@/lib/types";
 import { saveSettings } from "@/lib/actions/admin";
 
 const LONG: (keyof Settings)[] = ["heroSubtitle", "address", "companyLine", "announcement"];
+const LISTS: (keyof Settings)[] = ["heroButtons", "navLinks"];
 
 export default async function SettingsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { saved } = await searchParams;
-  const [site, all] = await Promise.all([
-    call<{ settings: Settings }>("/public/site"),
-    admin<Course[]>("/admin/courses"),
-  ]);
+  const site = await call<{ settings: Settings }>("/public/site");
   const settings = site.settings;
-  const courses = all.filter((c) => c.isActive);
   const keys = Object.keys(SETTING_LABELS) as (keyof Settings)[];
 
   return (
@@ -23,10 +19,13 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
         {keys.map((key) => (
           <div key={key}>
             <label className="label" htmlFor={key}>{SETTING_LABELS[key]}</label>
-            {key === "heroCourseSlug" ? (
-              <select id={key} name={key} defaultValue={settings[key]} className="input">
-                {courses.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
-              </select>
+            {LISTS.includes(key) ? (
+              <>
+                <textarea id={key} name={key} defaultValue={settings[key]} rows={6} className="input font-mono text-sm" />
+                <p className="mt-1 text-xs text-slate-500">
+                  To book a course use /book/ plus the course web address name shown on the Courses page.
+                </p>
+              </>
             ) : LONG.includes(key) ? (
               <textarea id={key} name={key} defaultValue={settings[key]} rows={2} className="input" />
             ) : (

@@ -35,6 +35,14 @@ export const TYPE_LABEL: Record<string, string> = {
   SELF_PACED: "Self paced",
 };
 
+export const CATEGORY_LABEL: Record<string, string> = {
+  CITB: "CITB",
+  CSCS: "CSCS Card",
+  NVQ: "NVQ",
+  FIRST_AID: "First Aid",
+  OTHER: "Other",
+};
+
 export const TYPE_HINT: Record<string, string> = {
   CLASSROOM: "Learn face to face with a tutor at our training centre.",
   ONLINE: "Join a live tutor led class from home on Zoom.",

@@ -5,6 +5,7 @@ export type Course = {
   title: string;
   slug: string;
   type: CourseType;
+  category: string;
   summary: string;
   description: string;
   pricePence: number;

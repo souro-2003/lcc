@@ -31,6 +31,7 @@ model Course {
   title        String
   slug         String     @unique
   type         CourseType
+  category     String     @default("OTHER")
   summary      String     @default("")
   description  String     @default("")
   pricePence   Int

@@ -34,12 +34,15 @@ export const slugify = (s: string) =>
 
 export const DEFAULT_SETTINGS = {
   siteName: "Learning Connect Construction",
-  heroKicker: "Green Card, Blue Card, Gold Card",
-  heroTitle: "Book CSCS Green Card",
+  heroKicker: "Green Card - Blue Card - Gold Card",
+  heroTitle: "Get Your CSCS - CPCS Card",
   heroSubtitle:
     "Book your course in two minutes. No account needed. Pay in full or secure your place with a deposit.",
-  heroButton: "Book CSCS Green Card",
-  heroCourseSlug: "cscs-green-card-course",
+  heroButtons:
+    "SSSTS | /book/sssts-online\nSMSTS | /book/smsts-online\nApply for CSCS Card | /book/apply-for-cscs-card\nBook CITB HSE Test | /book/citb-hse-test\nBook CSCS Green Card | /book/cscs-green-card-course",
+  heroImage: "",
+  navLinks:
+    "Home | /\nCITB Courses | /courses?category=CITB\nNVQ | /courses?category=NVQ\nFirst Aid | /courses?category=FIRST_AID\nApply CSCS Card | /book/apply-for-cscs-card",
   phone1: "020 3745 5558",
   phone2: "07417 479393",
   email: "",

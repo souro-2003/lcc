@@ -110,6 +110,7 @@ export class AdminService {
     if (clash) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
 
     const type = clean(body.type);
+    const category = clean(body.category);
     const data = {
       title,
       slug,
@@ -117,6 +118,7 @@ export class AdminService {
         | "CLASSROOM"
         | "ONLINE"
         | "SELF_PACED",
+      category: ["CITB", "CSCS", "NVQ", "FIRST_AID", "OTHER"].includes(category) ? category : "OTHER",
       summary: clean(body.summary, 300),
       description: clean(body.description, 20000),
       pricePence: toPence(body.price),

@@ -9,7 +9,7 @@ export default async function CoursesPage() {
   const courses = await cached<Course[]>("/public/courses", []);
   return (
     <div className="wrap py-10">
-      <Suspense fallback={<CourseList courses={courses} type={null} />}>
+      <Suspense fallback={<CourseList courses={courses} filter={{ type: null, category: null, q: "" }} />}>
         <CourseList courses={courses} />
       </Suspense>
     </div>

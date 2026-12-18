@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { admin } from "@/lib/api";
 import type { Course } from "@/lib/types";
-import { gbp, TYPE_LABEL } from "@/lib/pricing";
+import { CATEGORY_LABEL, gbp, TYPE_LABEL } from "@/lib/pricing";
 
 export default async function CoursesAdmin() {
   const courses = await admin<Course[]>("/admin/courses");
@@ -14,12 +14,13 @@ export default async function CoursesAdmin() {
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="min-w-full divide-y divide-slate-200">
           <thead className="bg-slate-50">
-            <tr>{["Course", "Type", "Price", "Deposit", "Bookings", "On website", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr>
+            <tr>{["Course", "Menu group", "Type", "Price", "Deposit", "Bookings", "On website", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {courses.map((c) => (
               <tr key={c.id}>
                 <td className="td font-medium text-navy">{c.title}<span className="block text-xs font-normal text-slate-400">/book/{c.slug}</span></td>
+                <td className="td">{CATEGORY_LABEL[c.category] ?? c.category}</td>
                 <td className="td">{TYPE_LABEL[c.type]}</td>
                 <td className="td">{gbp(c.pricePence)}</td>
                 <td className="td">{c.allowPartial && c.depositPence > 0 ? gbp(c.depositPence) : "Full payment only"}</td>

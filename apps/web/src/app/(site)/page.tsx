@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cached } from "@/lib/api";
-import { getSite } from "@/lib/settings";
+import { getSite, parseLinks } from "@/lib/settings";
 import type { Course } from "@/lib/types";
 import { TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
 import CourseCard from "@/components/CourseCard";
@@ -16,16 +16,24 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="bg-gradient-to-br from-navy via-navy-light to-brand-dark text-white">
+      <section
+        className="bg-gradient-to-br from-navy via-navy-light to-brand-dark bg-cover bg-center text-white"
+        style={
+          settings.heroImage
+            ? { backgroundImage: `linear-gradient(rgba(16,28,44,0.72), rgba(16,28,44,0.72)), url("${encodeURI(settings.heroImage)}")` }
+            : undefined
+        }
+      >
         <div className="wrap py-16 sm:py-24">
           <p className="text-sm font-semibold uppercase tracking-widest text-pink-200">{settings.heroKicker}</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl">{settings.heroTitle}</h1>
           <p className="mt-5 max-w-xl text-lg text-slate-200">{settings.heroSubtitle}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={`/book/${settings.heroCourseSlug}`} className="btn px-8 py-4 text-base">
-              {settings.heroButton}
-            </Link>
-            <Link href="/courses" className="btn-outline px-8 py-4 text-base">View all courses</Link>
+          <div className="mt-8 flex max-w-2xl flex-wrap gap-3">
+            {parseLinks(settings.heroButtons).map((b) => (
+              <Link key={b.href + b.label} href={b.href} className="btn px-8 py-4 text-base uppercase shadow-lg">
+                {b.label}
+              </Link>
+            ))}
           </div>
           {policies.length ? (
             <p className="mt-6 text-sm text-slate-300">
