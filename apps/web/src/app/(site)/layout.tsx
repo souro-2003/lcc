@@ -10,6 +10,7 @@ import MainNav from "@/components/MainNav";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { gbp, savingPence } from "@/lib/pricing";
 import OffersStrip, { type Offer } from "@/components/OffersStrip";
+import RevealOnScroll from "@/components/RevealOnScroll";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [site, courses, cards] = await Promise.all([
@@ -114,6 +115,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <OffersStrip offers={offers} />
 
       <main id="main" className="flex-1">{children}</main>
+      <RevealOnScroll />
 
       {/* Phones: always one tap from calling or booking */}
       <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-white text-sm font-semibold lg:hidden">

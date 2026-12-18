@@ -88,3 +88,44 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .drop-in { animation: none; }
 }
+
+/* Photo tiles: navy shade that deepens on hover, and text that slides up */
+.tile-shade {
+  background-image: linear-gradient(180deg, rgba(25, 61, 104, 0.05) 0%, rgba(25, 61, 104, 0.35) 45%, rgba(25, 61, 104, 0.92) 100%);
+  transition: background-color 500ms ease;
+}
+.tile:hover .tile-shade,
+.tile:focus-within .tile-shade {
+  background-color: rgba(25, 61, 104, 0.45);
+}
+.tile-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: grid-template-rows 450ms ease, opacity 350ms ease, transform 450ms ease;
+}
+.tile:hover .tile-reveal,
+.tile:focus-within .tile-reveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .tile-reveal { grid-template-rows: 1fr; opacity: 1; transform: none; }
+  .tile .tile-shade { background-color: rgba(25, 61, 104, 0.3); }
+}
+
+/* Sections that fade up as they scroll into view */
+.will-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+.will-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-reveal, .tile-shade, .will-reveal { transition: none; }
+}

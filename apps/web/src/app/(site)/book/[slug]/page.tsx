@@ -132,7 +132,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         ) : null}
       </section>
 
-      <section className="lg:sticky lg:top-28 lg:self-start">
+      <section id="book" className="scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <BookingForm
             course={{

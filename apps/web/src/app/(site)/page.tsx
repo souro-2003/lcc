@@ -8,6 +8,22 @@ import JsonLd from "@/components/JsonLd";
 import MapPanel from "@/components/MapPanel";
 import { TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
 import CourseCard from "@/components/CourseCard";
+import PhotoTile from "@/components/PhotoTile";
+
+// Which courses show as quick links on each photo tile, and the text used when admin gives none
+const TILE_CATEGORY: Record<string, string> = { "/citb-courses": "CITB", "/cscs-cards": "CSCS", "/first-aid": "FIRST_AID", "/nvq": "NVQ" };
+const TILE_TEXT: Record<string, string> = {
+  CITB: "SMSTS, SSSTS and the CITB HS&E test, in class in Southall or live online.",
+  CSCS: "Green card course, card applications and help choosing the right card.",
+  FIRST_AID: "One day Emergency First Aid at Work, certificate on the day.",
+  NVQ: "Construction NVQs for experienced workers, assessed on site.",
+};
+const shortTitle = (t: string) => t.replace(/\s*\(.*\)$/, "").replace(/^CITB /, "").slice(0, 32);
+const TYPE_ICON: Record<string, React.ReactNode> = {
+  CLASSROOM: (<><path d="M3 20h18M5 20V9l7-4 7 4v11" /><path d="M9 20v-6h6v6" /></>),
+  ONLINE: (<><rect x="3" y="4" width="18" height="12" /><path d="M8 20h8M12 16v4" /><path d="M10 8.5l4 1.5-4 1.5z" /></>),
+  SELF_PACED: (<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
+};
 
 // Served from cache. Refreshed every minute and straight after any admin change.
 export const revalidate = 60;
@@ -105,39 +121,59 @@ export default async function HomePage() {
 
       {tiles.length ? (
         <section className="wrap mt-14">
-          <h2 className="accent text-2xl font-semibold text-navy sm:text-3xl">What do you need?</h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
-            {tiles.map((t) => (
-              <Link key={t.href + t.label} href={t.href} className="group relative block h-72 overflow-hidden bg-navy">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.image} alt={t.label} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <span
-                  className="absolute inset-0"
-                  style={{ backgroundImage: "linear-gradient(180deg, rgba(25,61,104,0.45) 0%, rgba(25,61,104,0.6) 45%, rgba(25,61,104,0.95) 100%)" }}
-                />
-                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-6 text-white">
-                  <span className="text-2xl font-semibold">{t.label}</span>
-                  <span className="border border-white/70 px-3 py-1.5 text-sm font-semibold group-hover:bg-white group-hover:text-navy">View</span>
-                </span>
-              </Link>
-            ))}
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal">Start here</p>
+              <h2 className="accent mt-2 text-2xl font-semibold text-navy sm:text-3xl">What do you need?</h2>
+            </div>
+            <Link href="/courses" className="link text-sm">See all courses and tests</Link>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {tiles.map((t) => {
+              const cat = TILE_CATEGORY[t.href.split(/[?#]/)[0]];
+              const chips = cat
+                ? allCourses.filter((c) => c.category === cat).slice(0, 3).map((c) => ({ label: shortTitle(c.title), href: `/book/${c.slug}` }))
+                : [];
+              return (
+                <PhotoTile key={t.href + t.label} title={t.label} href={t.href} image={t.image} text={t.text || TILE_TEXT[cat ?? ""] || ""} chips={chips} />
+              );
+            })}
           </div>
         </section>
       ) : null}
 
-      <section className="wrap mt-14 grid gap-5 sm:grid-cols-3">
+      <section className="wrap mt-6 grid gap-4 sm:grid-cols-3">
         {(["CLASSROOM", "ONLINE", "SELF_PACED"] as const).map((t) => (
-          <Link key={t} href={`/courses?type=${t}`} className="card border-t-4 border-t-teal bg-neutral/40 transition-colors hover:border-brand">
-            <p className="text-lg font-semibold text-navy">{TYPE_LABEL[t]} courses</p>
-            <p className="mt-1 text-[15px] text-ink/70">{TYPE_HINT[t]}</p>
-            <p className="link mt-4 text-sm">View courses</p>
+          <Link
+            key={t}
+            href={`/courses?type=${t}`}
+            data-reveal
+            className="group relative flex items-start gap-5 overflow-hidden border border-line bg-gradient-to-br from-white to-neutral/40 p-6 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_18px_40px_rgba(25,61,104,0.12)]"
+          >
+            <span className="absolute inset-x-0 top-0 h-1 bg-teal" aria-hidden="true">
+              <span className="block h-full origin-left scale-x-0 bg-brand transition-transform duration-500 group-hover:scale-x-100" />
+            </span>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-brand/10 text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-white" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{TYPE_ICON[t]}</svg>
+            </span>
+            <span className="flex-1">
+              <span className="block text-lg font-semibold text-navy">{TYPE_LABEL[t]} courses</span>
+              <span className="mt-1 block text-[15px] text-ink/70">{TYPE_HINT[t]}</span>
+              <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand">
+                View details
+                <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </span>
+            </span>
           </Link>
         ))}
       </section>
 
       <section className="wrap mt-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="accent text-2xl font-semibold text-navy sm:text-3xl">Our popular courses</h2>
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal">Book online</p>
+            <h2 className="accent mt-2 text-2xl font-semibold text-navy sm:text-3xl">Our popular courses</h2>
+          </div>
           <Link href="/courses" className="link text-sm">See all courses</Link>
         </div>
         {courses.length ? (

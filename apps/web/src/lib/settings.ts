@@ -52,7 +52,7 @@ export const SETTING_LABELS: Record<keyof Settings, string> = {
   heroSubtitle: "Home banner: text under the title",
   heroButtons: "Home banner: buttons, one per line as Button text | link (the first one is the main blue button)",
   heroImage: "Home banner: photo link",
-  homeTiles: "Home page photo tiles, one per line as Title | link | photo link",
+  homeTiles: "Home page photo tiles, one per line as Title | link | photo link | short text (optional)",
   partnerLogos: "Home page partner logos, one photo link per line",
   cardsIntro: "Apply CSCS Card page: introduction text",
   whatsapp: "WhatsApp number in international form without + (for example 447417479393)",
@@ -91,8 +91,8 @@ export function parseTiles(text: string) {
   return (text ?? "")
     .split("\n")
     .map((line) => {
-      const [label, href, image] = line.split("|").map((part) => part.trim());
-      return { label, href, image };
+      const [label, href, image, text] = line.split("|").map((part) => part.trim());
+      return { label, href, image, text: text ?? "" };
     })
     .filter((t) => t.label && t.href && t.image && (t.href.startsWith("/") || /^https?:\/\//.test(t.href)));
 }
