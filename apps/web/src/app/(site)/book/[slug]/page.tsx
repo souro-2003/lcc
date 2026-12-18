@@ -60,9 +60,14 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
 
   return (
     <div className="bg-soft">
-    <div className="wrap pt-6">
-      <Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.title }]} />
-    </div>
+    <Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.title }]} />
+    {course.imageUrl ? (
+      <div className="relative h-56 w-full overflow-hidden bg-navy sm:h-72 lg:h-80">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={course.imageUrl} alt={course.title} fetchPriority="high" className="h-full w-full object-cover" />
+        <div className="absolute inset-0" style={{ backgroundImage: "linear-gradient(180deg, rgba(25,61,104,0) 50%, rgba(25,61,104,0.55) 100%)" }} />
+      </div>
+    ) : null}
     <JsonLd
       data={{
         "@context": "https://schema.org",
@@ -83,10 +88,6 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     />
     <div className="wrap grid gap-8 py-8 lg:grid-cols-2">
       <section>
-        {course.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={course.imageUrl} alt="" className="mb-6 max-h-72 w-full object-cover" />
-        ) : null}
         <div className="flex flex-wrap gap-2">
           <span className="badge">{CATEGORY_LABEL[course.category] ?? course.category}</span>
           <span className="badge">{TYPE_LABEL[course.type]}</span>
@@ -135,7 +136,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
           />
         </Suspense>
         <ul className="mt-4 grid gap-3 text-sm text-ink/80 sm:grid-cols-3">
-          {["Secure card payment", "Booking reference straight away", "No account or password"].map((t) => (
+          {site.settings.bookingPoints.split("\n").map((t) => t.trim()).filter(Boolean).map((t) => (
             <li key={t} className="flex items-center gap-2 border border-line bg-white px-3 py-2.5">
               <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-teal" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
               {t}

@@ -4,6 +4,7 @@ import { admin } from "@/lib/api";
 import type { Course } from "@/lib/types";
 import { pounds } from "@/lib/pricing";
 import { deleteCourse, saveCourse } from "@/lib/actions/admin";
+import ImageField from "@/components/ImageField";
 
 export default async function CourseEdit({
   params,
@@ -101,11 +102,13 @@ export default async function CourseEdit({
           <textarea id="description" name="description" defaultValue={c?.description} rows={8} className="input" />
           <p className="mt-1 text-xs text-ink/60">Blank line for a new paragraph. Start a line with ## for a heading or with - for a bullet point.</p>
         </div>
+        <ImageField
+          name="imageUrl"
+          label="Course banner picture"
+          defaultValue={c?.imageUrl}
+          hint="Shown across the top of the course page and on the course card. A wide photo works best (for example 1600 by 600)."
+        />
         <div className="grid gap-5 sm:grid-cols-3">
-          <div className="sm:col-span-2">
-            <label className="label" htmlFor="imageUrl">Image link (optional)</label>
-            <input id="imageUrl" name="imageUrl" defaultValue={c?.imageUrl} className="input" placeholder="https://..." />
-          </div>
           <div>
             <label className="label" htmlFor="sortOrder">Display order</label>
             <input id="sortOrder" name="sortOrder" type="number" min="0" defaultValue={c?.sortOrder ?? 0} className="input" />

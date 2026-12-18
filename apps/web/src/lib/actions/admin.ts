@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { admin, ApiError, call, COOKIE, SITE_TAG } from "@/lib/api";
+import { admin, adminUpload, ApiError, call, COOKIE, SITE_TAG } from "@/lib/api";
 
 // These actions pass the admin forms to the NestJS API, then refresh the cached website pages.
 
@@ -43,6 +43,27 @@ export async function logout() {
   const jar = await cookies();
   jar.delete(COOKIE);
   redirect("/admin/login");
+}
+
+// Images
+
+export async function uploadImage(fd: FormData): Promise<{ ok: boolean; url?: string; error?: string }> {
+  const file = fd.get("file");
+  if (!(file instanceof File) || !file.size) return { ok: false, error: "Please choose an image" };
+  const form = new FormData();
+  form.append("file", file, file.name);
+  try {
+    const res = await adminUpload<{ url: string }>("/admin/media", form);
+    revalidatePath("/admin/media");
+    return { ok: true, url: res.url };
+  } catch (e) {
+    return { ok: false, error: e instanceof ApiError ? e.message : "Upload failed, please try again" };
+  }
+}
+
+export async function deleteImage(fd: FormData) {
+  await admin(`/admin/media/${id(fd)}`, "DELETE");
+  redirect("/admin/media");
 }
 
 // Courses

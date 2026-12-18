@@ -24,6 +24,11 @@ export const DEFAULT_SETTINGS = {
     "CITB approved centre | Site safety training delivered to CITB standards.\nNo account needed | One short form, then pay securely online.\nPay your way | Pay in full, or secure your place with a deposit where offered.\nLearn how it suits you | Classroom in Southall, live online or self paced.",
   faqs:
     "Do I need to create an account to book? | No. Enter your name, email and mobile, then pay. That is all.\nCan I pay a deposit? | Yes, on any course that shows a deposit price. Pay the deposit today and the rest later from the link we send you.\nWhere are classroom courses held? | At our training centre in Southall, West London. The full address is at the bottom of every page.\nCan I do the course online? | Many courses run live on Zoom, so you can join from anywhere in the UK. Look for Online on the course card.\nHow do I get my CSCS card? | Most cards need the right qualification and a pass in the CITB Health, Safety and Environment test within the last two years. Use the card finder on our Apply CSCS Card page to see what you need.\nWhat should I bring on the day? | Bring valid photo ID. Each course page lists anything else you need.\nI started a booking but did not finish. What now? | Your details are saved. Call or WhatsApp us and we will send you a link to finish where you left off.",
+  homeSteps:
+    "Choose a course | Pick classroom, online or self paced.\nTell us who you are | Name, email and mobile. No account or password.\nPay securely | Pay in full, or pay a deposit where it is offered.",
+  bookingPoints: "Secure card payment\nBooking reference straight away\nNo account or password",
+  cardsBlurb:
+    "Tell us what you do and we will point you to the right card. Then book the test or course you need and apply, all in one place.",
   phone1: "020 3745 5558",
   phone2: "07417 479393",
   email: "",
@@ -50,6 +55,9 @@ export const SETTING_LABELS: Record<keyof Settings, string> = {
   seoDescription: "Google description for the home page",
   whyPoints: "Home page trust points, one per line as Title | text",
   faqs: "Home page questions, one per line as Question | Answer",
+  homeSteps: "Home page booking steps, one per line as Title | text",
+  bookingPoints: "Reassurance points under every booking form, one per line",
+  cardsBlurb: "Home page CSCS card section text",
   phone1: "Phone number 1",
   phone2: "Phone number 2",
   email: "Contact email",

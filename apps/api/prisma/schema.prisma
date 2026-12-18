@@ -124,3 +124,12 @@ model CscsCard {
   sortOrder       Int      @default(0)
   updatedAt       DateTime @updatedAt
 }
+
+model Media {
+  id        String   @id @default(cuid())
+  filename  String   @default("")
+  mimeType  String
+  size      Int      @default(0)
+  data      Bytes
+  createdAt DateTime @default(now())
+}

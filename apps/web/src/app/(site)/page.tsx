@@ -29,6 +29,7 @@ export default async function HomePage() {
   const tiles = parseTiles(settings.homeTiles);
   const WHY = parsePairs(settings.whyPoints).map((p) => [p.title, p.text]);
   const faqs = parsePairs(settings.faqs);
+  const steps = parsePairs(settings.homeSteps).map((p, i) => [String(i + 1), p.title, p.text]);
   const tel = (n: string) => `tel:${n.replace(/\s/g, "")}`;
   const logos = (settings.partnerLogos ?? "").split("\n").map((l) => l.trim()).filter((l) => l.startsWith("/") || /^https?:\/\//.test(l));
 
@@ -151,12 +152,8 @@ export default async function HomePage() {
       <section className="mt-16 bg-neutral py-14">
         <div className="wrap">
         <h2 className="accent text-2xl font-semibold text-navy sm:text-3xl">Booking takes two minutes</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {[
-            ["1", "Choose a course", "Pick classroom, online or self paced."],
-            ["2", "Tell us who you are", "Name, email and mobile. No account or password."],
-            ["3", "Pay securely", "Pay in full, or pay a deposit where it is offered."],
-          ].map(([n, title, text]) => (
+        <div className={`mt-6 grid gap-4 ${steps.length > 3 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
+          {steps.map(([n, title, text]) => (
             <div key={n} className="card">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-error text-sm font-semibold text-white">{n}</span>
               <p className="mt-3 font-semibold text-navy">{title}</p>
@@ -172,8 +169,7 @@ export default async function HomePage() {
           <div>
             <h2 className="accent text-2xl font-semibold text-navy sm:text-3xl">Apply for your CSCS card with us</h2>
             <p className="mt-5 text-lg leading-relaxed text-ink/70">
-              Tell us what you do and we will point you to the right card. Then book the test or course you need and apply, all
-              in one place.
+              {settings.cardsBlurb}
             </p>
             <Link href="/cscs-cards" className="link mt-4 inline-block">See all {cards.length} card types</Link>
           </div>

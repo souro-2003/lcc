@@ -48,7 +48,7 @@ export default async function CscsCardPage({ params }: { params: Promise<{ slug:
     <div className="bg-soft">
       <div className="wrap py-10">
         <Breadcrumbs items={[{ label: "CSCS card types", href: "/cscs-cards" }, { label: card.title }]} />
-        <div className="mt-6 grid gap-10 lg:grid-cols-2">
+        <div className="grid gap-10 lg:grid-cols-2">
           <section>
             <div className="grid items-center gap-6 sm:grid-cols-2">
               <CardVisual colour={card.colour} label={card.bandLabel || card.title} />

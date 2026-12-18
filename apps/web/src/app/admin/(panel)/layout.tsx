@@ -8,6 +8,7 @@ const NAV = [
   ["/admin/courses", "Courses"],
   ["/admin/cards", "CSCS cards"],
   ["/admin/coupons", "Discount coupons"],
+  ["/admin/media", "Images"],
   ["/admin/pages", "Terms and policies"],
   ["/admin/settings", "Home page and contact"],
 ];

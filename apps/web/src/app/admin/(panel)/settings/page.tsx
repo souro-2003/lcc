@@ -1,9 +1,10 @@
 import { call } from "@/lib/api";
 import { SETTING_LABELS, type Settings } from "@/lib/settings";
 import { saveSettings } from "@/lib/actions/admin";
+import ImageField from "@/components/ImageField";
 
-const LONG: (keyof Settings)[] = ["heroSubtitle", "cardsIntro", "seoDescription", "address", "companyLine", "announcement"];
-const LISTS: (keyof Settings)[] = ["heroButtons", "navLinks", "homeTiles", "partnerLogos", "whyPoints", "faqs"];
+const LONG: (keyof Settings)[] = ["heroSubtitle", "cardsIntro", "cardsBlurb", "seoDescription", "address", "companyLine", "announcement"];
+const LISTS: (keyof Settings)[] = ["heroButtons", "navLinks", "homeTiles", "partnerLogos", "whyPoints", "faqs", "homeSteps", "bookingPoints"];
 
 export default async function SettingsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { saved } = await searchParams;
@@ -16,15 +17,18 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
       <h1 className="text-2xl font-semibold text-navy">Home page and contact details</h1>
       {saved ? <p className="rounded-xl bg-teal/15 p-3 text-sm text-navy">Saved. The website is updated.</p> : null}
       <form action={saveSettings} className="card space-y-5">
-        {keys.map((key) => (
+        {keys.map((key) =>
+          key === "heroImage" ? (
+            <ImageField key={key} name={key} label="Home banner picture" defaultValue={settings[key]} hint="Shown at the top of the home page. A landscape photo works best." />
+          ) : (
           <div key={key}>
             <label className="label" htmlFor={key}>{SETTING_LABELS[key]}</label>
             {LISTS.includes(key) ? (
               <>
                 <textarea id={key} name={key} defaultValue={settings[key]} rows={6} className="input font-mono text-sm" />
                 <p className="mt-1 text-xs text-ink/60">
-                  To book a course use /book/ plus the course web address name shown on the Courses page. Photos kept in the
-                  project start with /images/.
+                  To book a course use /book/ plus the course web address name shown on the Courses page. Photo links come from the
+                  Images page in this menu.
                 </p>
               </>
             ) : LONG.includes(key) ? (
@@ -33,7 +37,8 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
               <input id={key} name={key} defaultValue={settings[key]} className="input" />
             )}
           </div>
-        ))}
+          )
+        )}
         <button className="btn">Save changes</button>
       </form>
     </div>

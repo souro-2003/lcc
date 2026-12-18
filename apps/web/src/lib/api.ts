@@ -52,6 +52,17 @@ export function call<T>(path: string, method = "GET", body?: unknown) {
   return send<T>(path, json(method, body));
 }
 
+// Sends a file to the API with the admin login.
+export async function adminUpload<T>(path: string, form: FormData): Promise<T> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) redirect("/admin/login");
+  const res = await fetch(API + path, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form, cache: "no-store" });
+  const data = await res.json().catch(() => null);
+  if (res.status === 401) redirect("/admin/login");
+  if (!res.ok) throw new ApiError(res.status, data?.message ?? "Upload failed");
+  return data as T;
+}
+
 // Live call with the admin login. Sends the visitor to the login page if the session has ended.
 export async function admin<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const token = (await cookies()).get(COOKIE)?.value;
