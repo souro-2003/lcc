@@ -41,7 +41,7 @@ export default function CourseList({ courses, filter }: { courses: Item[]; filte
   };
   const tab = (on: boolean) =>
     `rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-      on ? "bg-navy text-white" : "bg-mist text-ink hover:bg-neutral/60"
+      on ? "bg-navy text-white" : "bg-neutral/20 text-ink hover:bg-neutral/60"
     }`;
   const heading = q
     ? `Search results for "${filter.q.trim()}"`
@@ -67,7 +67,7 @@ export default function CourseList({ courses, filter }: { courses: Item[]; filte
           {shown.map((c) => <CourseCard key={c.id} course={c} />)}
         </div>
       ) : (
-        <p className="card mt-8 text-slate-600">No courses match right now. Please check back soon or call us.</p>
+        <p className="card mt-8 text-ink/70">No courses match right now. Please check back soon or call us.</p>
       )}
     </>
   );

@@ -4,9 +4,9 @@ import { gbp, STATUS_LABEL } from "@/lib/pricing";
 export const STATUS_STYLE: Record<string, string> = {
   LEAD: "bg-error/10 text-error",
   UNPAID: "bg-error/10 text-error",
-  PARTIAL: "bg-brand-light text-brand",
+  PARTIAL: "bg-brand/10 text-brand",
   PAID: "bg-teal/25 text-navy",
-  CANCELLED: "bg-mist text-slate-500",
+  CANCELLED: "bg-neutral/20 text-ink/60",
 };
 
 type Row = {
@@ -25,26 +25,26 @@ type Row = {
 };
 
 export default function BookingTable({ rows }: { rows: Row[] }) {
-  if (!rows.length) return <p className="card text-slate-600">Nothing to show here yet.</p>;
+  if (!rows.length) return <p className="card text-ink/70">Nothing to show here yet.</p>;
   return (
     <div className="overflow-x-auto rounded-2xl border border-line bg-white">
       <table className="min-w-full divide-y divide-line">
-        <thead className="bg-slate-50">
+        <thead className="bg-neutral/20">
           <tr>
             {["Date", "Candidate", "Email", "Phone", "Course", "Total", "Paid", "Status", "Contacted", ""].map((h) => (
               <th key={h} className="th">{h}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {rows.map((b) => (
             <tr key={b.id}>
-              <td className="td whitespace-nowrap text-slate-500">
+              <td className="td whitespace-nowrap text-ink/60">
                 {new Date(b.createdAt).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}
               </td>
               <td className="td font-medium text-navy">
                 {b.firstName} {b.lastName}
-                <span className="block text-xs font-normal text-slate-400">{b.ref}</span>
+                <span className="block text-xs font-normal text-ink/50">{b.ref}</span>
               </td>
               <td className="td"><a className="text-brand underline" href={`mailto:${b.email}`}>{b.email}</a></td>
               <td className="td whitespace-nowrap"><a href={`tel:${b.phone}`}>{b.phone}</a></td>

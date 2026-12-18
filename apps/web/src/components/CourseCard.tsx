@@ -27,14 +27,14 @@ export default function CourseCard({ course }: { course: CardCourse }) {
           {TYPE_LABEL[course.type] ?? course.type}
         </span>
         <h3 className="mt-3 text-lg font-semibold text-navy">{course.title}</h3>
-        {course.summary ? <p className="mt-2 text-sm text-slate-600">{course.summary}</p> : null}
-        <p className="mt-3 text-sm text-slate-500">
+        {course.summary ? <p className="mt-2 text-sm text-ink/70">{course.summary}</p> : null}
+        <p className="mt-3 text-sm text-ink/60">
           {[course.duration, course.location].filter(Boolean).join(", ")}
         </p>
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
           <div>
             <p className="text-2xl font-semibold text-navy">{gbp(course.pricePence)}</p>
-            {deposit ? <p className="text-xs text-slate-500">or pay {gbp(course.depositPence)} deposit today</p> : null}
+            {deposit ? <p className="text-xs text-ink/60">or pay {gbp(course.depositPence)} deposit today</p> : null}
           </div>
           <Link href={`/book/${course.slug}`} className="btn">
             Book now

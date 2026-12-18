@@ -23,7 +23,7 @@ export default async function PageEdit({ params }: { params: Promise<{ id: strin
         <div>
           <label className="label" htmlFor="body">Page text</label>
           <textarea id="body" name="body" defaultValue={p?.body} rows={18} className="input" />
-          <p className="mt-1 text-xs text-slate-500">Blank line for a new paragraph. Start a line with ## for a heading or with - for a bullet point.</p>
+          <p className="mt-1 text-xs text-ink/60">Blank line for a new paragraph. Start a line with ## for a heading or with - for a bullet point.</p>
         </div>
         <label className="flex items-center gap-2 text-sm font-medium">
           <input type="checkbox" name="showInFooter" defaultChecked={p ? p.showInFooter : true} className="h-4 w-4" /> Show link in the website footer

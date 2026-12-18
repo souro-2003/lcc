@@ -54,7 +54,7 @@ export default async function CourseEdit({
           </div>
         </div>
 
-        <div className="rounded-xl bg-slate-50 p-4">
+        <div className="rounded-xl bg-neutral/20 p-4">
           <label className="flex items-center gap-2 text-sm font-medium">
             <input type="checkbox" name="allowPartial" defaultChecked={c?.allowPartial} className="h-4 w-4" />
             Allow part payment (candidate pays a deposit now and the rest later)
@@ -63,7 +63,7 @@ export default async function CourseEdit({
             <label className="label" htmlFor="deposit">Deposit amount (£)</label>
             <input id="deposit" name="deposit" type="number" step="0.01" min="0" defaultValue={c && c.depositPence ? pounds(c.depositPence) : ""} className="input" />
           </div>
-          <p className="mt-2 text-xs text-slate-500">Leave the box unticked for full payment only.</p>
+          <p className="mt-2 text-xs text-ink/60">Leave the box unticked for full payment only.</p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -81,13 +81,25 @@ export default async function CourseEdit({
           <textarea id="dates" name="dates" defaultValue={c?.dates} rows={4} className="input" placeholder={"Saturday 9 January 2027\nSunday 17 January 2027"} />
         </div>
         <div>
+          <label className="label" htmlFor="details">Course details shown to candidates (one per line as Label | Value)</label>
+          <textarea
+            id="details"
+            name="details"
+            defaultValue={c?.details}
+            rows={7}
+            className="input"
+            placeholder={"Awarding body | CITB\nCertificate | Valid for 5 years\nAssessment | Multiple choice exam\nEntry requirements | Good understanding of English\nWhat to bring | Photo ID\nClass times | 8am to 4pm"}
+          />
+          <p className="mt-1 text-xs text-ink/60">Add as many lines as you like. Each line becomes a row in the course details table on the website.</p>
+        </div>
+        <div>
           <label className="label" htmlFor="summary">Short summary (shown on the course card)</label>
           <input id="summary" name="summary" defaultValue={c?.summary} className="input" maxLength={300} />
         </div>
         <div>
           <label className="label" htmlFor="description">Full description (shown on the booking page)</label>
           <textarea id="description" name="description" defaultValue={c?.description} rows={8} className="input" />
-          <p className="mt-1 text-xs text-slate-500">Blank line for a new paragraph. Start a line with ## for a heading or with - for a bullet point.</p>
+          <p className="mt-1 text-xs text-ink/60">Blank line for a new paragraph. Start a line with ## for a heading or with - for a bullet point.</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-3">
           <div className="sm:col-span-2">
@@ -113,7 +125,7 @@ export default async function CourseEdit({
         <form action={deleteCourse}>
           <input type="hidden" name="id" value={c.id} />
           <button className="btn-outline text-error">Delete course</button>
-          <p className="mt-2 text-xs text-slate-500">A course that already has bookings is hidden instead of deleted.</p>
+          <p className="mt-2 text-xs text-ink/60">A course that already has bookings is hidden instead of deleted.</p>
         </form>
       ) : null}
     </div>

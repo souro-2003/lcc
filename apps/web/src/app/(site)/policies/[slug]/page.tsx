@@ -17,7 +17,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
   return (
     <div className="wrap max-w-3xl py-10">
       <h1 className="text-3xl font-semibold text-navy">{page.title}</h1>
-      <p className="mt-2 text-sm text-slate-500">Last updated {new Date(page.updatedAt).toLocaleDateString("en-GB")}</p>
+      <p className="mt-2 text-sm text-ink/60">Last updated {new Date(page.updatedAt).toLocaleDateString("en-GB")}</p>
       <div className="card mt-6">
         <RichText text={page.body} />
       </div>

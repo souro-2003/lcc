@@ -22,7 +22,7 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
             {LISTS.includes(key) ? (
               <>
                 <textarea id={key} name={key} defaultValue={settings[key]} rows={6} className="input font-mono text-sm" />
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-ink/60">
                   To book a course use /book/ plus the course web address name shown on the Courses page.
                 </p>
               </>

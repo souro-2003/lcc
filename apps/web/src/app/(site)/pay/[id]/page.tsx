@@ -12,7 +12,7 @@ export default async function PayBalancePage({ params }: { params: Promise<{ id:
     return (
       <div className="wrap max-w-xl py-16 text-center">
         <h1 className="text-2xl font-semibold text-navy">There is nothing to pay on this link</h1>
-        <p className="mt-2 text-slate-600">The booking may already be paid in full. Please call us if you need help.</p>
+        <p className="mt-2 text-ink/70">The booking may already be paid in full. Please call us if you need help.</p>
         <Link href="/" className="btn mt-6">Back to home</Link>
       </div>
     );
@@ -23,11 +23,11 @@ export default async function PayBalancePage({ params }: { params: Promise<{ id:
     <div className="wrap max-w-xl py-16">
       <div className="card text-center sm:p-10">
         <h1 className="text-2xl font-semibold text-navy">Pay your remaining balance</h1>
-        <p className="mt-2 text-slate-600">
+        <p className="mt-2 text-ink/70">
           {booking.course.title}, booking reference {booking.ref}
         </p>
         <p className="mt-6 text-4xl font-semibold text-brand">{gbp(balance)}</p>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-ink/60">
           Total {gbp(booking.totalPence)}, already paid {gbp(booking.amountPaidPence)}
         </p>
         <form action={payBalance} className="mt-8">

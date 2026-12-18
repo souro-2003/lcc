@@ -41,24 +41,24 @@ export default async function ResultPage({
               </svg>
             </p>
             <h1 className="mt-4 text-2xl font-semibold text-navy">Thank you, {booking.firstName}. You are booked in.</h1>
-            <p className="mt-2 text-slate-600">We have sent your details to our team. They will contact you with joining instructions.</p>
+            <p className="mt-2 text-ink/70">We have sent your details to our team. They will contact you with joining instructions.</p>
           </>
         ) : state === "cancelled" ? (
           <>
             <h1 className="text-2xl font-semibold text-navy">Your payment was not completed</h1>
-            <p className="mt-2 text-slate-600">No money has been taken. Your details are saved, so you can finish whenever you are ready.</p>
+            <p className="mt-2 text-ink/70">No money has been taken. Your details are saved, so you can finish whenever you are ready.</p>
             <Link href={resumeLink} className="btn mt-6">Try payment again</Link>
           </>
         ) : (
           <>
             <h1 className="text-2xl font-semibold text-navy">Thank you, {booking.firstName}. We have your booking request.</h1>
-            <p className="mt-2 text-slate-600">
+            <p className="mt-2 text-ink/70">
               Payment is still to be made. Our team will contact you to arrange it, or call us on {settings.phone1}.
             </p>
           </>
         )}
 
-        <dl className="mt-8 space-y-2 rounded-xl bg-slate-50 p-4 text-left text-sm">
+        <dl className="mt-8 space-y-2 rounded-xl bg-neutral/20 p-4 text-left text-sm">
           <div className="flex justify-between"><dt>Booking reference</dt><dd className="font-semibold">{booking.ref}</dd></div>
           <div className="flex justify-between gap-4"><dt>Course</dt><dd className="text-right font-semibold">{booking.course.title}</dd></div>
           {booking.preferredDate ? (
@@ -74,7 +74,7 @@ export default async function ResultPage({
         {booking.status === "PARTIAL" ? (
           <Link href={`/pay/${booking.id}`} className="btn-outline mt-6">Pay the remaining {gbp(balance)} now</Link>
         ) : null}
-        <p className="mt-6 text-sm text-slate-500">Please keep your booking reference safe.</p>
+        <p className="mt-6 text-sm text-ink/60">Please keep your booking reference safe.</p>
       </div>
     </div>
   );

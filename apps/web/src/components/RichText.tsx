@@ -2,7 +2,7 @@
 export default function RichText({ text }: { text: string }) {
   const blocks = text.replace(/\r/g, "").split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   return (
-    <div className="space-y-4 leading-relaxed text-slate-700">
+    <div className="space-y-4 leading-relaxed text-ink/80">
       {blocks.map((block, i) => {
         if (block.startsWith("## ")) {
           return <h2 key={i} className="pt-2 text-xl font-semibold text-navy">{block.slice(3)}</h2>;

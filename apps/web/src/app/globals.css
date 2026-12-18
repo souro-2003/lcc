@@ -15,10 +15,10 @@ h3 {
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-[47px] items-center justify-center rounded-full bg-brand px-6 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[47px] items-center justify-center bg-action px-6 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-outline {
-    @apply inline-flex min-h-[47px] items-center justify-center rounded-full border border-line bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+    @apply inline-flex min-h-[47px] items-center justify-center border border-line bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   .btn-sm {
     @apply min-h-[38px] px-4 text-sm;
@@ -27,27 +27,25 @@ h3 {
     @apply font-semibold text-brand hover:underline;
   }
   .input {
-    @apply w-full rounded-full border border-line bg-white px-5 py-3 text-[15px] text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/20;
-  }
-  textarea.input {
-    @apply rounded-xl;
+    @apply w-full border border-line bg-white px-4 py-3 text-[15px] text-ink outline-none transition-colors placeholder:text-ink/40 focus:border-brand focus:ring-2 focus:ring-brand/20;
   }
   .label {
     @apply mb-2 block text-sm font-semibold text-ink;
   }
   .card {
-    @apply rounded-xl border border-line bg-white p-6;
+    @apply border border-line bg-white p-6;
   }
   .badge {
-    @apply inline-flex items-center rounded-full bg-neutral/60 px-3 py-1.5 text-xs font-semibold text-ink;
+    @apply inline-flex items-center bg-neutral/50 px-3 py-1.5 text-xs font-semibold text-ink;
   }
   .th {
-    @apply whitespace-nowrap px-3 py-3 text-left text-xs font-semibold tracking-wide text-slate-500;
+    @apply whitespace-nowrap px-3 py-3 text-left text-xs font-semibold tracking-wide text-ink/60;
   }
   .td {
     @apply px-3 py-3 align-top text-sm;
   }
+  /* Page width: uses nearly the full screen with a small margin each side */
   .wrap {
-    @apply mx-auto w-full max-w-6xl px-5 sm:px-6;
+    @apply mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-8;
   }
 }

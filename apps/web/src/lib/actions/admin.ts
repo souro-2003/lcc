@@ -64,16 +64,19 @@ export async function deleteCourse(fd: FormData) {
 
 export async function saveCoupon(fd: FormData) {
   const res = await admin<{ ok: boolean }>("/admin/coupons", "POST", fields(fd));
+  refreshSite();
   redirect(res.ok ? "/admin/coupons" : "/admin/coupons?error=1");
 }
 
 export async function toggleCoupon(fd: FormData) {
   await admin(`/admin/coupons/${id(fd)}/toggle`, "POST");
+  refreshSite();
   redirect("/admin/coupons");
 }
 
 export async function deleteCoupon(fd: FormData) {
   await admin(`/admin/coupons/${id(fd)}`, "DELETE");
+  refreshSite();
   redirect("/admin/coupons");
 }
 

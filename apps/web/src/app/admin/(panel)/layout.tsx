@@ -14,10 +14,10 @@ const NAV = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
-      <aside className="bg-navy text-slate-200 md:min-h-screen md:w-60 md:shrink-0">
+      <aside className="bg-navy text-white/85 md:min-h-screen md:w-60 md:shrink-0">
         <div className="p-5">
           <p className="text-lg font-semibold text-white">LCC Admin</p>
-          <p className="text-xs text-slate-400">Learning Connect Construction</p>
+          <p className="text-xs text-ink/50">Learning Connect Construction</p>
         </div>
         <nav className="flex flex-wrap gap-1 px-3 pb-4 md:flex-col">
           {NAV.map(([href, label]) => (

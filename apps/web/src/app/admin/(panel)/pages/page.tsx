@@ -15,7 +15,7 @@ export default async function PagesAdmin() {
           <div key={p.id} className="card flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-semibold text-navy">{p.title}</p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ink/60">
                 /policies/{p.slug}, updated {new Date(p.updatedAt).toLocaleDateString("en-GB")}
                 {p.showAtBooking ? ", candidate must accept when booking" : ""}
               </p>
@@ -23,7 +23,7 @@ export default async function PagesAdmin() {
             <Link href={`/admin/pages/${p.id}`} className="btn-outline btn-sm">Edit</Link>
           </div>
         ))}
-        {!pages.length ? <p className="card text-slate-600">No pages yet.</p> : null}
+        {!pages.length ? <p className="card text-ink/70">No pages yet.</p> : null}
       </div>
     </div>
   );

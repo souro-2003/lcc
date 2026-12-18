@@ -35,18 +35,21 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
           <label className="label" htmlFor="expiresAt">Expiry date (optional)</label>
           <input id="expiresAt" name="expiresAt" type="date" className="input" />
         </div>
-        <div className="flex items-end sm:col-span-3">
+        <label className="flex items-center gap-2 text-sm font-medium sm:col-span-3">
+          <input type="checkbox" name="showInHeader" className="h-4 w-4" /> Show this code in the top bar of the website
+        </label>
+        <div className="sm:col-span-5">
           <button className="btn">Save coupon</button>
         </div>
-        <p className="text-xs text-slate-500 sm:col-span-5">Saving a code that already exists updates it.</p>
+        <p className="text-xs text-ink/60 sm:col-span-5">Saving a code that already exists updates it.</p>
       </form>
 
       <div className="overflow-x-auto rounded-2xl border border-line bg-white">
         <table className="min-w-full divide-y divide-line">
-          <thead className="bg-slate-50">
-            <tr>{["Code", "Discount", "Used", "Expires", "Status", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr>
+          <thead className="bg-neutral/20">
+            <tr>{["Code", "Discount", "Used", "Expires", "Status", "Top bar", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {coupons.map((c) => (
               <tr key={c.id}>
                 <td className="td font-semibold text-navy">{c.code}</td>
@@ -54,6 +57,7 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
                 <td className="td">{c.usedCount}{c.maxUses > 0 ? ` of ${c.maxUses}` : ""}</td>
                 <td className="td">{c.expiresAt ? new Date(c.expiresAt).toLocaleDateString("en-GB") : "No expiry"}</td>
                 <td className="td">{c.isActive ? "Active" : "Switched off"}</td>
+                <td className="td">{c.showInHeader ? "Shown" : "No"}</td>
                 <td className="td">
                   <div className="flex gap-2">
                     <form action={toggleCoupon}>
@@ -68,7 +72,7 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
                 </td>
               </tr>
             ))}
-            {!coupons.length ? <tr><td className="td text-slate-500" colSpan={6}>No coupons yet.</td></tr> : null}
+            {!coupons.length ? <tr><td className="td text-ink/60" colSpan={7}>No coupons yet.</td></tr> : null}
           </tbody>
         </table>
       </div>

@@ -127,7 +127,7 @@ export default function BookingForm({ course, policies }: Props) {
   const option = (value: PayOption, title: string, text: string) => (
     <label
       className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition ${
-        payOption === value ? "border-brand bg-brand-light" : "border-line bg-white"
+        payOption === value ? "border-brand bg-brand/10" : "border-line bg-white"
       }`}
     >
       <input
@@ -139,7 +139,7 @@ export default function BookingForm({ course, policies }: Props) {
       />
       <span>
         <span className="block font-semibold text-navy">{title}</span>
-        <span className="block text-sm text-slate-600">{text}</span>
+        <span className="block text-sm text-ink/70">{text}</span>
       </span>
     </label>
   );
@@ -149,7 +149,7 @@ export default function BookingForm({ course, policies }: Props) {
       <div className="mb-6">
         <p className="text-sm font-semibold text-brand">Step {step} of 2</p>
         <h2 className="text-2xl font-semibold text-navy">{step === 1 ? "Your details" : "Confirm and pay"}</h2>
-        <div className="mt-3 h-1.5 rounded-full bg-slate-200">
+        <div className="mt-3 h-1.5 rounded-full bg-neutral/50">
           <div className="h-1.5 rounded-full bg-brand transition-all" style={{ width: step === 1 ? "50%" : "100%" }} />
         </div>
       </div>
@@ -166,13 +166,13 @@ export default function BookingForm({ course, policies }: Props) {
           <button type="submit" className="btn w-full py-4 text-base" disabled={busy}>
             {busy ? "Saving..." : "Continue"}
           </button>
-          <p className="text-center text-xs text-slate-500">
+          <p className="text-center text-xs text-ink/60">
             No account needed. We save these details so our team can help if you do not finish your booking.
           </p>
         </form>
       ) : (
         <form onSubmit={pay} className="space-y-6">
-          {resume ? <p className="rounded-xl bg-brand-light p-3 text-sm text-navy">Welcome back, {resume.firstName}. You are one step from finishing your booking.</p> : null}
+          {resume ? <p className="rounded-xl bg-brand/10 p-3 text-sm text-navy">Welcome back, {resume.firstName}. You are one step from finishing your booking.</p> : null}
 
           {course.dates.length ? (
             <div>
@@ -204,14 +204,14 @@ export default function BookingForm({ course, policies }: Props) {
             {couponMsg ? <p className={`mt-1 text-sm ${coupon ? "text-navy" : "text-error"}`}>{couponMsg}</p> : null}
           </div>
 
-          <div className="rounded-xl bg-slate-50 p-4 text-sm">
+          <div className="rounded-xl bg-neutral/20 p-4 text-sm">
             <div className="flex justify-between"><span>{course.title}</span><span>{gbp(q.subtotal)}</span></div>
             {q.discount > 0 ? (
               <div className="mt-1 flex justify-between text-navy"><span>Discount ({coupon?.code})</span><span>minus {gbp(q.discount)}</span></div>
             ) : null}
             <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold text-navy"><span>Total</span><span>{gbp(q.total)}</span></div>
             {q.partial ? (
-              <div className="mt-1 flex justify-between text-slate-600"><span>To pay later</span><span>{gbp(q.balanceLater)}</span></div>
+              <div className="mt-1 flex justify-between text-ink/70"><span>To pay later</span><span>{gbp(q.balanceLater)}</span></div>
             ) : null}
             <div className="mt-2 flex justify-between text-lg font-semibold text-brand"><span>Pay today</span><span>{gbp(q.dueNow)}</span></div>
           </div>
@@ -244,7 +244,7 @@ export default function BookingForm({ course, policies }: Props) {
             {busy ? "Please wait..." : q.dueNow > 0 ? `Pay ${gbp(q.dueNow)} securely` : "Confirm booking"}
           </button>
           {!resume ? (
-            <button type="button" className="w-full text-center text-sm text-slate-500 underline" onClick={() => setStep(1)}>
+            <button type="button" className="w-full text-center text-sm text-ink/60 underline" onClick={() => setStep(1)}>
               Back to my details
             </button>
           ) : null}

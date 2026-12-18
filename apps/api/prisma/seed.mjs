@@ -27,6 +27,7 @@ const courses = [
     duration: "1 day",
     location: "Southall",
     dates: "",
+    details: "Awarding body | Sample, edit in admin\nCertificate | Issued after you pass\nWhat to bring | Photo ID\nEntry requirements | None",
     sortOrder: 1,
   },
   {
@@ -166,6 +167,11 @@ await db.coupon.upsert({
   update: {},
   create: { code: "WELCOME10", type: "PERCENT", value: 10 },
 });
+
+// Show the welcome coupon in the top bar of the website if no coupon is shown there yet
+if ((await db.coupon.count({ where: { showInHeader: true } })) === 0) {
+  await db.coupon.updateMany({ where: { code: "WELCOME10" }, data: { showInHeader: true } });
+}
 
 console.log("Starter courses, pages and the WELCOME10 coupon are ready.");
 await db.$disconnect();

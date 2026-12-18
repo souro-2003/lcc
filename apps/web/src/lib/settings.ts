@@ -1,4 +1,4 @@
-import type { PageLink } from "./types";
+import type { PageLink, Promo } from "./types";
 import { cached } from "./api";
 
 export const DEFAULT_SETTINGS = {
@@ -53,9 +53,9 @@ export function parseLinks(text: string) {
 
 // Settings and policy page links. Cached, and refreshed the moment the admin saves a change.
 export async function getSite() {
-  const site = await cached<{ settings: Partial<Settings>; pages: PageLink[] }>("/public/site", {
+  const site = await cached<{ settings: Partial<Settings>; pages: PageLink[]; promo?: Promo }>("/public/site", {
     settings: {},
     pages: [],
   });
-  return { settings: { ...DEFAULT_SETTINGS, ...site.settings }, pages: site.pages ?? [] };
+  return { settings: { ...DEFAULT_SETTINGS, ...site.settings }, pages: site.pages ?? [], promo: site.promo ?? null };
 }

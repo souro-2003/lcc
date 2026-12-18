@@ -9,15 +9,25 @@ export class PublicController {
 
   @Get("site")
   async site() {
-    const [rows, pages] = await Promise.all([
+    const [rows, pages, promos] = await Promise.all([
       this.db.setting.findMany(),
       this.db.contentPage.findMany({
         orderBy: { title: "asc" },
         select: { id: true, slug: true, title: true, showInFooter: true, showAtBooking: true },
       }),
+      this.db.coupon.findMany({ where: { isActive: true, showInHeader: true }, orderBy: { createdAt: "desc" } }),
     ]);
+    // The coupon shown in the top bar of the website: the newest one that can still be used
+    const now = new Date();
+    const promo = promos.find(
+      (c) => (!c.expiresAt || c.expiresAt > now) && (c.maxUses === 0 || c.usedCount < c.maxUses)
+    );
     const saved = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-    return { settings: { ...DEFAULT_SETTINGS, ...saved }, pages };
+    return {
+      settings: { ...DEFAULT_SETTINGS, ...saved },
+      pages,
+      promo: promo ? { code: promo.code, type: promo.type, value: promo.value } : null,
+    };
   }
 
   @Get("courses")

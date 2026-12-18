@@ -13,13 +13,13 @@ export default async function CoursesAdmin() {
       </div>
       <div className="overflow-x-auto rounded-2xl border border-line bg-white">
         <table className="min-w-full divide-y divide-line">
-          <thead className="bg-slate-50">
+          <thead className="bg-neutral/20">
             <tr>{["Course", "Menu group", "Type", "Price", "Deposit", "Bookings", "On website", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {courses.map((c) => (
               <tr key={c.id}>
-                <td className="td font-medium text-navy">{c.title}<span className="block text-xs font-normal text-slate-400">/book/{c.slug}</span></td>
+                <td className="td font-medium text-navy">{c.title}<span className="block text-xs font-normal text-ink/50">/book/{c.slug}</span></td>
                 <td className="td">{CATEGORY_LABEL[c.category] ?? c.category}</td>
                 <td className="td">{TYPE_LABEL[c.type]}</td>
                 <td className="td">{gbp(c.pricePence)}</td>

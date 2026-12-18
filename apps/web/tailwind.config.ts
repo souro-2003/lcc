@@ -1,20 +1,28 @@
 import type { Config } from "tailwindcss";
 
-// Colours and type follow the supplied design guide: blue primary, navy secondary,
-// teal and cool neutral accents, white surfaces, Inter throughout.
+// Only the colours from the supplied palette are used. Lighter shades are the same
+// colours at lower strength (for example bg-brand/10), never new colours.
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
+    // Square corners everywhere
+    borderRadius: { none: "0", sm: "0", DEFAULT: "0", md: "0", lg: "0", xl: "0", "2xl": "0", "3xl": "0", full: "0" },
     extend: {
       colors: {
-        brand: { DEFAULT: "#0065bd", dark: "#00539c", light: "#e8f1fa" },
-        navy: { DEFAULT: "#193d68", light: "#24507f" },
+        brand: "#0065bd",
+        navy: "#193d68",
         teal: "#78a2a7",
         neutral: "#bfced6",
-        mist: "#f3f6f8",
         ink: "#1f1f1f",
         line: "#d7dde3",
         error: "#d92d20",
+      },
+      backgroundImage: {
+        // Soft, light gradients built from the palette
+        hero: "linear-gradient(120deg, #ffffff 0%, rgba(191,206,214,0.38) 55%, rgba(120,162,167,0.32) 100%)",
+        soft: "linear-gradient(180deg, #ffffff 0%, rgba(191,206,214,0.28) 100%)",
+        bar: "linear-gradient(90deg, #193d68 0%, #0065bd 100%)",
+        action: "linear-gradient(90deg, #0065bd 0%, #193d68 100%)",
       },
       fontFamily: { sans: ["Inter", "system-ui", "Segoe UI", "Arial", "sans-serif"] },
     },

@@ -14,6 +14,7 @@ export type Course = {
   duration: string;
   location: string;
   dates: string;
+  details: string;
   imageUrl: string;
   isActive: boolean;
   sortOrder: number;
@@ -62,6 +63,7 @@ export type Coupon = {
   usedCount: number;
   expiresAt: string | null;
   isActive: boolean;
+  showInHeader: boolean;
 };
 
 export type ContentPage = {
@@ -73,5 +75,7 @@ export type ContentPage = {
   showAtBooking: boolean;
   updatedAt: string;
 };
+
+export type Promo = { code: string; type: "PERCENT" | "FIXED"; value: number } | null;
 
 export type PageLink = { id: string; slug: string; title: string; showInFooter: boolean; showAtBooking: boolean };

@@ -29,8 +29,8 @@ export default async function BookingDetail({
   )}`;
 
   const row = (label: string, value: React.ReactNode) => (
-    <div className="flex justify-between gap-4 border-b border-slate-100 py-2 text-sm last:border-0">
-      <dt className="text-slate-500">{label}</dt>
+    <div className="flex justify-between gap-4 border-b border-line py-2 text-sm last:border-0">
+      <dt className="text-ink/60">{label}</dt>
       <dd className="text-right font-medium text-navy">{value || "Not given"}</dd>
     </div>
   );
@@ -68,7 +68,7 @@ export default async function BookingDetail({
       {payLink && b.status !== "CANCELLED" ? (
         <div className="card space-y-3">
           <h2 className="font-semibold text-navy">Chase this payment</h2>
-          <p className="text-sm text-slate-600">Send the candidate this link. It opens their booking at the payment step.</p>
+          <p className="text-sm text-ink/70">Send the candidate this link. It opens their booking at the payment step.</p>
           <input readOnly value={payLink} className="input text-sm" />
           <a href={mail} className="btn-outline">Email the link to {b.email}</a>
         </div>

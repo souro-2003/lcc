@@ -33,7 +33,7 @@ export default async function BookingsPage({
             key={f.key}
             href={`/admin/bookings?filter=${f.key}`}
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              filter === f.key ? "bg-brand text-white" : "border border-line bg-white text-slate-700"
+              filter === f.key ? "bg-brand text-white" : "border border-line bg-white text-ink/80"
             }`}
           >
             {f.label}
@@ -46,7 +46,7 @@ export default async function BookingsPage({
         </form>
       </div>
       {filter === "unpaid" ? (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink/70">
           These candidates gave their details but have not paid. Form not finished means they left after step 1.
         </p>
       ) : null}

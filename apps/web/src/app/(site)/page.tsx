@@ -16,12 +16,12 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="border-b border-line">
+      <section className="border-b border-line bg-hero">
         <div className="wrap grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
           <div>
             <p className="text-sm font-semibold text-brand">{settings.heroKicker}</p>
             <h1 className="mt-3 text-4xl font-semibold leading-[1.1] text-navy sm:text-[56px]">{settings.heroTitle}</h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">{settings.heroSubtitle}</p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink/70">{settings.heroSubtitle}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               {parseLinks(settings.heroButtons).map((b, i) => (
                 <Link key={b.href + b.label} href={b.href} className={i === 0 ? "btn" : "btn-outline"}>
@@ -30,7 +30,7 @@ export default async function HomePage() {
               ))}
             </div>
             {policies.length ? (
-              <p className="mt-6 text-sm text-slate-500">
+              <p className="mt-6 text-sm text-ink/60">
                 Please read our{" "}
                 {policies.map((p, i) => (
                   <span key={p.id}>
@@ -46,7 +46,7 @@ export default async function HomePage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={settings.heroImage} alt="" className="h-full max-h-[440px] w-full rounded-xl object-cover" />
           ) : (
-            <div className="rounded-xl bg-mist p-8 sm:p-10">
+            <div className="border border-line bg-white/80 p-8 sm:p-10">
               <p className="text-sm font-semibold text-navy">Why book with us</p>
               <ul className="mt-5 space-y-5">
                 {[
@@ -55,14 +55,14 @@ export default async function HomePage() {
                   ["Learn how it suits you", "Classroom, live online or self paced courses."],
                 ].map(([title, text]) => (
                   <li key={title} className="flex gap-4">
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-brand">
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
                       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </span>
                     <span>
                       <span className="block font-semibold text-ink">{title}</span>
-                      <span className="block text-[15px] text-slate-600">{text}</span>
+                      <span className="block text-[15px] text-ink/70">{text}</span>
                     </span>
                   </li>
                 ))}
@@ -76,7 +76,7 @@ export default async function HomePage() {
         {(["CLASSROOM", "ONLINE", "SELF_PACED"] as const).map((t) => (
           <Link key={t} href={`/courses?type=${t}`} className="card transition-colors hover:border-brand">
             <p className="text-lg font-semibold text-navy">{TYPE_LABEL[t]} courses</p>
-            <p className="mt-1 text-[15px] text-slate-600">{TYPE_HINT[t]}</p>
+            <p className="mt-1 text-[15px] text-ink/70">{TYPE_HINT[t]}</p>
             <p className="link mt-4 text-sm">View courses</p>
           </Link>
         ))}
@@ -92,11 +92,12 @@ export default async function HomePage() {
             {courses.map((c) => <CourseCard key={c.id} course={c} />)}
           </div>
         ) : (
-          <p className="card mt-6 text-slate-600">Courses will appear here once they are added in the admin panel.</p>
+          <p className="card mt-6 text-ink/70">Courses will appear here once they are added in the admin panel.</p>
         )}
       </section>
 
-      <section className="wrap mt-16">
+      <section className="mt-16 bg-soft py-14">
+        <div className="wrap">
         <h2 className="text-2xl font-semibold text-navy sm:text-3xl">Booking takes two minutes</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           {[
@@ -105,11 +106,12 @@ export default async function HomePage() {
             ["3", "Pay securely", "Pay in full, or pay a deposit where it is offered."],
           ].map(([n, title, text]) => (
             <div key={n} className="card">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-light text-sm font-semibold text-brand">{n}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand/10 text-sm font-semibold text-brand">{n}</span>
               <p className="mt-3 font-semibold text-navy">{title}</p>
-              <p className="mt-1 text-sm text-slate-600">{text}</p>
+              <p className="mt-1 text-sm text-ink/70">{text}</p>
             </div>
           ))}
+        </div>
         </div>
       </section>
     </>

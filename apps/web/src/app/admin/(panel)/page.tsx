@@ -29,7 +29,7 @@ export default async function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {cards.map(([label, value, href]) => (
           <Link key={label} href={href} className="card transition hover:border-brand">
-            <p className="text-sm text-slate-500">{label}</p>
+            <p className="text-sm text-ink/60">{label}</p>
             <p className="mt-1 text-3xl font-semibold text-navy">{value}</p>
           </Link>
         ))}

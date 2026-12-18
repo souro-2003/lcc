@@ -127,6 +127,7 @@ export class AdminService {
       duration: clean(body.duration, 100),
       location: clean(body.location, 150),
       dates: clean(body.dates, 3000),
+      details: clean(body.details, 5000),
       imageUrl: clean(body.imageUrl, 500),
       isActive: isOn(body.isActive),
       sortOrder: toInt(body.sortOrder),
@@ -163,6 +164,7 @@ export class AdminService {
       maxUses: toInt(body.maxUses),
       expiresAt: expires ? new Date(`${expires}T23:59:59`) : null,
       isActive: true,
+      showInHeader: isOn(body.showInHeader),
     };
     await this.db.coupon.upsert({ where: { code }, update: data, create: { code, ...data } });
     return { ok: true };
