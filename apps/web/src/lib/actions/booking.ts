@@ -7,6 +7,7 @@ import type { PayOption } from "@/lib/pricing";
 type LeadInput = {
   bookingId?: string;
   courseId: string;
+  cardType?: string;
   firstName: string;
   lastName: string;
   email: string;

@@ -68,6 +68,27 @@ export class AdminController {
     return this.admin.deleteCourse(id);
   }
 
+  @Get("cards")
+  cards() {
+    return this.admin.cards();
+  }
+
+  @Get("cards/:id")
+  card(@Param("id") id: string) {
+    return this.admin.card(id);
+  }
+
+  @Post("cards")
+  @HttpCode(200)
+  saveCard(@Body() body: Body_) {
+    return this.admin.saveCard(body ?? {});
+  }
+
+  @Delete("cards/:id")
+  deleteCard(@Param("id") id: string) {
+    return this.admin.deleteCard(id);
+  }
+
   @Get("coupons")
   coupons() {
     return this.admin.coupons();

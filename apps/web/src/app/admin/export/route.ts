@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const q = encodeURIComponent(url.searchParams.get("q") ?? "");
   const rows = await admin<Booking[]>(`/admin/bookings?filter=${filter}&q=${q}`);
 
-  const header = ["Date", "Reference", "First name", "Last name", "Email", "Phone", "Course", "Chosen date", "Status", "Total (£)", "Paid (£)", "Balance (£)", "Coupon", "Contacted", "Notes"];
+  const header = ["Date", "Reference", "First name", "Last name", "Email", "Phone", "Course", "CSCS card", "Chosen date", "Status", "Total (£)", "Paid (£)", "Balance (£)", "Coupon", "Contacted", "Notes"];
   const lines = rows.map((b) =>
     [
       b.createdAt.slice(0, 10),
@@ -24,6 +24,7 @@ export async function GET(req: Request) {
       b.email,
       b.phone,
       b.course.title,
+      b.cardType,
       b.preferredDate,
       STATUS_LABEL[b.status],
       pounds(b.totalPence),

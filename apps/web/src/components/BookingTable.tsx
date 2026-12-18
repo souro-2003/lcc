@@ -22,6 +22,7 @@ type Row = {
   contacted: boolean;
   createdAt: string;
   course: { title: string };
+  cardType?: string;
 };
 
 export default function BookingTable({ rows }: { rows: Row[] }) {
@@ -48,7 +49,7 @@ export default function BookingTable({ rows }: { rows: Row[] }) {
               </td>
               <td className="td"><a className="text-brand underline" href={`mailto:${b.email}`}>{b.email}</a></td>
               <td className="td whitespace-nowrap"><a href={`tel:${b.phone}`}>{b.phone}</a></td>
-              <td className="td">{b.course.title}</td>
+              <td className="td">{b.course.title}{b.cardType ? <span className="block text-xs text-ink/60">{b.cardType}</span> : null}</td>
               <td className="td whitespace-nowrap">{gbp(b.totalPence)}</td>
               <td className="td whitespace-nowrap">{gbp(b.amountPaidPence)}</td>
               <td className="td"><span className={`badge whitespace-nowrap ${STATUS_STYLE[b.status]}`}>{STATUS_LABEL[b.status]}</span></td>

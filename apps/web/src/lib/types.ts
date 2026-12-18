@@ -29,6 +29,7 @@ export type Booking = {
   email: string;
   phone: string;
   preferredDate: string;
+  cardType: string;
   payOption: string;
   couponCode: string;
   subtotalPence: number;
@@ -52,6 +53,22 @@ export type BookingSummary = {
   totalPence: number;
   amountPaidPence: number;
   course: { title: string; slug: string };
+};
+
+export type CscsCard = {
+  id: string;
+  slug: string;
+  title: string;
+  cardGroup: string;
+  colour: string;
+  bandLabel: string;
+  validity: string;
+  summary: string;
+  body: string;
+  requirements: string;
+  applyCourseSlug: string;
+  isActive: boolean;
+  sortOrder: number;
 };
 
 export type Coupon = {

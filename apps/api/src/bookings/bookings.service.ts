@@ -55,6 +55,7 @@ export class BookingsService {
     const booking = await this.db.booking.create({
       data: {
         ...data,
+        cardType: clean(input.cardType, 150),
         ref: makeRef(),
         courseId: course.id,
         subtotalPence: course.pricePence,

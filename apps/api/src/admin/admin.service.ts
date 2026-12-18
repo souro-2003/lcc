@@ -146,6 +146,48 @@ export class AdminService {
     return { ok: true };
   }
 
+  // CSCS card types shown on the Apply CSCS Card page
+
+  cards() {
+    return this.db.cscsCard.findMany({ orderBy: [{ sortOrder: "asc" }, { title: "asc" }] });
+  }
+
+  card(id: string) {
+    return this.db.cscsCard.findUnique({ where: { id } });
+  }
+
+  async saveCard(body: Body) {
+    const id = clean(body.id);
+    const title = clean(body.title, 150);
+    if (!title) return { ok: false, error: "title" };
+    let slug = slugify(clean(body.slug) || title) || "card";
+    const clash = await this.db.cscsCard.findFirst({ where: { slug, NOT: id ? { id } : undefined } });
+    if (clash) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+    const colour = clean(body.colour, 7);
+    const data = {
+      title,
+      slug,
+      cardGroup: clean(body.cardGroup, 100),
+      colour: /^#[0-9a-fA-F]{6}$/.test(colour) ? colour : "#00a651",
+      bandLabel: clean(body.bandLabel, 80),
+      validity: clean(body.validity, 150),
+      summary: clean(body.summary, 300),
+      body: clean(body.body, 20000),
+      requirements: clean(body.requirements, 2000),
+      applyCourseSlug: clean(body.applyCourseSlug, 100),
+      isActive: isOn(body.isActive),
+      sortOrder: toInt(body.sortOrder),
+    };
+    if (id) await this.db.cscsCard.update({ where: { id }, data });
+    else await this.db.cscsCard.create({ data });
+    return { ok: true };
+  }
+
+  async deleteCard(id: string) {
+    await this.db.cscsCard.deleteMany({ where: { id } });
+    return { ok: true };
+  }
+
   // Coupons
 
   coupons() {

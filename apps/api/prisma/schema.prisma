@@ -59,6 +59,7 @@ model Booking {
   email           String
   phone           String
   preferredDate   String        @default("")
+  cardType        String        @default("")
   payOption       String        @default("FULL")
   couponCode      String        @default("")
   subtotalPence   Int           @default(0)
@@ -105,4 +106,21 @@ model ContentPage {
 model Setting {
   key   String @id
   value String
+}
+
+model CscsCard {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  cardGroup       String   @default("")
+  colour          String   @default("#00a651")
+  bandLabel       String   @default("")
+  validity        String   @default("")
+  summary         String   @default("")
+  body            String   @default("")
+  requirements    String   @default("")
+  applyCourseSlug String   @default("apply-for-cscs-card")
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  updatedAt       DateTime @updatedAt
 }

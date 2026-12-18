@@ -43,6 +43,16 @@ export class PublicController {
     return this.db.course.findFirst({ where: { slug, isActive: true } });
   }
 
+  @Get("cards")
+  cards() {
+    return this.db.cscsCard.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { title: "asc" }] });
+  }
+
+  @Get("cards/:slug")
+  card(@Param("slug") slug: string) {
+    return this.db.cscsCard.findFirst({ where: { slug, isActive: true } });
+  }
+
   @Get("pages/:slug")
   page(@Param("slug") slug: string) {
     return this.db.contentPage.findUnique({ where: { slug } });

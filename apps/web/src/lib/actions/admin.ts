@@ -60,6 +60,21 @@ export async function deleteCourse(fd: FormData) {
   redirect("/admin/courses");
 }
 
+// CSCS card types
+
+export async function saveCard(fd: FormData) {
+  const res = await admin<{ ok: boolean }>("/admin/cards", "POST", fields(fd));
+  if (!res.ok) redirect(`/admin/cards/${String(fd.get("id") ?? "") || "new"}?error=title`);
+  refreshSite();
+  redirect("/admin/cards");
+}
+
+export async function deleteCard(fd: FormData) {
+  await admin(`/admin/cards/${id(fd)}`, "DELETE");
+  refreshSite();
+  redirect("/admin/cards");
+}
+
 // Coupons
 
 export async function saveCoupon(fd: FormData) {

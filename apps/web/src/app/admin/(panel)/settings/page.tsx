@@ -2,7 +2,7 @@ import { call } from "@/lib/api";
 import { SETTING_LABELS, type Settings } from "@/lib/settings";
 import { saveSettings } from "@/lib/actions/admin";
 
-const LONG: (keyof Settings)[] = ["heroSubtitle", "address", "companyLine", "announcement"];
+const LONG: (keyof Settings)[] = ["heroSubtitle", "cardsIntro", "address", "companyLine", "announcement"];
 const LISTS: (keyof Settings)[] = ["heroButtons", "navLinks"];
 
 export default async function SettingsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {

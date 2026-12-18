@@ -15,9 +15,11 @@ type Props = {
     dates: string[];
   };
   policies: { slug: string; title: string }[];
+  cardType?: string;
+  heading?: string;
 };
 
-export default function BookingForm({ course, policies }: Props) {
+export default function BookingForm({ course, policies, cardType, heading }: Props) {
   const resumeId = useSearchParams().get("b");
   const [resume, setResume] = useState<{ bookingId: string; firstName: string } | null>(null);
   const [step, setStep] = useState(1);
@@ -58,7 +60,7 @@ export default function BookingForm({ course, policies }: Props) {
     setBusy(true);
     setErrors({});
     try {
-      const res = await saveLead({ bookingId: bookingId || undefined, courseId: course.id, ...details });
+      const res = await saveLead({ bookingId: bookingId || undefined, courseId: course.id, cardType, ...details });
       if (res.ok && res.bookingId) {
         setBookingId(res.bookingId);
         setStep(2);
@@ -148,7 +150,7 @@ export default function BookingForm({ course, policies }: Props) {
     <div className="card sm:p-8">
       <div className="mb-6">
         <p className="text-sm font-semibold text-brand">Step {step} of 2</p>
-        <h2 className="text-2xl font-semibold text-navy">{step === 1 ? "Your details" : "Confirm and pay"}</h2>
+        <h2 className="text-2xl font-semibold text-navy">{step === 1 ? heading ?? "Your details" : "Confirm and pay"}</h2>
         <div className="mt-3 h-1.5 bg-neutral">
           <div className="h-1.5 bg-teal transition-all" style={{ width: step === 1 ? "50%" : "100%" }} />
         </div>

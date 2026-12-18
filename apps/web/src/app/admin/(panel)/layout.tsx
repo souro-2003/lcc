@@ -6,6 +6,7 @@ const NAV = [
   ["/admin/bookings", "Bookings"],
   ["/admin/bookings?filter=unpaid", "Unpaid follow up"],
   ["/admin/courses", "Courses"],
+  ["/admin/cards", "CSCS cards"],
   ["/admin/coupons", "Discount coupons"],
   ["/admin/pages", "Terms and policies"],
   ["/admin/settings", "Home page and contact"],

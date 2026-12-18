@@ -50,6 +50,7 @@ export default async function BookingDetail({
           {row("Email", <a className="text-brand underline" href={`mailto:${b.email}`}>{b.email}</a>)}
           {row("Phone", <a href={`tel:${b.phone}`}>{b.phone}</a>)}
           {row("Course", b.course.title)}
+          {b.cardType ? row("CSCS card", b.cardType) : null}
           {row("Chosen date", b.preferredDate)}
           {row("Started", new Date(b.createdAt).toLocaleString("en-GB", { timeZone: "Europe/London" }))}
           {row("Marketing emails", b.marketingOk ? "Agreed" : "Not agreed")}

@@ -39,10 +39,12 @@ export const DEFAULT_SETTINGS = {
   heroSubtitle:
     "Book your course in two minutes. No account needed. Pay in full or secure your place with a deposit.",
   heroButtons:
-    "Book CSCS Green Card | /book/cscs-green-card-course\nApply for CSCS Card | /book/apply-for-cscs-card\nBook CITB HSE Test | /book/citb-hse-test\nSSSTS | /book/sssts-online\nSMSTS | /book/smsts-online",
+    "Book CSCS Green Card | /book/cscs-green-card-course\nApply for CSCS Card | /cscs-cards\nBook CITB HSE Test | /book/citb-hse-test\nSSSTS | /book/sssts-online\nSMSTS | /book/smsts-online",
   heroImage: "",
   navLinks:
-    "Home | /\nCITB Courses | /courses?category=CITB\nNVQ | /courses?category=NVQ\nFirst Aid | /courses?category=FIRST_AID\nApply CSCS Card | /book/apply-for-cscs-card",
+    "Home | /\nCITB Courses | /courses?category=CITB\nNVQ | /courses?category=NVQ\nFirst Aid | /courses?category=FIRST_AID\nApply CSCS Card | /cscs-cards",
+  cardsIntro:
+    "Here are the CSCS cards you can apply for. You need the right qualification, or proof you are registered for it, for the card you choose. Most cards also need a pass in the CITB Health, Safety and Environment test within the last two years. Open Know more on any card to see what applies.",
   phone1: "020 3745 5558",
   phone2: "07417 479393",
   email: "",

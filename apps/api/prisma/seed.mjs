@@ -137,6 +137,166 @@ const courses = [
   },
 ];
 
+// CSCS card types for the Apply CSCS Card page. Based on cscs.uk.com, written in our own words.
+const cards = [
+  {
+    slug: "cscs-green-labourer-card",
+    title: "CSCS Green Card - Labourer",
+    cardGroup: "Labouring roles",
+    colour: "#00a651",
+    bandLabel: "LABOURER",
+    validity: "2 years on first application, 5 years on renewal",
+    summary: "For general labourers and site operatives.",
+    body: "## Who it is for\n\nPeople working in labouring roles on site. It is not for people training for or working in a skilled trade.\n\n## What you need\n\n- A Level 1 Award in Health and Safety in a Construction Environment, or a recognised alternative\n- A pass in the CITB Health, Safety and Environment test within the last two years\n\n## Good to know\n\nThe card can be renewed only if you are still working as a labourer and can show proof of that work.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test\nOne day Health and Safety Awareness course | /book/cscs-green-card-course",
+    sortOrder: 1,
+  },
+  {
+    slug: "cscs-apprentice-card",
+    title: "CSCS Apprentice Card",
+    cardGroup: "Entering the industry",
+    colour: "#e4002b",
+    bandLabel: "APPRENTICE",
+    validity: "4 years and 6 months",
+    summary: "For people on a recognised apprenticeship.",
+    body: "## Who it is for\n\nPeople who have started, or are about to start, a recognised apprenticeship.\n\n## What you need\n\n- Proof that you are registered on a recognised apprenticeship\n\n## Good to know\n\nCSCS issues Apprentice cards free of charge.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 2,
+  },
+  {
+    slug: "cscs-trainee-card",
+    title: "CSCS Trainee Card",
+    cardGroup: "Entering the industry",
+    colour: "#e4002b",
+    bandLabel: "TRAINEE",
+    validity: "5 years",
+    summary: "For people registered for a construction qualification.",
+    body: "## Who it is for\n\nWorkers who are registered for a competence assessed qualification such as an NVQ or SVQ, or who have achieved a construction qualification that is not competence assessed.\n\n## What you need\n\n- Proof of registration for the qualification, or the certificate\n- A pass in the CITB Health, Safety and Environment test within the last two years\n\n## Good to know\n\nThis card gives you time to finish your qualification and move to a skilled card.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 3,
+  },
+  {
+    slug: "cscs-industry-placement-card",
+    title: "CSCS Industry Placement Card",
+    cardGroup: "Entering the industry",
+    colour: "#e4002b",
+    bandLabel: "INDUSTRY PLACEMENT",
+    validity: "Set by CSCS, check before applying",
+    summary: "For students who need a site work placement.",
+    body: "## Who it is for\n\nPeople on a construction related qualification or training programme that includes a work placement of at least three weeks.\n\n## What you need\n\n- Proof from your college or training provider that the placement is part of your course\n- A pass in the CITB Health, Safety and Environment test within the last two years\n\n## Good to know\n\nAsk us if you are not sure whether your course qualifies.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 4,
+  },
+  {
+    slug: "cscs-provisional-card",
+    title: "CSCS Provisional Card",
+    cardGroup: "Entering the industry",
+    colour: "#e4002b",
+    bandLabel: "PROVISIONAL",
+    validity: "6 months",
+    summary: "A temporary card for people in a probationary period.",
+    body: "## Who it is for\n\nPeople working through a probationary period while the employer decides whether they are suitable for the job.\n\n## What you need\n\n- A pass in the CITB Health, Safety and Environment test within the last two years\n\n## Good to know\n\nThis is a temporary card. Plan your next card before it runs out.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 5,
+  },
+  {
+    slug: "cscs-experienced-worker-card",
+    title: "CSCS Experienced Worker Card",
+    cardGroup: "Skilled workers",
+    colour: "#e4002b",
+    bandLabel: "EXPERIENCED WORKER",
+    validity: "1 year",
+    summary: "For workers with site experience who are registered for a qualification.",
+    body: "## Who it is for\n\nWorkers with on the job experience, normally at least one year in the last three, who are registered to complete a construction related NVQ or SVQ.\n\n## What you need\n\n- Proof that you are registered for the qualification\n- A pass in the CITB Health, Safety and Environment test within the last two years\n\n## Good to know\n\nThis is a temporary card that covers you while you complete the qualification.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 6,
+  },
+  {
+    slug: "cscs-blue-skilled-worker-card",
+    title: "CSCS Blue Card - Skilled Worker",
+    cardGroup: "Skilled workers",
+    colour: "#0072bc",
+    bandLabel: "SKILLED WORKER",
+    validity: "5 years",
+    summary: "For skilled workers who hold a construction related NVQ or SVQ.",
+    body: "## Who it is for\n\nSkilled workers who have achieved a construction related NVQ or SVQ, normally at level 2.\n\n## What you need\n\n- Your NVQ or SVQ certificate\n- A pass in the CITB Health, Safety and Environment test within the last two years\n\n## Good to know\n\nWe can help you with the NVQ if you do not hold one yet.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 7,
+  },
+  {
+    slug: "cscs-gold-skilled-worker-card",
+    title: "CSCS Gold Card - Skilled Worker",
+    cardGroup: "Skilled workers",
+    colour: "#c39b5f",
+    bandLabel: "ADVANCED CRAFT",
+    validity: "5 years",
+    summary: "For people with a higher level construction qualification.",
+    body: "## Who it is for\n\nPeople who have achieved a construction related NVQ or SVQ at level 3.\n\n## What you need\n\n- Your level 3 NVQ or SVQ certificate\n- A pass in the CITB Health, Safety and Environment test within the last two years\n\n## Good to know\n\nPreviously known as the Gold Advanced Craft card.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 8,
+  },
+  {
+    slug: "cscs-experienced-technical-supervisor-manager-card",
+    title: "Experienced Technical, Supervisor or Manager Card",
+    cardGroup: "Supervisors and managers",
+    colour: "#e4002b",
+    bandLabel: "EXPERIENCED TECHNICAL, SUPERVISOR OR MANAGER",
+    validity: "Set by CSCS, check before applying",
+    summary: "For supervisors and managers with experience who are registered for a qualification.",
+    body: "## Who it is for\n\nSupervisors, managers and technical workers with on the job experience who are registered to complete their qualification.\n\n## What you need\n\n- Proof that you are registered for the supervisory or management qualification\n- A pass in the CITB Health, Safety and Environment test at the level for your role\n\n## Good to know\n\nThis is a temporary card that covers you while you complete the qualification.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 9,
+  },
+  {
+    slug: "cscs-gold-supervisor-card",
+    title: "CSCS Gold Card - Technical or Supervisory",
+    cardGroup: "Supervisors and managers",
+    colour: "#c39b5f",
+    bandLabel: "SUPERVISOR",
+    validity: "5 years",
+    summary: "For site supervisors and people in supervisory or technical roles.",
+    body: "## Who it is for\n\nSite supervisors and people working in supervisory or technical occupations.\n\n## What you need\n\n- A construction related Supervisory or Technical NVQ or SVQ at the right level\n- A pass in the CITB Specialist Supervisory Health, Safety and Environment test\n\n## Good to know\n\nPreviously known as the Gold Supervisor card.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 10,
+  },
+  {
+    slug: "cscs-black-manager-card",
+    title: "CSCS Black Card - Technical or Managerial",
+    cardGroup: "Supervisors and managers",
+    colour: "#111111",
+    bandLabel: "MANAGER",
+    validity: "5 years",
+    summary: "For managers and technical roles in site management.",
+    body: "## Who it is for\n\nManagers and people in technical occupations in site management.\n\n## What you need\n\n- A Construction Management or Technical NVQ or SVQ at the right level\n- A pass in the CITB Managers and Professionals Health, Safety and Environment test\n\n## Good to know\n\nPreviously known as the Black Manager card.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 11,
+  },
+  {
+    slug: "cscs-white-academically-qualified-person-card",
+    title: "CSCS White Card - Academically Qualified Person",
+    cardGroup: "Academically and professionally qualified",
+    colour: "#cfcfcf",
+    bandLabel: "ACADEMICALLY QUALIFIED PERSON",
+    validity: "5 years",
+    summary: "For people with certain construction related degrees, HNDs, HNCs or CIOB Certificates.",
+    body: "## Who it is for\n\nPeople who have completed certain construction related degrees, HNDs, HNCs or CIOB Certificates. Some NEBOSH diplomas and certificates are accepted too.\n\n## What you need\n\n- Your qualification certificate\n- A pass in the CITB Managers and Professionals Health, Safety and Environment test, or the CIC Health and Safety Test\n\n## Good to know\n\nAsk us to check whether your qualification is on the accepted list.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 12,
+  },
+  {
+    slug: "cscs-white-professionally-qualified-person-card",
+    title: "CSCS White Card - Professionally Qualified Person",
+    cardGroup: "Academically and professionally qualified",
+    colour: "#cfcfcf",
+    bandLabel: "PROFESSIONALLY QUALIFIED PERSON",
+    validity: "5 years",
+    summary: "For members of professional bodies approved by CSCS.",
+    body: "## Who it is for\n\nMembers of professional bodies approved by CSCS.\n\n## What you need\n\n- Proof of membership at the correct grade\n- A pass in the CITB Managers and Professionals Health, Safety and Environment test, or the CIC Health and Safety Test\n\n## Good to know\n\nYour membership must be current when you apply.",
+    requirements: "CITB HS&E Test | /book/citb-hse-test",
+    sortOrder: 13,
+  },
+];
+
 const pages = [
   {
     slug: "terms-and-conditions",
@@ -162,6 +322,9 @@ for (const c of courses) {
 for (const p of pages) {
   await db.contentPage.upsert({ where: { slug: p.slug }, update: {}, create: p });
 }
+for (const c of cards) {
+  await db.cscsCard.upsert({ where: { slug: c.slug }, update: {}, create: c });
+}
 await db.coupon.upsert({
   where: { code: "WELCOME10" },
   update: {},
@@ -173,5 +336,5 @@ if ((await db.coupon.count({ where: { showInHeader: true } })) === 0) {
   await db.coupon.updateMany({ where: { code: "WELCOME10" }, data: { showInHeader: true } });
 }
 
-console.log("Starter courses, pages and the WELCOME10 coupon are ready.");
+console.log("Starter courses, CSCS cards, pages and the WELCOME10 coupon are ready.");
 await db.$disconnect();
