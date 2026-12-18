@@ -9,6 +9,7 @@ import MapPanel from "@/components/MapPanel";
 import { TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
 import CourseCard from "@/components/CourseCard";
 import PhotoTile from "@/components/PhotoTile";
+import TrustIcons from "@/components/TrustIcons";
 
 // Which courses show as quick links on each photo tile, and the text used when admin gives none
 const TILE_CATEGORY: Record<string, string> = { "/citb-courses": "CITB", "/cscs-cards": "CSCS", "/first-aid": "FIRST_AID", "/nvq": "NVQ" };
@@ -99,25 +100,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {settings.heroImage ? (
-        <section className="bg-teal">
-          <ul className="wrap grid gap-6 py-7 sm:grid-cols-2 lg:grid-cols-4">
-            {WHY.map(([title, text]) => (
-              <li key={title} className="flex gap-4">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center bg-white text-navy">
-                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-                <span>
-                  <span className="block font-semibold text-ink">{title}</span>
-                  <span className="block text-[15px] text-ink/80">{text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      {settings.heroImage ? <TrustIcons points={parsePairs(settings.whyPoints)} /> : null}
 
       {tiles.length ? (
         <section className="wrap mt-14">
