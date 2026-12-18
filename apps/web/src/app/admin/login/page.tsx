@@ -7,10 +7,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <form action={login} className="card w-full max-w-sm space-y-4">
         <div>
           <p className="text-sm font-semibold text-brand">Learning Connect Construction</p>
-          <h1 className="text-2xl font-bold text-navy">Admin sign in</h1>
+          <h1 className="text-2xl font-semibold text-navy">Admin sign in</h1>
         </div>
         {error ? (
-          <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          <p className="rounded-xl bg-error/10 p-3 text-sm text-error">
             {error === "api" ? "The API is not running. Start it and try again." : "Wrong email or password."}
           </p>
         ) : null}

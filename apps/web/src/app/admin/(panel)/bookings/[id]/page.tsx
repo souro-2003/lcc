@@ -39,10 +39,10 @@ export default async function BookingDetail({
     <div className="max-w-4xl space-y-6">
       <Link href="/admin/bookings" className="text-sm font-semibold text-brand">Back to bookings</Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold text-navy">{b.firstName} {b.lastName}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{b.firstName} {b.lastName}</h1>
         <span className={`badge ${STATUS_STYLE[b.status]}`}>{STATUS_LABEL[b.status]}</span>
       </div>
-      {saved ? <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Saved.</p> : null}
+      {saved ? <p className="rounded-xl bg-teal/15 p-3 text-sm text-navy">Saved.</p> : null}
 
       <div className="grid gap-6 md:grid-cols-2">
         <dl className="card">
@@ -106,7 +106,7 @@ export default async function BookingDetail({
             ) : null}
             <form action={deleteBooking}>
               <input type="hidden" name="id" value={b.id} />
-              <button className="btn-outline text-red-700">Delete permanently</button>
+              <button className="btn-outline text-error">Delete permanently</button>
             </form>
           </div>
         </div>

@@ -22,7 +22,7 @@ export default async function BookingsPage({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-navy">Bookings</h1>
+        <h1 className="text-2xl font-semibold text-navy">Bookings</h1>
         <a href={`/admin/export?filter=${filter}&q=${encodeURIComponent(q)}`} className="btn-outline">
           Download this list (CSV)
         </a>
@@ -33,7 +33,7 @@ export default async function BookingsPage({
             key={f.key}
             href={`/admin/bookings?filter=${f.key}`}
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              filter === f.key ? "bg-brand text-white" : "border border-slate-300 bg-white text-slate-700"
+              filter === f.key ? "bg-brand text-white" : "border border-line bg-white text-slate-700"
             }`}
           >
             {f.label}

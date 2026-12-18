@@ -25,12 +25,12 @@ export default async function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-navy">Dashboard</h1>
+      <h1 className="text-2xl font-semibold text-navy">Dashboard</h1>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {cards.map(([label, value, href]) => (
           <Link key={label} href={href} className="card transition hover:border-brand">
             <p className="text-sm text-slate-500">{label}</p>
-            <p className="mt-1 text-3xl font-bold text-navy">{value}</p>
+            <p className="mt-1 text-3xl font-semibold text-navy">{value}</p>
           </Link>
         ))}
       </div>

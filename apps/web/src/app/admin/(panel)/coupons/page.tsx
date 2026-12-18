@@ -8,8 +8,8 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
   const coupons = await admin<Coupon[]>("/admin/coupons");
   return (
     <div className="max-w-4xl space-y-6">
-      <h1 className="text-2xl font-bold text-navy">Discount coupons</h1>
-      {error ? <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">Please enter a code and a value above zero.</p> : null}
+      <h1 className="text-2xl font-semibold text-navy">Discount coupons</h1>
+      {error ? <p className="rounded-xl bg-error/10 p-3 text-sm text-error">Please enter a code and a value above zero.</p> : null}
 
       <form action={saveCoupon} className="card grid gap-4 sm:grid-cols-5">
         <div className="sm:col-span-2">
@@ -41,8 +41,8 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
         <p className="text-xs text-slate-500 sm:col-span-5">Saving a code that already exists updates it.</p>
       </form>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <table className="min-w-full divide-y divide-slate-200">
+      <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+        <table className="min-w-full divide-y divide-line">
           <thead className="bg-slate-50">
             <tr>{["Code", "Discount", "Used", "Expires", "Status", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr>
           </thead>
@@ -62,7 +62,7 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
                     </form>
                     <form action={deleteCoupon}>
                       <input type="hidden" name="id" value={c.id} />
-                      <button className="btn-outline btn-sm text-red-700">Delete</button>
+                      <button className="btn-outline btn-sm text-error">Delete</button>
                     </form>
                   </div>
                 </td>

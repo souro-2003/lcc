@@ -29,9 +29,9 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   return (
     <div className="wrap grid gap-8 py-10 lg:grid-cols-5">
       <section className="lg:col-span-2">
-        <span className="badge bg-brand-light text-brand">{TYPE_LABEL[course.type]}</span>
-        <h1 className="mt-3 text-3xl font-bold text-navy">{course.title}</h1>
-        <p className="mt-3 text-3xl font-bold text-brand">{gbp(course.pricePence)}</p>
+        <span className="badge">{TYPE_LABEL[course.type]}</span>
+        <h1 className="mt-3 text-3xl font-semibold text-navy">{course.title}</h1>
+        <p className="mt-3 text-3xl font-semibold text-brand">{gbp(course.pricePence)}</p>
         <dl className="mt-5 space-y-2 text-sm">
           {course.duration ? (
             <div className="flex gap-2"><dt className="w-20 font-semibold text-navy">Duration</dt><dd>{course.duration}</dd></div>

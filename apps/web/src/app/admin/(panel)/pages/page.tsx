@@ -7,7 +7,7 @@ export default async function PagesAdmin() {
   return (
     <div className="max-w-3xl space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-navy">Terms and policies</h1>
+        <h1 className="text-2xl font-semibold text-navy">Terms and policies</h1>
         <Link href="/admin/pages/new" className="btn">Add a page</Link>
       </div>
       <div className="space-y-3">

@@ -20,8 +20,8 @@ export default async function CourseEdit({
   return (
     <div className="max-w-3xl space-y-5">
       <Link href="/admin/courses" className="text-sm font-semibold text-brand">Back to courses</Link>
-      <h1 className="text-2xl font-bold text-navy">{c ? "Edit course" : "Add a course"}</h1>
-      {error ? <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">Please enter a course title.</p> : null}
+      <h1 className="text-2xl font-semibold text-navy">{c ? "Edit course" : "Add a course"}</h1>
+      {error ? <p className="rounded-xl bg-error/10 p-3 text-sm text-error">Please enter a course title.</p> : null}
 
       <form action={saveCourse} className="card space-y-5">
         <input type="hidden" name="id" value={c?.id ?? ""} />
@@ -112,7 +112,7 @@ export default async function CourseEdit({
       {c ? (
         <form action={deleteCourse}>
           <input type="hidden" name="id" value={c.id} />
-          <button className="btn-outline text-red-700">Delete course</button>
+          <button className="btn-outline text-error">Delete course</button>
           <p className="mt-2 text-xs text-slate-500">A course that already has bookings is hidden instead of deleted.</p>
         </form>
       ) : null}

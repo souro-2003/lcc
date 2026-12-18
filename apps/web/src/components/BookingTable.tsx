@@ -2,11 +2,11 @@ import Link from "next/link";
 import { gbp, STATUS_LABEL } from "@/lib/pricing";
 
 export const STATUS_STYLE: Record<string, string> = {
-  LEAD: "bg-orange-100 text-orange-800",
-  UNPAID: "bg-red-100 text-red-800",
-  PARTIAL: "bg-amber-100 text-amber-800",
-  PAID: "bg-emerald-100 text-emerald-800",
-  CANCELLED: "bg-slate-200 text-slate-600",
+  LEAD: "bg-error/10 text-error",
+  UNPAID: "bg-error/10 text-error",
+  PARTIAL: "bg-brand-light text-brand",
+  PAID: "bg-teal/25 text-navy",
+  CANCELLED: "bg-mist text-slate-500",
 };
 
 type Row = {
@@ -27,8 +27,8 @@ type Row = {
 export default function BookingTable({ rows }: { rows: Row[] }) {
   if (!rows.length) return <p className="card text-slate-600">Nothing to show here yet.</p>;
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <table className="min-w-full divide-y divide-slate-200">
+    <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+      <table className="min-w-full divide-y divide-line">
         <thead className="bg-slate-50">
           <tr>
             {["Date", "Candidate", "Email", "Phone", "Course", "Total", "Paid", "Status", "Contacted", ""].map((h) => (

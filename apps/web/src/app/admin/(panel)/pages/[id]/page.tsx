@@ -12,7 +12,7 @@ export default async function PageEdit({ params }: { params: Promise<{ id: strin
   return (
     <div className="max-w-3xl space-y-5">
       <Link href="/admin/pages" className="text-sm font-semibold text-brand">Back to pages</Link>
-      <h1 className="text-2xl font-bold text-navy">{p ? "Edit page" : "Add a page"}</h1>
+      <h1 className="text-2xl font-semibold text-navy">{p ? "Edit page" : "Add a page"}</h1>
       <form action={savePage} className="card space-y-5">
         <input type="hidden" name="id" value={p?.id ?? ""} />
         <input type="hidden" name="slug" value={p?.slug ?? ""} />
@@ -36,7 +36,7 @@ export default async function PageEdit({ params }: { params: Promise<{ id: strin
       {p ? (
         <form action={deletePage}>
           <input type="hidden" name="id" value={p.id} />
-          <button className="btn-outline text-red-700">Delete page</button>
+          <button className="btn-outline text-error">Delete page</button>
         </form>
       ) : null}
     </div>

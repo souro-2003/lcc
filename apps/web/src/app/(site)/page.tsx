@@ -16,53 +16,76 @@ export default async function HomePage() {
 
   return (
     <>
-      <section
-        className="bg-gradient-to-br from-navy via-navy-light to-brand-dark bg-cover bg-center text-white"
-        style={
-          settings.heroImage
-            ? { backgroundImage: `linear-gradient(rgba(16,28,44,0.72), rgba(16,28,44,0.72)), url("${encodeURI(settings.heroImage)}")` }
-            : undefined
-        }
-      >
-        <div className="wrap py-16 sm:py-24">
-          <p className="text-sm font-semibold uppercase tracking-widest text-pink-200">{settings.heroKicker}</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl">{settings.heroTitle}</h1>
-          <p className="mt-5 max-w-xl text-lg text-slate-200">{settings.heroSubtitle}</p>
-          <div className="mt-8 flex max-w-2xl flex-wrap gap-3">
-            {parseLinks(settings.heroButtons).map((b) => (
-              <Link key={b.href + b.label} href={b.href} className="btn px-8 py-4 text-base uppercase shadow-lg">
-                {b.label}
-              </Link>
-            ))}
+      <section className="border-b border-line">
+        <div className="wrap grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
+          <div>
+            <p className="text-sm font-semibold text-brand">{settings.heroKicker}</p>
+            <h1 className="mt-3 text-4xl font-semibold leading-[1.1] text-navy sm:text-[56px]">{settings.heroTitle}</h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">{settings.heroSubtitle}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {parseLinks(settings.heroButtons).map((b, i) => (
+                <Link key={b.href + b.label} href={b.href} className={i === 0 ? "btn" : "btn-outline"}>
+                  {b.label}
+                </Link>
+              ))}
+            </div>
+            {policies.length ? (
+              <p className="mt-6 text-sm text-slate-500">
+                Please read our{" "}
+                {policies.map((p, i) => (
+                  <span key={p.id}>
+                    {i > 0 ? (i === policies.length - 1 ? " and " : ", ") : ""}
+                    <Link href={`/policies/${p.slug}`} className="link">{p.title}</Link>
+                  </span>
+                ))}{" "}
+                before you book.
+              </p>
+            ) : null}
           </div>
-          {policies.length ? (
-            <p className="mt-6 text-sm text-slate-300">
-              Please read our{" "}
-              {policies.map((p, i) => (
-                <span key={p.id}>
-                  {i > 0 ? (i === policies.length - 1 ? " and " : ", ") : ""}
-                  <Link href={`/policies/${p.slug}`} className="underline hover:text-white">{p.title}</Link>
-                </span>
-              ))}{" "}
-              before you book.
-            </p>
-          ) : null}
+          {settings.heroImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={settings.heroImage} alt="" className="h-full max-h-[440px] w-full rounded-xl object-cover" />
+          ) : (
+            <div className="rounded-xl bg-mist p-8 sm:p-10">
+              <p className="text-sm font-semibold text-navy">Why book with us</p>
+              <ul className="mt-5 space-y-5">
+                {[
+                  ["No account needed", "Fill in one short form and you are done."],
+                  ["Pay your way", "Pay in full, or secure your place with a deposit where offered."],
+                  ["Learn how it suits you", "Classroom, live online or self paced courses."],
+                ].map(([title, text]) => (
+                  <li key={title} className="flex gap-4">
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-brand">
+                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                    <span>
+                      <span className="block font-semibold text-ink">{title}</span>
+                      <span className="block text-[15px] text-slate-600">{text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="wrap -mt-8 grid gap-4 sm:grid-cols-3">
+      <section className="wrap mt-14 grid gap-5 sm:grid-cols-3">
         {(["CLASSROOM", "ONLINE", "SELF_PACED"] as const).map((t) => (
-          <Link key={t} href={`/courses?type=${t}`} className="card transition hover:border-brand">
-            <p className="font-semibold text-navy">{TYPE_LABEL[t]} courses</p>
-            <p className="mt-1 text-sm text-slate-600">{TYPE_HINT[t]}</p>
+          <Link key={t} href={`/courses?type=${t}`} className="card transition-colors hover:border-brand">
+            <p className="text-lg font-semibold text-navy">{TYPE_LABEL[t]} courses</p>
+            <p className="mt-1 text-[15px] text-slate-600">{TYPE_HINT[t]}</p>
+            <p className="link mt-4 text-sm">View courses</p>
           </Link>
         ))}
       </section>
 
-      <section className="wrap mt-14">
+      <section className="wrap mt-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-bold text-navy sm:text-3xl">Our popular courses</h2>
-          <Link href="/courses" className="text-sm font-semibold text-brand hover:underline">See all</Link>
+          <h2 className="text-2xl font-semibold text-navy sm:text-3xl">Our popular courses</h2>
+          <Link href="/courses" className="link text-sm">See all courses</Link>
         </div>
         {courses.length ? (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -74,7 +97,7 @@ export default async function HomePage() {
       </section>
 
       <section className="wrap mt-16">
-        <h2 className="text-2xl font-bold text-navy sm:text-3xl">Booking takes two minutes</h2>
+        <h2 className="text-2xl font-semibold text-navy sm:text-3xl">Booking takes two minutes</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           {[
             ["1", "Choose a course", "Pick classroom, online or self paced."],
@@ -82,7 +105,7 @@ export default async function HomePage() {
             ["3", "Pay securely", "Pay in full, or pay a deposit where it is offered."],
           ].map(([n, title, text]) => (
             <div key={n} className="card">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-light font-bold text-brand">{n}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-light text-sm font-semibold text-brand">{n}</span>
               <p className="mt-3 font-semibold text-navy">{title}</p>
               <p className="mt-1 text-sm text-slate-600">{text}</p>
             </div>

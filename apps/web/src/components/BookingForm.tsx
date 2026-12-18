@@ -114,26 +114,26 @@ export default function BookingForm({ course, policies }: Props) {
       <label htmlFor={key} className="label">{label}</label>
       <input
         id={key}
-        className={`input ${errors[key] ? "border-red-500" : ""}`}
+        className={`input ${errors[key] ? "border-error" : ""}`}
         value={details[key]}
         onChange={set(key)}
         aria-invalid={!!errors[key]}
         {...props}
       />
-      {errors[key] ? <p className="mt-1 text-sm text-red-600">{errors[key]}</p> : null}
+      {errors[key] ? <p className="mt-1 text-sm text-error">{errors[key]}</p> : null}
     </div>
   );
 
   const option = (value: PayOption, title: string, text: string) => (
     <label
       className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition ${
-        payOption === value ? "border-brand bg-brand-light" : "border-slate-300 bg-white"
+        payOption === value ? "border-brand bg-brand-light" : "border-line bg-white"
       }`}
     >
       <input
         type="radio"
         name="payOption"
-        className="mt-1 accent-[#b8005c]"
+        className="mt-1 accent-[#0065bd]"
         checked={payOption === value}
         onChange={() => setPayOption(value)}
       />
@@ -148,7 +148,7 @@ export default function BookingForm({ course, policies }: Props) {
     <div className="card sm:p-8">
       <div className="mb-6">
         <p className="text-sm font-semibold text-brand">Step {step} of 2</p>
-        <h2 className="text-2xl font-bold text-navy">{step === 1 ? "Your details" : "Confirm and pay"}</h2>
+        <h2 className="text-2xl font-semibold text-navy">{step === 1 ? "Your details" : "Confirm and pay"}</h2>
         <div className="mt-3 h-1.5 rounded-full bg-slate-200">
           <div className="h-1.5 rounded-full bg-brand transition-all" style={{ width: step === 1 ? "50%" : "100%" }} />
         </div>
@@ -162,7 +162,7 @@ export default function BookingForm({ course, policies }: Props) {
           </div>
           {field("email", "Email address", { type: "email", autoComplete: "email", inputMode: "email", placeholder: "you@example.com" })}
           {field("phone", "Mobile number", { type: "tel", autoComplete: "tel", inputMode: "tel", placeholder: "07..." })}
-          {errors.form ? <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{errors.form}</p> : null}
+          {errors.form ? <p className="rounded-xl bg-error/10 p-3 text-sm text-error">{errors.form}</p> : null}
           <button type="submit" className="btn w-full py-4 text-base" disabled={busy}>
             {busy ? "Saving..." : "Continue"}
           </button>
@@ -201,24 +201,24 @@ export default function BookingForm({ course, policies }: Props) {
               <input id="coupon" className="input uppercase" value={codeInput} onChange={(e) => setCodeInput(e.target.value)} placeholder="Enter code" />
               <button type="button" className="btn-outline shrink-0" onClick={applyCoupon} disabled={busy}>Apply</button>
             </div>
-            {couponMsg ? <p className={`mt-1 text-sm ${coupon ? "text-emerald-700" : "text-red-600"}`}>{couponMsg}</p> : null}
+            {couponMsg ? <p className={`mt-1 text-sm ${coupon ? "text-navy" : "text-error"}`}>{couponMsg}</p> : null}
           </div>
 
           <div className="rounded-xl bg-slate-50 p-4 text-sm">
             <div className="flex justify-between"><span>{course.title}</span><span>{gbp(q.subtotal)}</span></div>
             {q.discount > 0 ? (
-              <div className="mt-1 flex justify-between text-emerald-700"><span>Discount ({coupon?.code})</span><span>minus {gbp(q.discount)}</span></div>
+              <div className="mt-1 flex justify-between text-navy"><span>Discount ({coupon?.code})</span><span>minus {gbp(q.discount)}</span></div>
             ) : null}
-            <div className="mt-2 flex justify-between border-t border-slate-200 pt-2 font-semibold text-navy"><span>Total</span><span>{gbp(q.total)}</span></div>
+            <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold text-navy"><span>Total</span><span>{gbp(q.total)}</span></div>
             {q.partial ? (
               <div className="mt-1 flex justify-between text-slate-600"><span>To pay later</span><span>{gbp(q.balanceLater)}</span></div>
             ) : null}
-            <div className="mt-2 flex justify-between text-lg font-bold text-brand"><span>Pay today</span><span>{gbp(q.dueNow)}</span></div>
+            <div className="mt-2 flex justify-between text-lg font-semibold text-brand"><span>Pay today</span><span>{gbp(q.dueNow)}</span></div>
           </div>
 
           <div className="space-y-3 text-sm">
             <label className="flex gap-3">
-              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b8005c]" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0065bd]" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
               <span>
                 I have read and accept the{" "}
                 {policies.length
@@ -233,12 +233,12 @@ export default function BookingForm({ course, policies }: Props) {
               </span>
             </label>
             <label className="flex gap-3">
-              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b8005c]" checked={marketingOk} onChange={(e) => setMarketingOk(e.target.checked)} />
+              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0065bd]" checked={marketingOk} onChange={(e) => setMarketingOk(e.target.checked)} />
               <span>Email me about related courses and offers (optional).</span>
             </label>
           </div>
 
-          {formError ? <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{formError}</p> : null}
+          {formError ? <p className="rounded-xl bg-error/10 p-3 text-sm text-error">{formError}</p> : null}
 
           <button type="submit" className="btn w-full py-4 text-base" disabled={busy}>
             {busy ? "Please wait..." : q.dueNow > 0 ? `Pay ${gbp(q.dueNow)} securely` : "Confirm booking"}
