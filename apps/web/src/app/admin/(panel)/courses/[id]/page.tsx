@@ -52,17 +52,20 @@ export default async function CourseEdit({
             </select>
           </div>
           <div>
-            <label className="label" htmlFor="price">Full price (£)</label>
-            <input id="price" name="price" type="number" step="0.01" min="0" defaultValue={c ? pounds(c.pricePence) : ""} className="input" required />
+            <label className="label" htmlFor="price">Normal price (£)</label>
+            <input id="price" name="price" type="number" step="0.01" min="0" defaultValue={c ? pounds(c.wasPricePence || c.pricePence) : ""} className="input" required />
           </div>
         </div>
 
-        <div className="border border-error/20 bg-error/[0.04] p-4">
+        <div className="border border-error/25 bg-error/[0.04] p-4">
           <div className="max-w-xs">
-            <label className="label" htmlFor="wasPrice">Was price (£), for a discount</label>
-            <input id="wasPrice" name="wasPrice" type="number" step="0.01" min="0" defaultValue={c && c.wasPricePence ? pounds(c.wasPricePence) : ""} className="input" placeholder="e.g. 550" />
+            <label className="label" htmlFor="offerPrice">Offer price (£), optional</label>
+            <input id="offerPrice" name="offerPrice" type="number" step="0.01" min="0" defaultValue={c && c.wasPricePence ? pounds(c.pricePence) : ""} className="input" placeholder="e.g. 199" />
           </div>
-          <p className="mt-2 text-xs text-ink/60">Higher than the full price? The site shows the old price crossed out, the saving, and this course in the offers strip under the header. Leave empty for no discount.</p>
+          <p className="mt-2 text-xs text-ink/60">
+            Example: normal price 499 and offer price 199. Candidates pay £199, the site shows £499 crossed out with &quot;Save £300&quot;, and the
+            course moves along the offers strip under the header. Clear this box to end the offer.
+          </p>
         </div>
 
         <div className="rounded-xl bg-neutral/20 p-4">

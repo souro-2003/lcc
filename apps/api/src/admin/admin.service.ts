@@ -121,8 +121,8 @@ export class AdminService {
       category: ["CITB", "CSCS", "NVQ", "FIRST_AID", "OTHER"].includes(category) ? category : "OTHER",
       summary: clean(body.summary, 300),
       description: clean(body.description, 20000),
-      pricePence: toPence(body.price),
-      wasPricePence: toPence(body.wasPrice),
+      // Normal price, plus an optional lower offer price. The offer is what the candidate pays.
+      ...offerPrices(toPence(body.price), toPence(body.offerPrice)),
       allowPartial: isOn(body.allowPartial),
       depositPence: toPence(body.deposit),
       duration: clean(body.duration, 100),
@@ -278,4 +278,9 @@ export class AdminService {
     );
     return { ok: true };
   }
+}
+
+// An offer price only counts when it is above zero and below the normal price
+function offerPrices(normal: number, offer: number) {
+  return offer > 0 && offer < normal ? { pricePence: offer, wasPricePence: normal } : { pricePence: normal, wasPricePence: 0 };
 }

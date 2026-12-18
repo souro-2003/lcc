@@ -11,6 +11,7 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { gbp, savingPence } from "@/lib/pricing";
 import OffersStrip, { type Offer } from "@/components/OffersStrip";
 import RevealOnScroll from "@/components/RevealOnScroll";
+import StickyTop from "@/components/StickyTop";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [site, courses, cards] = await Promise.all([
@@ -30,13 +31,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   // Offers strip: the coupon, every course with a "was" price, and the admin notice
   const offers: Offer[] = [
-    ...(promo ? [{ key: "promo", tag: "Code", text: `${saving} any course with code ${promo.code}`, href: "/courses", cta: "View courses" }] : []),
+    ...(promo ? [{ key: "promo", tag: `${saving}`, text: "any course with code", code: promo.code, href: "/courses", cta: "View courses" }] : []),
     ...courses
       .filter((c) => savingPence(c) > 0)
       .map((c) => ({
         key: c.slug,
         tag: `Save ${gbp(savingPence(c))}`,
-        text: `${c.title}: now ${gbp(c.pricePence)}, was ${gbp(c.wasPricePence ?? 0)}`,
+        text: `${c.title}: now ${gbp(c.pricePence)} instead of ${gbp(c.wasPricePence ?? 0)}`,
         href: `/book/${c.slug}`,
         cta: "Book now",
       })),
@@ -63,29 +64,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           priceRange: "££",
         }}
       />
-      {/* One slim top line: address on the left, hours and phone on the right */}
-      <div className="hidden border-b border-line bg-[#f5f8fa] md:block">
-        <div className="wrap flex min-h-[38px] items-center justify-between gap-6 py-1.5 text-[13px] font-medium text-ink/70">
-          <Link href="/contact" className="flex min-w-0 items-center gap-2 truncate hover:text-brand">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" strokeLinejoin="round" /><circle cx="12" cy="9.5" r="2.5" /></svg>
-            {settings.address}
-          </Link>
-          <div className="flex shrink-0 items-center gap-6">
-            <span className="flex items-center gap-2">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>
-              {settings.hours}
-            </span>
-            {settings.phone1 ? (
-              <a href={tel(settings.phone1)} className="flex items-center gap-2 font-semibold text-navy hover:text-brand">
-                <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" strokeLinejoin="round" /></svg>
-                {settings.phone1}
-              </a>
-            ) : null}
-          </div>
-        </div>
-      </div>
-
-      <header className="sticky top-0 z-30 border-b border-line bg-white">
+      <StickyTop
+        strip={offers.length ? <OffersStrip offers={offers} /> : null}
+        header={
+      <header className="border-b border-brand/10">
         <div className="wrap relative flex h-[76px] items-stretch gap-4">
           <Link href="/" aria-label={`${settings.siteName} home`} className="flex shrink-0 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -111,8 +93,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
         </div>
       </header>
-
-      <OffersStrip offers={offers} />
+        }
+      />
 
       <main id="main" className="flex-1">{children}</main>
       <RevealOnScroll />

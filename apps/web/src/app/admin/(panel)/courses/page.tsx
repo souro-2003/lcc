@@ -22,7 +22,7 @@ export default async function CoursesAdmin() {
                 <td className="td font-medium text-navy">{c.title}<span className="block text-xs font-normal text-ink/50">/book/{c.slug}</span></td>
                 <td className="td">{CATEGORY_LABEL[c.category] ?? c.category}</td>
                 <td className="td">{TYPE_LABEL[c.type]}</td>
-                <td className="td">{gbp(c.pricePence)}</td>
+                <td className="td">{gbp(c.pricePence)}{c.wasPricePence ? <span className="block text-xs font-semibold text-error">Offer, normally {gbp(c.wasPricePence)}</span> : null}</td>
                 <td className="td">{c.allowPartial && c.depositPence > 0 ? gbp(c.depositPence) : "Full payment only"}</td>
                 <td className="td">{c._count?.bookings ?? 0}</td>
                 <td className="td">{c.isActive ? "Yes" : "Hidden"}</td>

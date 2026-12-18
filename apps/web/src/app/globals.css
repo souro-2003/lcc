@@ -129,3 +129,19 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .tile-reveal, .tile-shade, .will-reveal { transition: none; }
 }
+
+/* Header: slightly deeper blue tint at the top, lighter towards the offers strip */
+.site-top {
+  background-image: linear-gradient(180deg, #d9e7f4 0%, #eef4fa 62%, #f9fbfd 100%);
+}
+.strip-wrap {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 320ms ease;
+}
+.strip-wrap.is-hidden {
+  grid-template-rows: 0fr;
+  border-bottom-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip-wrap { transition: none; }
+}

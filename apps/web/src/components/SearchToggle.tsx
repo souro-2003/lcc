@@ -20,7 +20,7 @@ export default function SearchToggle() {
 
   return (
     <>
-      <form action="/courses" role="search" className="group hidden h-11 min-w-0 flex-1 max-w-[380px] border border-line bg-[#f5f8fa] transition-colors focus-within:border-brand focus-within:bg-white hover:border-brand/50 xl:flex">
+      <form action="/courses" role="search" className="group hidden h-11 min-w-0 flex-1 max-w-[380px] border border-brand/15 bg-white transition-colors focus-within:border-brand focus-within:bg-white hover:border-brand/50 xl:flex">
         <label htmlFor="header-search" className="sr-only">Search courses</label>
         <span className="flex w-10 shrink-0 items-center justify-center text-teal group-focus-within:text-brand" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" strokeLinecap="round" /></svg>
@@ -38,7 +38,7 @@ export default function SearchToggle() {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={open ? "Close search" : "Search courses"}
-        className={`flex h-11 w-11 shrink-0 items-center justify-center border transition-colors xl:hidden ${open ? "border-brand bg-brand text-white" : "border-line text-navy hover:border-brand hover:text-brand"}`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center border transition-colors xl:hidden ${open ? "border-brand bg-brand text-white" : "border-brand/15 bg-white text-navy hover:border-brand hover:text-brand"}`}
       >
         {open ? (
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" /></svg>
