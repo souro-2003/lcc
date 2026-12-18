@@ -136,7 +136,7 @@ export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               </button>
             ))}
           </div>
-          <div className="pointer-events-auto flex gap-2">
+          <div className="pointer-events-auto hidden gap-2 sm:flex">
             {[-1, 1].map((d) => (
               <button
                 key={d}
