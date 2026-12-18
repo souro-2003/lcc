@@ -24,7 +24,7 @@ export default async function CardsAdmin() {
                 <td className="td">{c.cardGroup}</td>
                 <td className="td">{c.validity}</td>
                 <td className="td">{c.isActive ? "Yes" : "Hidden"}</td>
-                <td className="td"><Link href={`/admin/cards/${c.id}`} className="btn-outline btn-sm">Edit</Link></td>
+                <td className="td"><Link href={`/admin/cards/${c.id}`} prefetch={false} className="btn-outline btn-sm">Edit</Link></td>
               </tr>
             ))}
             {!cards.length ? <tr><td className="td text-ink/60" colSpan={6}>No cards yet.</td></tr> : null}

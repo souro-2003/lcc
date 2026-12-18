@@ -20,7 +20,7 @@ export default async function PagesAdmin() {
                 {p.showAtBooking ? ", candidate must accept when booking" : ""}
               </p>
             </div>
-            <Link href={`/admin/pages/${p.id}`} className="btn-outline btn-sm">Edit</Link>
+            <Link href={`/admin/pages/${p.id}`} prefetch={false} className="btn-outline btn-sm">Edit</Link>
           </div>
         ))}
         {!pages.length ? <p className="card text-ink/70">No pages yet.</p> : null}

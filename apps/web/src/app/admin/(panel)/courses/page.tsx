@@ -26,7 +26,7 @@ export default async function CoursesAdmin() {
                 <td className="td">{c.allowPartial && c.depositPence > 0 ? gbp(c.depositPence) : "Full payment only"}</td>
                 <td className="td">{c._count?.bookings ?? 0}</td>
                 <td className="td">{c.isActive ? "Yes" : "Hidden"}</td>
-                <td className="td"><Link href={`/admin/courses/${c.id}`} className="btn-outline btn-sm">Edit</Link></td>
+                <td className="td"><Link href={`/admin/courses/${c.id}`} prefetch={false} className="btn-outline btn-sm">Edit</Link></td>
               </tr>
             ))}
           </tbody>
