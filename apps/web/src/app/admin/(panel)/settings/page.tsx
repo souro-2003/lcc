@@ -19,7 +19,7 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
       <form action={saveSettings} className="card space-y-5">
         {keys.map((key) =>
           key === "heroImage" ? (
-            <ImageField key={key} name={key} label="Home banner picture" defaultValue={settings[key]} hint="Shown at the top of the home page. A landscape photo works best." />
+            <ImageField key={key} name={key} label="Home banner picture" defaultValue={settings[key]} ratio={2} size="1600 x 800" hint="Shown at the top of the home page." />
           ) : (
           <div key={key}>
             <label className="label" htmlFor={key}>{SETTING_LABELS[key]}</label>

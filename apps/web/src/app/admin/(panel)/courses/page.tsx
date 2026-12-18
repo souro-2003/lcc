@@ -11,9 +11,9 @@ export default async function CoursesAdmin() {
         <h1 className="text-2xl font-semibold text-navy">Courses</h1>
         <Link href="/admin/courses/new" className="btn">Add a course</Link>
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+      <div className="overflow-x-auto border border-line bg-white">
         <table className="min-w-full divide-y divide-line">
-          <thead className="bg-neutral/20">
+          <thead className="bg-[#f5f8fa]">
             <tr>{["Course", "Menu group", "Type", "Price", "Deposit", "Bookings", "On website", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-line">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { gbp, TYPE_LABEL } from "@/lib/pricing";
+import { upcomingLabels } from "@/lib/dates";
 
 export type CardCourse = {
   slug: string;
@@ -16,13 +17,13 @@ export type CardCourse = {
 };
 
 export default function CourseCard({ course }: { course: CardCourse }) {
-  const nextDate = (course.dates ?? "").split("\n").map((d) => d.trim()).find(Boolean);
+  const nextDate = upcomingLabels(course.dates ?? "")[0];
   const deposit = course.allowPartial && course.depositPence > 0 && course.depositPence < course.pricePence;
   return (
     <article className="card flex flex-col overflow-hidden border-t-4 border-t-teal p-0 transition-colors hover:border-brand">
       {course.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={course.imageUrl} alt={course.title} loading="lazy" decoding="async" className="h-48 w-full object-cover" />
+        <img src={course.imageUrl} alt={course.title} loading="lazy" decoding="async" className="w-full object-cover" style={{ aspectRatio: "16 / 5" }} />
       ) : null}
       <div className="flex flex-1 flex-col p-6">
         <div className="flex flex-wrap gap-2">

@@ -5,6 +5,7 @@ import type { Course } from "@/lib/types";
 import { pounds } from "@/lib/pricing";
 import { deleteCourse, saveCourse } from "@/lib/actions/admin";
 import ImageField from "@/components/ImageField";
+import DatesField from "@/components/DatesField";
 
 export default async function CourseEdit({
   params,
@@ -78,8 +79,7 @@ export default async function CourseEdit({
           </div>
         </div>
         <div>
-          <label className="label" htmlFor="dates">Available dates (one per line, leave empty for none)</label>
-          <textarea id="dates" name="dates" defaultValue={c?.dates} rows={4} className="input" placeholder={"Saturday 9 January 2027\nSunday 17 January 2027"} />
+          <DatesField name="dates" defaultValue={c?.dates} />
         </div>
         <div>
           <label className="label" htmlFor="details">Course details shown to candidates (one per line as Label | Value)</label>
@@ -106,7 +106,9 @@ export default async function CourseEdit({
           name="imageUrl"
           label="Course banner picture"
           defaultValue={c?.imageUrl}
-          hint="Shown across the top of the course page and on the course card. A wide photo works best (for example 1600 by 600)."
+          ratio={16 / 5}
+          size="1600 x 500"
+          hint="Shown across the top of the course page and on the course card."
         />
         <div className="grid gap-5 sm:grid-cols-3">
           <div>

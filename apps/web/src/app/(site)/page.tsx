@@ -65,7 +65,7 @@ export default async function HomePage() {
             <div className="relative mr-4 mb-4">
               <div className="absolute -bottom-4 -right-4 h-full w-full bg-teal" aria-hidden="true" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={settings.heroImage} alt="Construction site safety training" fetchPriority="high" className="relative h-72 w-full object-cover sm:h-[440px]" />
+              <img src={settings.heroImage} alt="Construction site safety training" fetchPriority="high" className="relative w-full object-cover" style={{ aspectRatio: "2 / 1" }} />
             </div>
           ) : (
             <div className="bg-teal p-8 sm:p-10">

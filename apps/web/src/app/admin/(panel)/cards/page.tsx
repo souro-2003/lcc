@@ -13,7 +13,7 @@ export default async function CardsAdmin() {
       <p className="text-sm text-ink/70">These are shown on the Apply CSCS Card page of the website.</p>
       <div className="overflow-x-auto border border-line bg-white">
         <table className="min-w-full divide-y divide-line">
-          <thead className="bg-neutral/20">
+          <thead className="bg-[#f5f8fa]">
             <tr>{["Colour", "Card", "Group", "Validity", "On website", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-line">

@@ -44,9 +44,9 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
         <p className="text-xs text-ink/60 sm:col-span-5">Saving a code that already exists updates it.</p>
       </form>
 
-      <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+      <div className="overflow-x-auto border border-line bg-white">
         <table className="min-w-full divide-y divide-line">
-          <thead className="bg-neutral/20">
+          <thead className="bg-[#f5f8fa]">
             <tr>{["Code", "Discount", "Used", "Expires", "Status", "Top bar", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-line">

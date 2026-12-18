@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/settings";
+import { formatRow, upcoming } from "@/lib/dates";
 import { notFound } from "next/navigation";
 import { cached } from "@/lib/api";
 import { getSite } from "@/lib/settings";
@@ -41,7 +42,8 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
 
   const policies = site.pages.filter((p) => p.showAtBooking).map((p) => ({ slug: p.slug, title: p.title }));
 
-  const dates = course.dates.split("\n").map((d) => d.trim()).filter(Boolean);
+  const dateRows = upcoming(course.dates);
+  const dates = dateRows.map(formatRow);
   const deposit = course.allowPartial && course.depositPence > 0 && course.depositPence < course.pricePence;
 
   // Key facts: the standard ones first, then every extra line the admin added as "Label | Value"
@@ -62,7 +64,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     <div className="bg-soft">
     <Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.title }]} />
     {course.imageUrl ? (
-      <div className="relative h-56 w-full overflow-hidden bg-navy sm:h-72 lg:h-80">
+      <div className="relative max-h-[460px] w-full overflow-hidden bg-navy" style={{ aspectRatio: "16 / 5" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={course.imageUrl} alt={course.title} fetchPriority="high" className="h-full w-full object-cover" />
         <div className="absolute inset-0" style={{ backgroundImage: "linear-gradient(180deg, rgba(25,61,104,0) 50%, rgba(25,61,104,0.55) 100%)" }} />
@@ -83,6 +85,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
           courseMode: course.type === "CLASSROOM" ? "Onsite" : "Online",
           ...(course.location ? { location: course.location } : {}),
           ...(course.duration ? { courseWorkload: course.duration } : {}),
+          ...(dateRows[0]?.date ? { startDate: dateRows[0].date } : {}),
         },
       }}
     />
