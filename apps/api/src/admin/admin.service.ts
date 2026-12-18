@@ -298,6 +298,47 @@ export class AdminService {
     await this.media.release(before.map((r) => r.value));
     return { ok: true };
   }
+
+  // Home banner slides
+
+  slides() {
+    return this.db.heroSlide.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
+  }
+
+  slide(id: string) {
+    return this.db.heroSlide.findUnique({ where: { id } });
+  }
+
+  async saveSlide(body: Body) {
+    const id = clean(body.id);
+    const title = clean(body.title, 150);
+    if (!title) return { ok: false, error: "title" };
+    const link = clean(body.buttonLink, 300);
+    const data = {
+      kicker: clean(body.kicker, 80),
+      title,
+      text: clean(body.text, 300),
+      buttonText: clean(body.buttonText, 60),
+      buttonLink: link.startsWith("/") || /^https?:\/\//.test(link) ? link : link ? `/${link}` : "",
+      image: clean(body.image, 500),
+      showQuickButtons: isOn(body.showQuickButtons),
+      isActive: isOn(body.isActive),
+      sortOrder: toInt(body.sortOrder),
+    };
+    const before = id ? await this.db.heroSlide.findUnique({ where: { id } }) : null;
+    if (id) await this.db.heroSlide.update({ where: { id }, data });
+    else await this.db.heroSlide.create({ data });
+    // A replaced banner picture is deleted from the database
+    if (before) await this.media.release([before.image]);
+    return { ok: true };
+  }
+
+  async deleteSlide(id: string) {
+    const before = await this.db.heroSlide.findUnique({ where: { id } });
+    await this.db.heroSlide.deleteMany({ where: { id } });
+    if (before) await this.media.release([before.image]);
+    return { ok: true };
+  }
 }
 
 // An offer price only counts when it is above zero and below the normal price

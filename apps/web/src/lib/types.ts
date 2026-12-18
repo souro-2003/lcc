@@ -97,3 +97,16 @@ export type ContentPage = {
 export type Promo = { code: string; type: "PERCENT" | "FIXED"; value: number } | null;
 
 export type PageLink = { id: string; slug: string; title: string; showInFooter: boolean; showAtBooking: boolean };
+
+export type Slide = {
+  id: string;
+  kicker: string;
+  title: string;
+  text: string;
+  buttonText: string;
+  buttonLink: string;
+  image: string;
+  showQuickButtons: boolean;
+  isActive?: boolean;
+  sortOrder?: number;
+};

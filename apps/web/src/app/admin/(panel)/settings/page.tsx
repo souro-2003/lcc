@@ -1,22 +1,30 @@
+import Link from "next/link";
 import { call } from "@/lib/api";
 import { SETTING_LABELS, type Settings } from "@/lib/settings";
 import { saveSettings } from "@/lib/actions/admin";
 import ImageField from "@/components/ImageField";
 
 const LONG: (keyof Settings)[] = ["heroSubtitle", "cardsIntro", "cardsBlurb", "citbIntro", "nvqIntro", "firstAidIntro", "aboutText", "seoDescription", "address", "companyLine", "announcement"];
-const LISTS: (keyof Settings)[] = ["heroButtons", "heroSlides", "homeTiles", "partnerLogos", "whyPoints", "faqs", "homeSteps", "bookingPoints"];
+const LISTS: (keyof Settings)[] = ["heroButtons", "homeTiles", "partnerLogos", "whyPoints", "faqs", "homeSteps", "bookingPoints"];
 
 export default async function SettingsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { saved } = await searchParams;
   const site = await call<{ settings: Settings }>("/public/site");
   const settings = site.settings;
-  const keys = Object.keys(SETTING_LABELS) as (keyof Settings)[];
+  // The banner title, text and picture are now edited on the Home banner page
+  const MOVED: (keyof Settings)[] = ["heroKicker", "heroTitle", "heroSubtitle", "heroImage"];
+  const keys = (Object.keys(SETTING_LABELS) as (keyof Settings)[]).filter((k) => !MOVED.includes(k));
 
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-semibold text-navy">Home page and contact details</h1>
       {saved ? <p className="rounded-xl bg-teal/15 p-3 text-sm text-navy">Saved. The website is updated.</p> : null}
+      <p className="text-sm text-ink/70">
+        The home page banner (pictures, titles and buttons) is set on the{" "}
+        <Link href="/admin/slides" className="link">Home banner</Link> page.
+      </p>
       <form action={saveSettings} className="card space-y-5">
+        {MOVED.map((k) => <input key={k} type="hidden" name={k} value={settings[k] ?? ""} />)}
         {keys.map((key) =>
           key === "heroImage" ? (
             <ImageField key={key} name={key} label="Home banner picture" defaultValue={settings[key]} ratio={2} size="1600 x 800" hint="Shown at the top of the home page." />

@@ -58,13 +58,14 @@ export class MediaService implements OnApplicationBootstrap {
 
   // Every image id the website still uses anywhere: courses, card pages, policy pages and settings
   async inUse(): Promise<Set<string>> {
-    const [courses, cards, pages, settings] = await Promise.all([
+    const [courses, cards, pages, settings, slides] = await Promise.all([
       this.db.course.findMany({ select: { imageUrl: true, description: true, details: true } }),
       this.db.cscsCard.findMany({ select: { body: true, summary: true, requirements: true } }),
       this.db.contentPage.findMany({ select: { body: true } }),
       this.db.setting.findMany({ select: { value: true } }),
+      this.db.heroSlide.findMany({ select: { image: true } }),
     ]);
-    const text = [...courses, ...cards, ...pages, ...settings].map((row) => Object.values(row).join("\n")).join("\n");
+    const text = [...courses, ...cards, ...pages, ...settings, ...slides].map((row) => Object.values(row).join("\n")).join("\n");
     return new Set([...text.matchAll(LINK)].map((m) => m[1]));
   }
 

@@ -347,5 +347,23 @@ if ((await db.coupon.count({ where: { showInHeader: true } })) === 0) {
   await db.coupon.updateMany({ where: { code: "WELCOME10" }, data: { showInHeader: true } });
 }
 
+// The first home banner slide is made from the current banner settings, only when there are no slides yet
+if ((await db.heroSlide.count()) === 0) {
+  const saved = Object.fromEntries((await db.setting.findMany()).map((r) => [r.key, r.value]));
+  const firstButton = (saved.heroButtons ?? "Book CSCS Green Card | /book/cscs-green-card-course").split("\n")[0].split("|").map((p) => p.trim());
+  await db.heroSlide.create({
+    data: {
+      kicker: saved.heroKicker || "Green Card - Blue Card - Gold Card",
+      title: saved.heroTitle || "Get Your CSCS - CPCS Card",
+      text: saved.heroSubtitle || "Book your course in two minutes. No account needed. Pay in full or secure your place with a deposit.",
+      buttonText: firstButton[0] || "Book CSCS Green Card",
+      buttonLink: firstButton[1] || "/book/cscs-green-card-course",
+      image: saved.heroImage || "/images/hero.jpg",
+      showQuickButtons: true,
+      sortOrder: 0,
+    },
+  });
+}
+
 console.log("Starter courses, CSCS cards, pages and the WELCOME10 coupon are ready.");
 await db.$disconnect();

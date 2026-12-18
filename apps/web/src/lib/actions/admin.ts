@@ -97,6 +97,21 @@ export async function deleteCard(fd: FormData) {
   redirect("/admin/cards");
 }
 
+// Home banner slides
+
+export async function saveSlide(fd: FormData) {
+  const res = await admin<{ ok: boolean }>("/admin/slides", "POST", fields(fd));
+  if (!res.ok) redirect(`/admin/slides/${String(fd.get("id") ?? "") || "new"}?error=title`);
+  refreshSite();
+  redirect("/admin/slides?saved=1");
+}
+
+export async function deleteSlide(fd: FormData) {
+  await admin(`/admin/slides/${id(fd)}`, "DELETE");
+  refreshSite();
+  redirect("/admin/slides");
+}
+
 // Coupons
 
 export async function saveCoupon(fd: FormData) {

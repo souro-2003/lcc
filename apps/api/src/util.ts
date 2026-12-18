@@ -52,7 +52,6 @@ export const DEFAULT_SETTINGS = {
   heroButtons:
     "Book CSCS Green Card | /book/cscs-green-card-course\nApply for CSCS Card | /cscs-cards\nBook CITB HSE Test | /book/citb-hse-test\nSSSTS | /book/sssts-online\nSMSTS | /book/smsts-online",
   heroImage: "/images/hero.jpg",
-  heroSlides: "",
   homeTiles:
     "CITB Courses | /citb-courses | /images/tile-citb.jpg\nCSCS Cards | /cscs-cards | /images/tile-cscs.jpg\nFirst Aid | /first-aid | /images/tile-first-aid.jpg",
   partnerLogos: "/images/partner-1.jpg\n/images/partner-2.jpg\n/images/partner-3.jpg",

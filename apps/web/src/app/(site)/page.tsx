@@ -2,11 +2,11 @@ import Link from "next/link";
 import { cached } from "@/lib/api";
 import type { Metadata } from "next";
 import { getSite, parsePairs, parseLinks, parseTiles } from "@/lib/settings";
-import type { Course, CscsCard } from "@/lib/types";
+import type { Course, CscsCard, Slide } from "@/lib/types";
 import CardFinder from "@/components/CardFinder";
 import JsonLd from "@/components/JsonLd";
 import MapPanel from "@/components/MapPanel";
-import { CATEGORY_LABEL, gbp, savingPence, TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
+import { TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
 import CourseCard from "@/components/CourseCard";
 import PhotoTile from "@/components/PhotoTile";
 import TrustIcons from "@/components/TrustIcons";
@@ -36,10 +36,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [site, allCourses, cards] = await Promise.all([
+  const [site, allCourses, cards, adminSlides] = await Promise.all([
     getSite(),
     cached<Course[]>("/public/courses", []),
     cached<CscsCard[]>("/public/cards", []),
+    cached<Slide[]>("/public/slides", []),
   ]);
   const settings = site.settings;
   const courses = allCourses.slice(0, 6);
@@ -63,37 +64,29 @@ export default async function HomePage() {
       before you book.
     </p>
   ) : null;
-  const mainSlide: HeroSlide = {
-    tag: "CSCS",
-    kicker: settings.heroKicker,
-    title: settings.heroTitle,
-    text: settings.heroSubtitle,
-    image: settings.heroImage,
-    cta: heroLinks[0] ?? { label: "See all courses", href: "/courses" },
-    more: heroLinks.slice(1),
-    note: policyNote,
-  };
-  const ownSlides: HeroSlide[] = (settings.heroSlides ?? "")
-    .split("\n")
-    .map((line) => line.split("|").map((part) => part.trim()))
-    .filter(([title, , label, href]) => title && label && href && (href.startsWith("/") || /^https?:\/\//.test(href)))
-    .map(([title, text, label, href, image]) => ({ tag: "", kicker: "Learning Connect", title, text: text ?? "", image: image ?? "", cta: { label, href } }));
-  const courseSlides: HeroSlide[] = [...allCourses.filter((c) => savingPence(c) > 0), ...allCourses]
-    .filter((c, i, list) => c.imageUrl && list.findIndex((x) => x.id === c.id) === i)
-    .slice(0, 3)
-    .map((c) => {
-      const save = savingPence(c);
-      return {
-        tag: c.category === "OTHER" ? "" : CATEGORY_LABEL[c.category] ?? "",
-        kicker: save ? `Offer: save ${gbp(save)}` : `${TYPE_LABEL[c.type] ?? ""} course`,
-        title: c.title.replace(/\s*\(.*\)$/, ""),
-        text: c.summary || `${[c.duration, c.location].filter(Boolean).join(", ")}`,
-        image: c.imageUrl,
-        cta: { label: save ? `Book now for ${gbp(c.pricePence)}` : `Book now from ${gbp(c.pricePence)}`, href: `/book/${c.slug}` },
-        more: [{ label: "View details", href: `/book/${c.slug}` }],
-      };
-    });
-  const slides = [mainSlide, ...(ownSlides.length ? ownSlides : courseSlides)].slice(0, 6);
+  // Slides come from the Home banner page in admin. Without any, the old banner settings are used.
+  const toSlide = (sl: Slide): HeroSlide => ({
+    kicker: sl.kicker,
+    title: sl.title,
+    text: sl.text,
+    image: sl.image,
+    cta: sl.buttonText && sl.buttonLink ? { label: sl.buttonText, href: sl.buttonLink } : undefined,
+    more: sl.showQuickButtons ? heroLinks.filter((l) => l.href !== sl.buttonLink) : [],
+    note: sl.showQuickButtons ? policyNote : null,
+  });
+  const slides: HeroSlide[] = adminSlides.length
+    ? adminSlides.map(toSlide)
+    : [
+        {
+          kicker: settings.heroKicker,
+          title: settings.heroTitle,
+          text: settings.heroSubtitle,
+          image: settings.heroImage,
+          cta: heroLinks[0],
+          more: heroLinks.slice(1),
+          note: policyNote,
+        },
+      ];
   const logos = (settings.partnerLogos ?? "").split("\n").map((l) => l.trim()).filter((l) => l.startsWith("/") || /^https?:\/\//.test(l));
 
   return (

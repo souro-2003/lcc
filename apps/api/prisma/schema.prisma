@@ -139,3 +139,20 @@ model Media {
   data      Bytes
   createdAt DateTime @default(now())
 }
+
+// Home page banner slides, managed on the Home banner page of the admin panel
+model HeroSlide {
+  id         String   @id @default(cuid())
+  kicker     String   @default("")
+  title      String
+  text       String   @default("")
+  buttonText String   @default("")
+  buttonLink String   @default("")
+  image      String   @default("")
+  // Show the quick buttons from "Home page and contact" (Book CSCS Green Card, SSSTS...) on this slide
+  showQuickButtons Boolean @default(false)
+  isActive   Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

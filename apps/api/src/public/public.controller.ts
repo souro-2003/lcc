@@ -30,6 +30,15 @@ export class PublicController {
     };
   }
 
+  @Get("slides")
+  slides() {
+    return this.db.heroSlide.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      select: { id: true, kicker: true, title: true, text: true, buttonText: true, buttonLink: true, image: true, showQuickButtons: true },
+    });
+  }
+
   @Get("courses")
   courses() {
     return this.db.course.findMany({

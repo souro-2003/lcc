@@ -89,6 +89,27 @@ export class AdminController {
     return this.admin.deleteCard(id);
   }
 
+  @Get("slides")
+  slides() {
+    return this.admin.slides();
+  }
+
+  @Get("slides/:id")
+  slide(@Param("id") id: string) {
+    return this.admin.slide(id);
+  }
+
+  @Post("slides")
+  @HttpCode(200)
+  saveSlide(@Body() body: Body_) {
+    return this.admin.saveSlide(body ?? {});
+  }
+
+  @Delete("slides/:id")
+  deleteSlide(@Param("id") id: string) {
+    return this.admin.deleteSlide(id);
+  }
+
   @Get("coupons")
   coupons() {
     return this.admin.coupons();
