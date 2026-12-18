@@ -7,7 +7,7 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
   const { error } = await searchParams;
   const coupons = await admin<Coupon[]>("/admin/coupons");
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <h1 className="text-2xl font-semibold text-navy">Discount coupons</h1>
       {error ? <p className="rounded-xl bg-error/10 p-3 text-sm text-error">Please enter a code and a value above zero.</p> : null}
 
@@ -32,7 +32,7 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
           <input id="maxUses" name="maxUses" type="number" min="0" className="input" placeholder="0 = no limit" />
         </div>
         <div className="sm:col-span-2">
-          <label className="label" htmlFor="expiresAt">Expiry date (optional)</label>
+          <label className="label" htmlFor="expiresAt">Expiry date (optional, ends 11:59pm UK time)</label>
           <input id="expiresAt" name="expiresAt" type="date" className="input" />
         </div>
         <label className="flex items-center gap-2 text-sm font-medium sm:col-span-3">
@@ -55,7 +55,7 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
                 <td className="td font-semibold text-navy">{c.code}</td>
                 <td className="td">{c.type === "PERCENT" ? `${c.value}% off` : `${gbp(c.value)} off`}</td>
                 <td className="td">{c.usedCount}{c.maxUses > 0 ? ` of ${c.maxUses}` : ""}</td>
-                <td className="td">{c.expiresAt ? new Date(c.expiresAt).toLocaleDateString("en-GB") : "No expiry"}</td>
+                <td className="td">{c.expiresAt ? new Date(c.expiresAt).toLocaleDateString("en-GB", { timeZone: "Europe/London" }) : "No expiry"}</td>
                 <td className="td">{c.isActive ? "Active" : "Switched off"}</td>
                 <td className="td">{c.showInHeader ? "Shown" : "No"}</td>
                 <td className="td">

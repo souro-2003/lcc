@@ -13,7 +13,7 @@ export default async function CardEdit({ params }: { params: Promise<{ id: strin
   if (id !== "new" && !c) notFound();
 
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="space-y-5">
       <Link href="/admin/cards" className="text-sm font-semibold text-brand">Back to CSCS cards</Link>
       <h1 className="text-2xl font-semibold text-navy">{c ? "Edit card" : "Add a card"}</h1>
       <form action={saveCard} className="card space-y-5">

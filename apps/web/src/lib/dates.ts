@@ -40,13 +40,18 @@ export function formatRow(r: DateRow) {
   let out = `${day} ${d} ${MONTHS[mo - 1]} ${y}`;
   const s = time(r.start);
   const e = time(r.end);
-  if (s) out += `, ${s}${e ? ` to ${e}` : ""}`;
+  if (s) out += `, ${s}${e ? ` to ${e}` : ""} UK time`;
   if (r.note) out += ` (${r.note})`;
   return out;
 }
 
+// Current UK time as HH:MM
+export function ukNow() {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+}
+
 // Today's date in London as YYYY-MM-DD
-function todayLondon() {
+export function todayLondon() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
 }
 

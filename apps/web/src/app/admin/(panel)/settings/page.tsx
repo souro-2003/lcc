@@ -13,7 +13,7 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
   const keys = Object.keys(SETTING_LABELS) as (keyof Settings)[];
 
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="space-y-5">
       <h1 className="text-2xl font-semibold text-navy">Home page and contact details</h1>
       {saved ? <p className="rounded-xl bg-teal/15 p-3 text-sm text-navy">Saved. The website is updated.</p> : null}
       <form action={saveSettings} className="card space-y-5">

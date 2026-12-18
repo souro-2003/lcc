@@ -36,7 +36,7 @@ export default async function BookingDetail({
   );
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <Link href="/admin/bookings" className="text-sm font-semibold text-brand">Back to bookings</Link>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold text-navy">{b.firstName} {b.lastName}</h1>
@@ -52,7 +52,7 @@ export default async function BookingDetail({
           {row("Course", b.course.title)}
           {b.cardType ? row("CSCS card", b.cardType) : null}
           {row("Chosen date", b.preferredDate)}
-          {row("Started", new Date(b.createdAt).toLocaleString("en-GB", { timeZone: "Europe/London" }))}
+          {row("Started (UK time)", new Date(b.createdAt).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" }))}
           {row("Marketing emails", b.marketingOk ? "Agreed" : "Not agreed")}
         </dl>
         <dl className="card">

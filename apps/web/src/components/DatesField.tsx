@@ -1,20 +1,30 @@
 "use client";
 
-import { useState } from "react";
-import { formatRow, parseDateLines, toDateLines, type DateRow } from "@/lib/dates";
+import { useEffect, useState } from "react";
+import { formatRow, parseDateLines, toDateLines, todayLondon, ukNow, type DateRow } from "@/lib/dates";
 
 const empty: DateRow = { date: "", start: "09:00", end: "16:00", note: "" };
 
 // Pick each course date from a calendar and times from a clock.
 export default function DatesField({ name, defaultValue }: { name: string; defaultValue?: string }) {
   const [rows, setRows] = useState<DateRow[]>(() => parseDateLines(defaultValue ?? ""));
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    const tick = () => setNow(`${ukNow()} on ${todayLondon().split("-").reverse().join("/")}`);
+    tick();
+    const t = setInterval(tick, 30000);
+    return () => clearInterval(t);
+  }, []);
   const update = (i: number, patch: Partial<DateRow>) => setRows(rows.map((r, n) => (n === i ? { ...r, ...patch } : r)));
 
   return (
     <div>
-      <p className="label">Course dates</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="label mb-0">Course dates</p>
+        <p className="text-xs font-semibold text-navy">All times are UK time (London){now ? `. It is now ${now} in the UK.` : ""}</p>
+      </div>
       <input type="hidden" name={name} value={toDateLines(rows)} />
-      <div className="space-y-3">
+      <div className="mt-2 space-y-3">
         {rows.map((r, i) => (
           <div key={i} className="grid gap-3 border border-line bg-white p-3 sm:grid-cols-[1.2fr_1fr_1fr_2fr_auto] sm:items-end">
             <label className="text-xs font-semibold text-ink/70">
@@ -22,11 +32,11 @@ export default function DatesField({ name, defaultValue }: { name: string; defau
               <input type="date" value={r.date} onChange={(e) => update(i, { date: e.target.value })} className="input mt-1 py-2" />
             </label>
             <label className="text-xs font-semibold text-ink/70">
-              Start time
+              Start (UK time)
               <input type="time" value={r.start} onChange={(e) => update(i, { start: e.target.value })} className="input mt-1 py-2" />
             </label>
             <label className="text-xs font-semibold text-ink/70">
-              End time
+              End (UK time)
               <input type="time" value={r.end} onChange={(e) => update(i, { end: e.target.value })} className="input mt-1 py-2" />
             </label>
             <label className="text-xs font-semibold text-ink/70">
@@ -36,6 +46,12 @@ export default function DatesField({ name, defaultValue }: { name: string; defau
             <button type="button" onClick={() => setRows(rows.filter((_, n) => n !== i))} className="btn-outline btn-sm text-error" aria-label="Remove this date">
               Remove
             </button>
+            {r.date && r.start && r.end && r.end <= r.start ? (
+              <p className="text-xs font-semibold text-error sm:col-span-5">The end time is before the start time. Please check the times.</p>
+            ) : null}
+            {r.date && r.date < todayLondon() ? (
+              <p className="text-xs font-semibold text-error sm:col-span-5">This date has passed, so it will not show on the website.</p>
+            ) : null}
             {r.date || r.note ? <p className="text-xs text-ink/60 sm:col-span-5">Shows as: {formatRow(r)}</p> : null}
           </div>
         ))}

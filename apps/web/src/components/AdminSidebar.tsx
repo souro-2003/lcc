@@ -81,17 +81,14 @@ export default function AdminSidebar() {
         collapsed ? "md:w-[76px]" : "md:w-64"
       }`}
     >
-      <div className={`flex items-center gap-3 border-b border-line p-4 ${collapsed ? "md:justify-center md:px-2" : ""}`}>
-        <Link href="/admin" className="shrink-0 bg-navy p-2" aria-label="Admin home">
+      <div className={`flex items-center border-b border-line p-4 ${collapsed ? "md:justify-center md:px-2" : ""}`}>
+        <Link href="/admin" className="block max-w-full shrink-0 overflow-hidden bg-navy p-2" aria-label="Admin home" title="Admin home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/lcc_logo.png" alt="Learning Connect Construction" className={`h-9 ${collapsed ? "md:h-8 md:w-9 md:object-cover md:object-center" : "w-auto"}`} />
+          <img src="/lcc_logo.png" alt="Learning Connect Construction" className={`h-10 max-w-full ${collapsed ? "md:h-8 md:w-9 md:object-cover md:object-center" : "w-auto"}`} />
         </Link>
-        <div className={collapsed ? "md:hidden" : ""}>
-          <p className="whitespace-nowrap text-sm font-semibold text-navy">Admin panel</p>
-        </div>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto p-2 md:h-[calc(100vh-82px)] md:flex-col md:overflow-y-auto md:overflow-x-hidden md:p-3">
+      <nav className="flex gap-1 overflow-x-auto p-2 md:h-[calc(100vh-90px)] md:flex-col md:overflow-y-auto md:overflow-x-hidden md:p-3">
         {NAV.map(([href, label, icon]) => (
           <Link key={href} href={href} title={collapsed ? label : undefined} className={`${item(isActive(href))} shrink-0 whitespace-nowrap`}>
             <Icon name={icon} />

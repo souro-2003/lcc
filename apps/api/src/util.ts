@@ -23,6 +23,17 @@ export function toPence(value: unknown) {
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
 }
 
+// End of the given day (YYYY-MM-DD) in UK time, whatever time zone the server runs in.
+export function ukEndOfDay(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  const noon = new Date(Date.UTC(y, m - 1, d, 12));
+  const name = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", timeZoneName: "shortOffset" })
+    .formatToParts(noon)
+    .find((p) => p.type === "timeZoneName")?.value ?? "GMT";
+  const offset = Number((/GMT([+-]\d+)/.exec(name) ?? [])[1] ?? 0);
+  return new Date(Date.UTC(y, m - 1, d, 23, 59, 59) - offset * 3600 * 1000);
+}
+
 export const clean = (v: unknown, max = 120) => String(v ?? "").trim().slice(0, max);
 
 export const isOn = (v: unknown) => v === true || v === "on" || v === "true";

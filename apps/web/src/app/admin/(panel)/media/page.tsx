@@ -22,7 +22,7 @@ export default async function MediaAdmin() {
             <img src={`/media/${m.id}`} alt={m.filename} loading="lazy" className="h-44 w-full object-cover" />
             <div className="space-y-3 p-4">
               <p className="truncate text-sm font-semibold text-navy" title={m.filename}>{m.filename || "Image"}</p>
-              <p className="text-xs text-ink/60">{Math.max(1, Math.round(m.size / 1024))} KB, added {new Date(m.createdAt).toLocaleDateString("en-GB")}</p>
+              <p className="text-xs text-ink/60">{Math.max(1, Math.round(m.size / 1024))} KB, added {new Date(m.createdAt).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}</p>
               <CopyLink value={`/media/${m.id}`} />
               <form action={deleteImage}>
                 <input type="hidden" name="id" value={m.id} />

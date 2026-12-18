@@ -10,7 +10,7 @@ export default async function PageEdit({ params }: { params: Promise<{ id: strin
   if (id !== "new" && !p) notFound();
 
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="space-y-5">
       <Link href="/admin/pages" className="text-sm font-semibold text-brand">Back to pages</Link>
       <h1 className="text-2xl font-semibold text-navy">{p ? "Edit page" : "Add a page"}</h1>
       <form action={savePage} className="card space-y-5">

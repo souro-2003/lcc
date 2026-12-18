@@ -6,6 +6,7 @@ import { pounds } from "@/lib/pricing";
 import { deleteCourse, saveCourse } from "@/lib/actions/admin";
 import ImageField from "@/components/ImageField";
 import DatesField from "@/components/DatesField";
+import DetailsField from "@/components/DetailsField";
 
 export default async function CourseEdit({
   params,
@@ -20,7 +21,7 @@ export default async function CourseEdit({
   if (id !== "new" && !c) notFound();
 
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="space-y-5">
       <Link href="/admin/courses" className="text-sm font-semibold text-brand">Back to courses</Link>
       <h1 className="text-2xl font-semibold text-navy">{c ? "Edit course" : "Add a course"}</h1>
       {error ? <p className="rounded-xl bg-error/10 p-3 text-sm text-error">Please enter a course title.</p> : null}
@@ -81,18 +82,7 @@ export default async function CourseEdit({
         <div>
           <DatesField name="dates" defaultValue={c?.dates} />
         </div>
-        <div>
-          <label className="label" htmlFor="details">Course details shown to candidates (one per line as Label | Value)</label>
-          <textarea
-            id="details"
-            name="details"
-            defaultValue={c?.details}
-            rows={7}
-            className="input"
-            placeholder={"Awarding body | CITB\nCertificate | Valid for 5 years\nAssessment | Multiple choice exam\nEntry requirements | Good understanding of English\nWhat to bring | Photo ID\nClass times | 8am to 4pm"}
-          />
-          <p className="mt-1 text-xs text-ink/60">Add as many lines as you like. Each line becomes a row in the course details table on the website.</p>
-        </div>
+        <DetailsField name="details" defaultValue={c?.details} />
         <div>
           <label className="label" htmlFor="summary">Short summary (shown on the course card)</label>
           <input id="summary" name="summary" defaultValue={c?.summary} className="input" maxLength={300} />

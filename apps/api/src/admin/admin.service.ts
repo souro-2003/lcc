@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma.service";
 import { PaymentsService } from "../bookings/payments.service";
-import { clean, DEFAULT_SETTINGS, isOn, slugify, toInt, toPence } from "../util";
+import { clean, DEFAULT_SETTINGS, isOn, slugify, toInt, toPence, ukEndOfDay } from "../util";
 
 type Body = Record<string, unknown>;
 
@@ -204,7 +204,7 @@ export class AdminService {
       type: type as "FIXED" | "PERCENT",
       value,
       maxUses: toInt(body.maxUses),
-      expiresAt: expires ? new Date(`${expires}T23:59:59`) : null,
+      expiresAt: /^\d{4}-\d{2}-\d{2}$/.test(expires) ? ukEndOfDay(expires) : null,
       isActive: true,
       showInHeader: isOn(body.showInHeader),
     };

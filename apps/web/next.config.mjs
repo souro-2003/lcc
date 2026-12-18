@@ -3,6 +3,7 @@ const api = (process.env.API_URL ?? "http://localhost:4000").replace(/\/$/, "");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  devIndicators: false,
   compress: true,
   images: { unoptimized: true },
   // Images uploaded in admin are kept by the API and shown at /media/...

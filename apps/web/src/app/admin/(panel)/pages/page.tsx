@@ -5,7 +5,7 @@ import type { ContentPage } from "@/lib/types";
 export default async function PagesAdmin() {
   const pages = await admin<ContentPage[]>("/admin/pages");
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-navy">Terms and policies</h1>
         <Link href="/admin/pages/new" className="btn">Add a page</Link>
@@ -16,7 +16,7 @@ export default async function PagesAdmin() {
             <div>
               <p className="font-semibold text-navy">{p.title}</p>
               <p className="text-xs text-ink/60">
-                /policies/{p.slug}, updated {new Date(p.updatedAt).toLocaleDateString("en-GB")}
+                /policies/{p.slug}, updated {new Date(p.updatedAt).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}
                 {p.showAtBooking ? ", candidate must accept when booking" : ""}
               </p>
             </div>
