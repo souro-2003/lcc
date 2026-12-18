@@ -1,0 +1,123 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { admin, ApiError, call, COOKIE, SITE_TAG } from "@/lib/api";
+
+// These actions pass the admin forms to the NestJS API, then refresh the cached website pages.
+
+const fields = (fd: FormData) => Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)]));
+const id = (fd: FormData) => encodeURIComponent(String(fd.get("id") ?? ""));
+
+function refreshSite() {
+  revalidateTag(SITE_TAG);
+  revalidatePath("/", "layout");
+}
+
+// Login
+
+export async function login(fd: FormData) {
+  let token = "";
+  try {
+    const res = await call<{ token: string }>("/auth/login", "POST", {
+      email: String(fd.get("email") ?? ""),
+      password: String(fd.get("password") ?? ""),
+    });
+    token = res.token;
+  } catch (e) {
+    redirect(e instanceof ApiError && e.status === 401 ? "/admin/login?error=1" : "/admin/login?error=api");
+  }
+  const jar = await cookies();
+  jar.set(COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+  redirect("/admin");
+}
+
+export async function logout() {
+  const jar = await cookies();
+  jar.delete(COOKIE);
+  redirect("/admin/login");
+}
+
+// Courses
+
+export async function saveCourse(fd: FormData) {
+  const res = await admin<{ ok: boolean }>("/admin/courses", "POST", fields(fd));
+  if (!res.ok) redirect(`/admin/courses/${String(fd.get("id") ?? "") || "new"}?error=title`);
+  refreshSite();
+  redirect("/admin/courses");
+}
+
+export async function deleteCourse(fd: FormData) {
+  await admin(`/admin/courses/${id(fd)}`, "DELETE");
+  refreshSite();
+  redirect("/admin/courses");
+}
+
+// Coupons
+
+export async function saveCoupon(fd: FormData) {
+  const res = await admin<{ ok: boolean }>("/admin/coupons", "POST", fields(fd));
+  redirect(res.ok ? "/admin/coupons" : "/admin/coupons?error=1");
+}
+
+export async function toggleCoupon(fd: FormData) {
+  await admin(`/admin/coupons/${id(fd)}/toggle`, "POST");
+  redirect("/admin/coupons");
+}
+
+export async function deleteCoupon(fd: FormData) {
+  await admin(`/admin/coupons/${id(fd)}`, "DELETE");
+  redirect("/admin/coupons");
+}
+
+// Pages: terms, refund policy and any other text page
+
+export async function savePage(fd: FormData) {
+  const res = await admin<{ ok: boolean }>("/admin/pages", "POST", fields(fd));
+  if (!res.ok) redirect(`/admin/pages/${String(fd.get("id") ?? "") || "new"}?error=title`);
+  refreshSite();
+  redirect("/admin/pages");
+}
+
+export async function deletePage(fd: FormData) {
+  await admin(`/admin/pages/${id(fd)}`, "DELETE");
+  refreshSite();
+  redirect("/admin/pages");
+}
+
+// Settings
+
+export async function saveSettings(fd: FormData) {
+  await admin("/admin/settings", "POST", fields(fd));
+  refreshSite();
+  redirect("/admin/settings?saved=1");
+}
+
+// Bookings
+
+export async function updateBooking(fd: FormData) {
+  await admin(`/admin/bookings/${id(fd)}`, "PATCH", fields(fd));
+  redirect(`/admin/bookings/${id(fd)}?saved=1`);
+}
+
+export async function recordPayment(fd: FormData) {
+  await admin(`/admin/bookings/${id(fd)}/payment`, "POST", fields(fd));
+  redirect(`/admin/bookings/${id(fd)}`);
+}
+
+export async function setBookingCancelled(fd: FormData) {
+  await admin(`/admin/bookings/${id(fd)}/cancel`, "POST");
+  redirect(`/admin/bookings/${id(fd)}`);
+}
+
+export async function deleteBooking(fd: FormData) {
+  await admin(`/admin/bookings/${id(fd)}`, "DELETE");
+  redirect("/admin/bookings");
+}

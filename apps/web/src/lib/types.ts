@@ -1,0 +1,76 @@
+export type CourseType = "CLASSROOM" | "ONLINE" | "SELF_PACED";
+
+export type Course = {
+  id: string;
+  title: string;
+  slug: string;
+  type: CourseType;
+  summary: string;
+  description: string;
+  pricePence: number;
+  allowPartial: boolean;
+  depositPence: number;
+  duration: string;
+  location: string;
+  dates: string;
+  imageUrl: string;
+  isActive: boolean;
+  sortOrder: number;
+  _count?: { bookings: number };
+};
+
+export type Booking = {
+  id: string;
+  ref: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  preferredDate: string;
+  payOption: string;
+  couponCode: string;
+  subtotalPence: number;
+  discountPence: number;
+  totalPence: number;
+  amountPaidPence: number;
+  status: string;
+  marketingOk: boolean;
+  contacted: boolean;
+  adminNotes: string;
+  createdAt: string;
+  course: { title: string; slug: string };
+};
+
+export type BookingSummary = {
+  id: string;
+  ref: string;
+  firstName: string;
+  status: string;
+  preferredDate: string;
+  totalPence: number;
+  amountPaidPence: number;
+  course: { title: string; slug: string };
+};
+
+export type Coupon = {
+  id: string;
+  code: string;
+  type: "PERCENT" | "FIXED";
+  value: number;
+  maxUses: number;
+  usedCount: number;
+  expiresAt: string | null;
+  isActive: boolean;
+};
+
+export type ContentPage = {
+  id: string;
+  slug: string;
+  title: string;
+  body: string;
+  showInFooter: boolean;
+  showAtBooking: boolean;
+  updatedAt: string;
+};
+
+export type PageLink = { id: string; slug: string; title: string; showInFooter: boolean; showAtBooking: boolean };

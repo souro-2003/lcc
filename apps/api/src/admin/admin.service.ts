@@ -1,0 +1,225 @@
+import { Injectable } from "@nestjs/common";
+import type { Prisma } from "@prisma/client";
+import { PrismaService } from "../prisma.service";
+import { PaymentsService } from "../bookings/payments.service";
+import { clean, DEFAULT_SETTINGS, isOn, slugify, toInt, toPence } from "../util";
+
+type Body = Record<string, unknown>;
+
+@Injectable()
+export class AdminService {
+  constructor(
+    private readonly db: PrismaService,
+    private readonly payments: PaymentsService
+  ) {}
+
+  // Dashboard
+
+  async dashboard() {
+    const [unpaid, partial, paid, money, courses, followUp] = await Promise.all([
+      this.db.booking.count({ where: { status: { in: ["LEAD", "UNPAID"] } } }),
+      this.db.booking.count({ where: { status: "PARTIAL" } }),
+      this.db.booking.count({ where: { status: "PAID" } }),
+      this.db.booking.aggregate({ _sum: { amountPaidPence: true }, where: { status: { not: "CANCELLED" } } }),
+      this.db.course.count({ where: { isActive: true } }),
+      this.db.booking.findMany({
+        where: { status: { in: ["LEAD", "UNPAID"] }, contacted: false },
+        include: { course: { select: { title: true, slug: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 10,
+      }),
+    ]);
+    return { unpaid, partial, paid, moneyPence: money._sum.amountPaidPence ?? 0, courses, followUp };
+  }
+
+  // Bookings
+
+  bookings(filter?: string, q?: string) {
+    const where: Prisma.BookingWhereInput = {};
+    if (filter === "unpaid") where.status = { in: ["LEAD", "UNPAID"] };
+    if (filter === "partial") where.status = "PARTIAL";
+    if (filter === "paid") where.status = "PAID";
+    if (filter === "cancelled") where.status = "CANCELLED";
+    const term = (q ?? "").trim();
+    if (term) {
+      where.OR = [
+        { email: { contains: term, mode: "insensitive" } },
+        { firstName: { contains: term, mode: "insensitive" } },
+        { lastName: { contains: term, mode: "insensitive" } },
+        { phone: { contains: term } },
+        { ref: { contains: term, mode: "insensitive" } },
+      ];
+    }
+    return this.db.booking.findMany({
+      where,
+      include: { course: { select: { title: true, slug: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 2000,
+    });
+  }
+
+  booking(id: string) {
+    return this.db.booking.findUnique({ where: { id }, include: { course: { select: { title: true, slug: true } } } });
+  }
+
+  async updateBooking(id: string, body: Body) {
+    await this.db.booking.update({
+      where: { id },
+      data: { adminNotes: clean(body.adminNotes, 5000), contacted: isOn(body.contacted) },
+    });
+    return { ok: true };
+  }
+
+  // For money taken by phone, bank transfer or cash.
+  async recordPayment(id: string, body: Body) {
+    const amount = toPence(body.amount);
+    if (amount > 0) await this.payments.applyPayment(id, amount);
+    return { ok: true };
+  }
+
+  async cancelBooking(id: string) {
+    await this.db.booking.update({ where: { id }, data: { status: "CANCELLED" } });
+    return { ok: true };
+  }
+
+  async deleteBooking(id: string) {
+    await this.db.booking.deleteMany({ where: { id } });
+    return { ok: true };
+  }
+
+  // Courses
+
+  courses() {
+    return this.db.course.findMany({
+      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+      include: { _count: { select: { bookings: true } } },
+    });
+  }
+
+  course(id: string) {
+    return this.db.course.findUnique({ where: { id } });
+  }
+
+  async saveCourse(body: Body) {
+    const id = clean(body.id);
+    const title = clean(body.title, 150);
+    if (!title) return { ok: false, error: "title" };
+
+    let slug = slugify(clean(body.slug) || title) || "course";
+    const clash = await this.db.course.findFirst({ where: { slug, NOT: id ? { id } : undefined } });
+    if (clash) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+
+    const type = clean(body.type);
+    const data = {
+      title,
+      slug,
+      type: (["CLASSROOM", "ONLINE", "SELF_PACED"].includes(type) ? type : "CLASSROOM") as
+        | "CLASSROOM"
+        | "ONLINE"
+        | "SELF_PACED",
+      summary: clean(body.summary, 300),
+      description: clean(body.description, 20000),
+      pricePence: toPence(body.price),
+      allowPartial: isOn(body.allowPartial),
+      depositPence: toPence(body.deposit),
+      duration: clean(body.duration, 100),
+      location: clean(body.location, 150),
+      dates: clean(body.dates, 3000),
+      imageUrl: clean(body.imageUrl, 500),
+      isActive: isOn(body.isActive),
+      sortOrder: toInt(body.sortOrder),
+    };
+
+    if (id) await this.db.course.update({ where: { id }, data });
+    else await this.db.course.create({ data });
+    return { ok: true };
+  }
+
+  async deleteCourse(id: string) {
+    const used = await this.db.booking.count({ where: { courseId: id } });
+    // A course with bookings is hidden instead of deleted so booking history is kept.
+    if (used > 0) await this.db.course.update({ where: { id }, data: { isActive: false } });
+    else await this.db.course.deleteMany({ where: { id } });
+    return { ok: true };
+  }
+
+  // Coupons
+
+  coupons() {
+    return this.db.coupon.findMany({ orderBy: { createdAt: "desc" } });
+  }
+
+  async saveCoupon(body: Body) {
+    const code = clean(body.code, 40).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const type = clean(body.type) === "FIXED" ? "FIXED" : "PERCENT";
+    const value = type === "FIXED" ? toPence(body.value) : Math.min(100, toInt(body.value));
+    if (!code || value <= 0) return { ok: false };
+    const expires = clean(body.expiresAt);
+    const data = {
+      type: type as "FIXED" | "PERCENT",
+      value,
+      maxUses: toInt(body.maxUses),
+      expiresAt: expires ? new Date(`${expires}T23:59:59`) : null,
+      isActive: true,
+    };
+    await this.db.coupon.upsert({ where: { code }, update: data, create: { code, ...data } });
+    return { ok: true };
+  }
+
+  async toggleCoupon(id: string) {
+    const coupon = await this.db.coupon.findUnique({ where: { id } });
+    if (coupon) await this.db.coupon.update({ where: { id }, data: { isActive: !coupon.isActive } });
+    return { ok: true };
+  }
+
+  async deleteCoupon(id: string) {
+    await this.db.coupon.deleteMany({ where: { id } });
+    return { ok: true };
+  }
+
+  // Pages: terms, refund policy and any other text page
+
+  pages() {
+    return this.db.contentPage.findMany({ orderBy: { title: "asc" } });
+  }
+
+  page(id: string) {
+    return this.db.contentPage.findUnique({ where: { id } });
+  }
+
+  async savePage(body: Body) {
+    const id = clean(body.id);
+    const title = clean(body.title, 150);
+    if (!title) return { ok: false, error: "title" };
+    let slug = slugify(clean(body.slug) || title) || "page";
+    const clash = await this.db.contentPage.findFirst({ where: { slug, NOT: id ? { id } : undefined } });
+    if (clash) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+    const data = {
+      title,
+      slug,
+      body: clean(body.body, 100000),
+      showInFooter: isOn(body.showInFooter),
+      showAtBooking: isOn(body.showAtBooking),
+    };
+    if (id) await this.db.contentPage.update({ where: { id }, data });
+    else await this.db.contentPage.create({ data });
+    return { ok: true };
+  }
+
+  async deletePage(id: string) {
+    await this.db.contentPage.deleteMany({ where: { id } });
+    return { ok: true };
+  }
+
+  // Settings
+
+  async saveSettings(body: Body) {
+    await this.db.$transaction(
+      Object.keys(DEFAULT_SETTINGS).map((key) => {
+        const value = clean(body[key], 1000);
+        return this.db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
+      })
+    );
+    return { ok: true };
+  }
+}
