@@ -84,10 +84,10 @@ export default function AdminSidebar() {
       <div className={`flex items-center gap-3 border-b border-line p-4 ${collapsed ? "md:justify-center md:px-2" : ""}`}>
         <Link href="/admin" className="shrink-0 bg-navy p-2" aria-label="Admin home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/lcc_logo.png" alt="Learning Connect Construction" className={`w-auto ${collapsed ? "md:h-8" : "h-9"}`} />
+          <img src="/lcc_logo.png" alt="Learning Connect Construction" className={`h-9 ${collapsed ? "md:h-8 md:w-9 md:object-cover md:object-center" : "w-auto"}`} />
         </Link>
         <div className={collapsed ? "md:hidden" : ""}>
-          <p className="text-sm font-semibold text-navy">Admin panel</p>
+          <p className="whitespace-nowrap text-sm font-semibold text-navy">Admin panel</p>
         </div>
       </div>
 
