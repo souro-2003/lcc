@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const [course, site] = await Promise.all([
-    cached<Course | null>(`/public/courses/${encodeURIComponent(slug)}`, null),
+    cached<Course | null>(`/public/courses/${encodeURIComponent(slug)}`, null, true),
     getSite(),
   ]);
   if (!course) notFound();

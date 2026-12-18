@@ -12,7 +12,7 @@ export function generateStaticParams() {
 
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const page = await cached<ContentPage | null>(`/public/pages/${encodeURIComponent(slug)}`, null);
+  const page = await cached<ContentPage | null>(`/public/pages/${encodeURIComponent(slug)}`, null, true);
   if (!page) notFound();
   return (
     <div className="wrap max-w-3xl py-10">

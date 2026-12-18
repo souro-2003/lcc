@@ -34,11 +34,14 @@ const json = (method: string, body?: unknown, token?: string): Init => ({
 });
 
 // Public data for the website. Kept in the Next.js cache so pages are served instantly.
-export async function cached<T>(path: string, fallback: T): Promise<T> {
+// If the API is down, lists fall back to empty. With strict set the error is thrown instead,
+// so a single course or policy page keeps its last good copy and is never cached as "not found".
+export async function cached<T>(path: string, fallback: T, strict = false): Promise<T> {
   try {
     const data = await send<T | null>(path, { next: { revalidate: 60, tags: [SITE_TAG] } });
     return data ?? fallback;
   } catch (e) {
+    if (strict) throw e;
     console.error(`API not reachable for ${path}:`, (e as Error).message);
     return fallback;
   }

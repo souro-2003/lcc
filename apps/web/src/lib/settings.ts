@@ -42,7 +42,7 @@ export const SETTING_LABELS: Record<keyof Settings, string> = {
 
 // Turns "Text | /link" lines from the settings into links. Only site paths and web addresses are allowed.
 export function parseLinks(text: string) {
-  return text
+  return (text ?? "")
     .split("\n")
     .map((line) => {
       const [label, href] = line.split("|").map((part) => part.trim());
@@ -52,9 +52,10 @@ export function parseLinks(text: string) {
 }
 
 // Settings and policy page links. Cached, and refreshed the moment the admin saves a change.
-export function getSite() {
-  return cached<{ settings: Settings; pages: PageLink[] }>("/public/site", {
-    settings: DEFAULT_SETTINGS,
+export async function getSite() {
+  const site = await cached<{ settings: Partial<Settings>; pages: PageLink[] }>("/public/site", {
+    settings: {},
     pages: [],
   });
+  return { settings: { ...DEFAULT_SETTINGS, ...site.settings }, pages: site.pages ?? [] };
 }
