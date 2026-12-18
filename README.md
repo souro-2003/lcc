@@ -30,6 +30,15 @@ pnpm dev
 - Admin: http://localhost:3000/admin (login from ADMIN_EMAIL and ADMIN_PASSWORD in apps\api\.env)
 - API: http://localhost:4000
 
+## Fast mode (use this when you are not changing code)
+
+```powershell
+cd C:\LCC_Redesign
+pnpm fast
+```
+
+- Builds once, then every page opens quickly. `pnpm dev` is slower because it rebuilds pages as code changes.
+
 ## Settings files
 
 - apps\api\.env: DATABASE_URL (use the Neon pooled connection string), admin login, Stripe keys

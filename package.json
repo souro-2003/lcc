@@ -7,6 +7,7 @@
     "build": "pnpm -r run build",
     "start": "pnpm -r --parallel run start",
     "db:push": "pnpm --filter api run db:push",
-    "db:seed": "pnpm --filter api run db:seed"
+    "db:seed": "pnpm --filter api run db:seed",
+    "fast": "pnpm -r run build && pnpm -r --parallel run start"
   }
 }
