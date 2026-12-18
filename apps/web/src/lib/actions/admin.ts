@@ -99,9 +99,11 @@ export async function deleteCard(fd: FormData) {
 // Coupons
 
 export async function saveCoupon(fd: FormData) {
-  const res = await admin<{ ok: boolean }>("/admin/coupons", "POST", fields(fd));
+  const res = await admin<{ ok: boolean; error?: string }>("/admin/coupons", "POST", fields(fd));
   refreshSite();
-  redirect(res.ok ? "/admin/coupons" : "/admin/coupons?error=1");
+  if (res.ok) redirect("/admin/coupons?saved=1");
+  const editing = String(fd.get("id") ?? "");
+  redirect(`/admin/coupons?error=${res.error ?? "value"}${editing ? `&edit=${encodeURIComponent(editing)}` : ""}`);
 }
 
 export async function toggleCoupon(fd: FormData) {

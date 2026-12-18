@@ -198,17 +198,26 @@ export class AdminService {
     const code = clean(body.code, 40).toUpperCase().replace(/[^A-Z0-9]/g, "");
     const type = clean(body.type) === "FIXED" ? "FIXED" : "PERCENT";
     const value = type === "FIXED" ? toPence(body.value) : Math.min(100, toInt(body.value));
-    if (!code || value <= 0) return { ok: false };
+    if (!code || value <= 0) return { ok: false, error: "value" };
+    const id = clean(body.id);
     const expires = clean(body.expiresAt);
     const data = {
       type: type as "FIXED" | "PERCENT",
       value,
       maxUses: toInt(body.maxUses),
       expiresAt: /^\d{4}-\d{2}-\d{2}$/.test(expires) ? ukEndOfDay(expires) : null,
-      isActive: true,
+      isActive: id ? isOn(body.isActive) : true,
       showInHeader: isOn(body.showInHeader),
     };
-    await this.db.coupon.upsert({ where: { code }, update: data, create: { code, ...data } });
+    const clash = await this.db.coupon.findUnique({ where: { code } });
+    if (id) {
+      // Editing: the code can be changed, but not to one another coupon already uses
+      if (clash && clash.id !== id) return { ok: false, error: "taken" };
+      await this.db.coupon.update({ where: { id }, data: { code, ...data } });
+    } else {
+      if (clash) return { ok: false, error: "taken" };
+      await this.db.coupon.create({ data: { code, ...data } });
+    }
     return { ok: true };
   }
 
