@@ -3,8 +3,8 @@ import { SETTING_LABELS, type Settings } from "@/lib/settings";
 import { saveSettings } from "@/lib/actions/admin";
 import ImageField from "@/components/ImageField";
 
-const LONG: (keyof Settings)[] = ["heroSubtitle", "cardsIntro", "cardsBlurb", "seoDescription", "address", "companyLine", "announcement"];
-const LISTS: (keyof Settings)[] = ["heroButtons", "navLinks", "homeTiles", "partnerLogos", "whyPoints", "faqs", "homeSteps", "bookingPoints"];
+const LONG: (keyof Settings)[] = ["heroSubtitle", "cardsIntro", "cardsBlurb", "citbIntro", "nvqIntro", "firstAidIntro", "aboutText", "seoDescription", "address", "companyLine", "announcement"];
+const LISTS: (keyof Settings)[] = ["heroButtons", "homeTiles", "partnerLogos", "whyPoints", "faqs", "homeSteps", "bookingPoints"];
 
 export default async function SettingsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { saved } = await searchParams;
@@ -32,7 +32,7 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
                 </p>
               </>
             ) : LONG.includes(key) ? (
-              <textarea id={key} name={key} defaultValue={settings[key]} rows={2} className="input" />
+              <textarea id={key} name={key} defaultValue={settings[key]} rows={key === "aboutText" ? 8 : 3} className="input" />
             ) : (
               <input id={key} name={key} defaultValue={settings[key]} className="input" />
             )}

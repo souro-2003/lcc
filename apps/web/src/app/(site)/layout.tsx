@@ -1,22 +1,27 @@
 import Link from "next/link";
 import { cached } from "@/lib/api";
-import { getSite, parseLinks, SITE_URL } from "@/lib/settings";
-import type { Course } from "@/lib/types";
+import { getSite, SITE_URL } from "@/lib/settings";
+import type { Course, CscsCard } from "@/lib/types";
+import { buildMenu } from "@/lib/menu";
+import SearchToggle from "@/components/SearchToggle";
 import JsonLd from "@/components/JsonLd";
 import MobileMenu from "@/components/MobileMenu";
 import MainNav from "@/components/MainNav";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
-import { Suspense } from "react";
 import { gbp } from "@/lib/pricing";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [site, courses] = await Promise.all([getSite(), cached<Course[]>("/public/courses", [])]);
+  const [site, courses, cards] = await Promise.all([
+    getSite(),
+    cached<Course[]>("/public/courses", []),
+    cached<CscsCard[]>("/public/cards", []),
+  ]);
   const settings = site.settings;
   const pages = site.pages.filter((p) => p.showInFooter);
-  const nav = parseLinks(settings.navLinks);
+  const menu = buildMenu(courses, cards, site.pages);
   const tel = (n: string) => `tel:${n.replace(/\s/g, "")}`;
   const wa = settings.whatsapp ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}` : "";
-  const bookLink = nav.length ? nav[nav.length - 1] : { label: "Book now", href: "/courses" };
+  const bookLink = { label: "Apply CSCS Card", href: "/cscs-cards" };
 
   const promo = site.promo;
   const saving = promo ? (promo.type === "PERCENT" ? `${promo.value}% off` : `${gbp(promo.value)} off`) : "";
@@ -51,50 +56,31 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </div>
       ) : null}
 
-      {/* Top row: search, opening hours, phones, WhatsApp */}
-      <div className="hidden border-b border-line bg-gradient-to-r from-white via-[#f4f7f9] to-[#e9f0f3] md:block">
-        <div className="wrap flex items-center gap-6 py-3">
-          <form action="/courses" role="search" className="flex max-w-2xl flex-1 items-center border border-line bg-white focus-within:border-brand">
-            <input
-              name="q"
-              aria-label="Search courses"
-              placeholder="Search CSCS, SMSTS, SSSTS, first aid..."
-              className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-[15px] text-ink outline-none placeholder:text-ink/45"
-            />
-            <button aria-label="Search" className="px-4 text-ink/60 hover:text-brand">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" strokeLinecap="round" /></svg>
-            </button>
-          </form>
-          <div className="ml-auto flex items-center gap-6 text-sm font-medium text-ink/75">
-            <span className="hidden items-center gap-2 xl:flex">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>
-              {settings.hours}
-            </span>
-            <span className="flex items-center gap-2">
+      {/* Slim contact line */}
+      <div className="hidden border-b border-line bg-[#f5f8fa] md:block">
+        <div className="wrap flex items-center justify-end gap-6 py-2 text-[13px] font-medium text-ink/70">
+          <span className="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>
+            {settings.hours}
+          </span>
+          {[settings.phone1, settings.phone2].filter(Boolean).map((n) => (
+            <a key={n} href={tel(n)} className="flex items-center gap-2 hover:text-brand">
               <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" strokeLinejoin="round" /></svg>
-              {[settings.phone1, settings.phone2].filter(Boolean).map((n, i) => (
-                <span key={n}>
-                  {i > 0 ? <span className="mx-1 text-ink/30">|</span> : null}
-                  <a href={tel(n)} className="hover:text-brand">{n}</a>
-                </span>
-              ))}
-            </span>
-          </div>
+              {n}
+            </a>
+          ))}
         </div>
       </div>
 
-      {/* Main row: logo, menu, apply button and WhatsApp in the corner */}
-      <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
-        <div className="wrap relative flex items-center gap-3 py-3">
-          <Link href="/" aria-label={`${settings.siteName} home`} className="shrink-0">
+      <header className="sticky top-0 z-30 border-b border-line bg-white">
+        <div className="wrap relative flex h-[76px] items-stretch gap-4">
+          <Link href="/" aria-label={`${settings.siteName} home`} className="flex shrink-0 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto bg-navy px-3 py-2 sm:h-14" />
+            <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto bg-navy px-3 py-2 sm:h-[52px]" />
           </Link>
-          <div className="ml-auto flex items-center gap-2 lg:gap-4">
-            <Suspense fallback={null}>
-              <MainNav links={nav.slice(0, -1)} />
-            </Suspense>
-            <Link href={bookLink.href} className="btn btn-sm hidden sm:inline-flex">{bookLink.label}</Link>
+          <MainNav groups={menu} />
+          <div className="ml-auto flex items-center gap-2.5">
+            <SearchToggle />
             {wa ? (
               <a
                 href={wa}
@@ -107,7 +93,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 <WhatsAppIcon className="h-6 w-6" />
               </a>
             ) : null}
-            <MobileMenu links={[...nav, { label: "All courses", href: "/courses" }]} />
+            <Link href={bookLink.href} className="btn btn-sm hidden min-h-[44px] sm:inline-flex">{bookLink.label}</Link>
+            <MobileMenu groups={menu} />
           </div>
         </div>
       </header>
@@ -162,6 +149,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <div className="text-sm">
             <p className="font-semibold text-white">Information</p>
             <ul className="mt-3 space-y-1">
+              <li><Link href="/about" className="hover:text-white">About us</Link></li>
+              <li><Link href="/contact" className="hover:text-white">Contact us</Link></li>
+              <li><Link href="/faqs" className="hover:text-white">Questions and answers</Link></li>
               <li><Link href="/courses" className="hover:text-white">All courses</Link></li>
               <li><Link href="/cscs-cards" className="hover:text-white">CSCS card types</Link></li>
               {pages.map((p) => (

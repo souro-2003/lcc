@@ -191,13 +191,7 @@ export default async function HomePage() {
               </details>
             ))}
           </div>
-          <JsonLd
-            data={{
-              "@context": "https://schema.org",
-              "@type": "FAQPage",
-              mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.title, acceptedAnswer: { "@type": "Answer", text: f.text } })),
-            }}
-          />
+          <Link href="/faqs" className="link mt-6 inline-block">See all questions and answers</Link>
         </section>
       ) : null}
 

@@ -1,34 +1,79 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { MenuGroup } from "@/lib/menu";
 
-// Main menu with a line under the page you are on.
-export default function MainNav({ links }: { links: { label: string; href: string }[] }) {
+// Desktop menu with dropdowns. Opens on hover or click, closes with Escape or a click elsewhere.
+export default function MainNav({ groups }: { groups: MenuGroup[] }) {
   const pathname = usePathname();
-  const params = useSearchParams();
-  const current = pathname + (params.toString() ? `?${params}` : "");
+  const [open, setOpen] = useState<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ref = useRef<HTMLElement>(null);
 
-  const isActive = (href: string) => {
-    if (href === "/") return pathname === "/";
-    if (href.includes("?")) return current === href;
-    return pathname === href || pathname.startsWith(href + "/");
+  useEffect(() => setOpen(null), [pathname]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    const onClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, []);
+
+  const enter = (i: number) => {
+    if (timer.current) clearTimeout(timer.current);
+    setOpen(i);
   };
+  const leave = () => {
+    timer.current = setTimeout(() => setOpen(null), 150);
+  };
+  const activeGroup = (g: MenuGroup) =>
+    pathname === g.href || g.items.some((it) => it.href.split("#")[0] === pathname && it.href !== "/courses");
 
   return (
-    <nav aria-label="Main" className="hidden items-center gap-x-1 text-[15px] font-semibold lg:flex">
-      {links.map((l) => {
-        const active = isActive(l.href);
+    <nav ref={ref} aria-label="Main" className="hidden items-stretch self-stretch lg:flex">
+      {groups.map((g, i) => {
+        const isOpen = open === i;
+        const active = activeGroup(g);
         return (
-          <Link
-            key={l.href + l.label}
-            href={l.href}
-            aria-current={active ? "page" : undefined}
-            className={`relative px-3 py-2 transition-colors ${active ? "text-brand" : "text-ink hover:text-brand"}`}
-          >
-            {l.label}
-            <span className={`absolute inset-x-3 -bottom-0.5 h-[3px] bg-brand transition-opacity ${active ? "opacity-100" : "opacity-0"}`} />
-          </Link>
+          <div key={g.label} className="relative flex items-stretch" onMouseEnter={() => enter(i)} onMouseLeave={leave}>
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-haspopup="true"
+              onClick={() => setOpen(isOpen ? null : i)}
+              className={`relative flex items-center gap-1.5 px-3.5 text-[15px] font-semibold transition-colors xl:px-4 ${
+                active || isOpen ? "text-brand" : "text-ink hover:text-brand"
+              }`}
+            >
+              {g.label}
+              <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className={`absolute inset-x-3.5 bottom-0 h-[3px] bg-brand ${active ? "opacity-100" : "opacity-0"}`} />
+            </button>
+            {isOpen ? (
+              <div className="absolute left-0 top-full z-40 w-[340px] border border-line bg-white py-2 shadow-[0_16px_40px_rgba(25,61,104,0.14)]">
+                {g.items.map((it, n) => (
+                  <Link
+                    key={it.href + it.label}
+                    href={it.href}
+                    className={`block px-5 py-3 text-[15px] transition-colors hover:bg-brand/5 hover:text-brand ${
+                      n === 0 ? "font-semibold text-navy" : "text-ink/85"
+                    } ${pathname === it.href ? "bg-brand/5 text-brand" : ""}`}
+                  >
+                    {it.label}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </div>
         );
       })}
     </nav>

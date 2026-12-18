@@ -53,10 +53,8 @@ export const DEFAULT_SETTINGS = {
     "Book CSCS Green Card | /book/cscs-green-card-course\nApply for CSCS Card | /cscs-cards\nBook CITB HSE Test | /book/citb-hse-test\nSSSTS | /book/sssts-online\nSMSTS | /book/smsts-online",
   heroImage: "/images/hero.jpg",
   homeTiles:
-    "CITB Courses | /courses?category=CITB | /images/tile-citb.jpg\nCSCS Cards | /cscs-cards | /images/tile-cscs.jpg\nFirst Aid | /courses?category=FIRST_AID | /images/tile-first-aid.jpg",
+    "CITB Courses | /citb-courses | /images/tile-citb.jpg\nCSCS Cards | /cscs-cards | /images/tile-cscs.jpg\nFirst Aid | /first-aid | /images/tile-first-aid.jpg",
   partnerLogos: "/images/partner-1.jpg\n/images/partner-2.jpg\n/images/partner-3.jpg",
-  navLinks:
-    "Home | /\nCITB Courses | /courses?category=CITB\nNVQ | /courses?category=NVQ\nFirst Aid | /courses?category=FIRST_AID\nApply CSCS Card | /cscs-cards",
   cardsIntro:
     "Here are the CSCS cards you can apply for. You need the right qualification, or proof you are registered for it, for the card you choose. Most cards also need a pass in the CITB Health, Safety and Environment test within the last two years. Open Know more on any card to see what applies.",
   whatsapp: "447417479393",
@@ -71,6 +69,13 @@ export const DEFAULT_SETTINGS = {
   bookingPoints: "Secure card payment\nBooking reference straight away\nNo account or password",
   cardsBlurb:
     "Tell us what you do and we will point you to the right card. Then book the test or course you need and apply, all in one place.",
+  citbIntro:
+    "CITB Site Safety Plus courses for site supervisors and managers, including SMSTS and SSSTS, plus the CITB Health, Safety and Environment test. Learn live online or in our Southall classroom.",
+  nvqIntro:
+    "Work based NVQs assessed on site, so you can prove your skills and move up to the Blue, Gold or Black CSCS card.",
+  firstAidIntro: "Practical first aid at work courses at our Southall training centre, for site teams and employers.",
+  aboutText:
+    "Learning Connect Construction is a construction training centre in Southall, West London, and part of Oxford Care Services. We help people get onto site and move up: CSCS cards, CITB site safety courses, the CITB HS&E test, NVQs and first aid.\n\nBook online in two minutes with no account, pay in full or by deposit, and learn in our classroom, live online or at your own pace.",
   phone1: "020 3745 5558",
   phone2: "07417 479393",
   email: "",

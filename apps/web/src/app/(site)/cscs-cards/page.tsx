@@ -44,7 +44,7 @@ export default async function CscsCardsPage() {
       </section>
 
       {cards.length ? (
-        <section className="wrap -mt-8 relative z-10">
+        <section id="finder" className="wrap relative z-10 -mt-8 scroll-mt-28">
           <CardFinder cards={cards.map((c) => ({ slug: c.slug, title: c.title, validity: c.validity, colour: c.colour }))} />
         </section>
       ) : null}
