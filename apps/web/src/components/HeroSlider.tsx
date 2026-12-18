@@ -87,14 +87,18 @@ export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               aria-label={`${i + 1} of ${count}`}
               aria-hidden={!on}
               inert={!on}
-              className={`hero-slide [grid-area:1/1] ${on ? "is-on" : ""}`}
+              className={`hero-slide relative [grid-area:1/1] ${on ? "is-on" : ""}`}
             >
               {s.tag ? (
-                <span className="pointer-events-none absolute bottom-10 left-3 hidden origin-bottom-left -rotate-90 translate-x-full whitespace-nowrap text-[88px] font-black uppercase leading-none tracking-tight text-navy/[0.06] xl:block" aria-hidden="true">
+                <span
+                  className="pointer-events-none absolute inset-y-0 left-4 hidden rotate-180 items-center whitespace-nowrap text-[84px] font-black uppercase leading-none tracking-tight text-navy/[0.07] xl:flex"
+                  style={{ writingMode: "vertical-rl" }}
+                  aria-hidden="true"
+                >
                   {s.tag}
                 </span>
               ) : null}
-              <div className="wrap relative grid min-h-[560px] items-center gap-10 py-14 lg:grid-cols-[1fr_1.1fr] lg:py-16 xl:pl-24">
+              <div className="wrap relative grid min-h-[580px] items-center gap-10 pb-24 pt-12 lg:grid-cols-[1fr_1.1fr] lg:pb-24 lg:pt-14 xl:pl-28">
                 <div className="hero-copy max-w-2xl">
                   <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand">{s.kicker}</p>
                   <Heading className="mt-4 text-4xl font-extrabold uppercase leading-[1.05] tracking-tight text-navy sm:text-5xl xl:text-[58px]">
@@ -135,7 +139,7 @@ export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       </div>
 
       {count > 1 ? (
-        <div className="wrap pointer-events-none absolute inset-x-0 bottom-6 flex items-center justify-between xl:pl-24">
+        <div className="wrap pointer-events-none absolute inset-x-0 bottom-7 flex items-center justify-between xl:pl-28">
           <div className="pointer-events-auto flex items-center gap-2" role="tablist" aria-label="Choose a slide">
             {slides.map((s, i) => (
               <button
