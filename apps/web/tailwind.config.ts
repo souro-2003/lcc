@@ -22,7 +22,9 @@ const config: Config = {
         hero: "linear-gradient(120deg, #ffffff 0%, #bfced6 100%)",
         soft: "linear-gradient(180deg, #ffffff 0%, rgba(191,206,214,0.6) 100%)",
         bar: "linear-gradient(90deg, #193d68 0%, #0065bd 100%)",
-        action: "linear-gradient(90deg, #0065bd 0%, #193d68 100%)",
+        // Buttons: the primary blue with a lighter end, white text stays readable
+        action: "linear-gradient(90deg, #0065bd 0%, #1f78c6 100%)",
+        "action-hover": "linear-gradient(90deg, #00579f 0%, #0065bd 100%)",
       },
       fontFamily: { sans: ["Inter", "system-ui", "Segoe UI", "Arial", "sans-serif"] },
     },

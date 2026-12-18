@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { MenuGroup } from "@/lib/menu";
 
-// Desktop menu with dropdowns. Opens on hover or click, closes with Escape or a click elsewhere.
+// Desktop menu with dropdowns. A dropdown opens when the mouse moves over a menu name or the
+// keyboard reaches it; clicking the name opens that section's own page. Escape closes it.
 export default function MainNav({ groups }: { groups: MenuGroup[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<number | null>(null);
@@ -31,7 +32,7 @@ export default function MainNav({ groups }: { groups: MenuGroup[] }) {
     setOpen(i);
   };
   const leave = () => {
-    timer.current = setTimeout(() => setOpen(null), 150);
+    timer.current = setTimeout(() => setOpen(null), 180);
   };
   const activeGroup = (g: MenuGroup) =>
     pathname === g.href || g.items.some((it) => it.href.split("#")[0] === pathname && it.href !== "/courses");
@@ -42,12 +43,20 @@ export default function MainNav({ groups }: { groups: MenuGroup[] }) {
         const isOpen = open === i;
         const active = activeGroup(g);
         return (
-          <div key={g.label} className="relative flex items-stretch" onMouseEnter={() => enter(i)} onMouseLeave={leave}>
-            <button
-              type="button"
+          <div
+            key={g.label}
+            className="relative flex items-stretch"
+            onMouseEnter={() => enter(i)}
+            onMouseLeave={leave}
+            onFocus={() => enter(i)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(null);
+            }}
+          >
+            <Link
+              href={g.href}
               aria-expanded={isOpen}
               aria-haspopup="true"
-              onClick={() => setOpen(isOpen ? null : i)}
               className={`relative flex items-center gap-1.5 px-3.5 text-[15px] font-semibold transition-colors xl:px-4 ${
                 active || isOpen ? "text-brand" : "text-ink hover:text-brand"
               }`}
@@ -57,9 +66,9 @@ export default function MainNav({ groups }: { groups: MenuGroup[] }) {
                 <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <span className={`absolute inset-x-3.5 bottom-0 h-[3px] bg-brand ${active ? "opacity-100" : "opacity-0"}`} />
-            </button>
+            </Link>
             {isOpen ? (
-              <div className="absolute left-0 top-full z-40 w-[340px] border border-line bg-white py-2 shadow-[0_16px_40px_rgba(25,61,104,0.14)]">
+              <div className="drop-in absolute left-0 top-full z-40 w-[340px] border-t-[3px] border-t-brand border border-line bg-white py-2 shadow-[0_16px_40px_rgba(25,61,104,0.14)]">
                 {g.items.map((it, n) => (
                   <Link
                     key={it.href + it.label}

@@ -197,14 +197,14 @@ export default async function HomePage() {
 
       <section className="wrap mt-16">
         <div className="grid border border-line lg:grid-cols-2">
-        <div className="bg-navy p-8 text-white sm:p-10">
-          <h2 className="text-2xl font-semibold sm:text-3xl">Visit our training centre</h2>
-          <p className="mt-4 text-white/85">{settings.address}</p>
+        <div className="border-l-4 border-teal bg-gradient-to-br from-brand/[0.07] to-teal/[0.14] p-8 text-ink sm:p-10">
+          <h2 className="text-2xl font-semibold text-navy sm:text-3xl">Visit our training centre</h2>
+          <p className="mt-4 text-ink/80">{settings.address}</p>
           <dl className="mt-6 space-y-3 text-sm">
-            <div><dt className="text-neutral">Phone lines open</dt><dd className="font-semibold">{settings.hours}</dd></div>
+            <div><dt className="text-ink/60">Phone lines open</dt><dd className="font-semibold text-navy">{settings.hours}</dd></div>
             <div>
-              <dt className="text-neutral">Call us</dt>
-              <dd className="font-semibold">
+              <dt className="text-ink/60">Call us</dt>
+              <dd className="font-semibold text-navy">
                 {[settings.phone1, settings.phone2].filter(Boolean).map((n, i) => (
                   <span key={n}>{i > 0 ? " or " : ""}<a href={tel(n)} className="hover:underline">{n}</a></span>
                 ))}
@@ -212,9 +212,9 @@ export default async function HomePage() {
             </div>
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={tel(settings.phone1)} className="inline-flex min-h-[47px] items-center bg-white px-6 font-semibold text-navy hover:bg-neutral">Call now</a>
+            <a href={tel(settings.phone1)} className="btn">Call now</a>
             {settings.whatsapp ? (
-              <a href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[47px] items-center border border-white/60 px-6 font-semibold text-white hover:bg-white/10">
+              <a href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="btn-outline">
                 WhatsApp us
               </a>
             ) : null}

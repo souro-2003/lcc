@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 import { cached } from "@/lib/api";
 import { getSite } from "@/lib/settings";
 import type { Course } from "@/lib/types";
-import { CATEGORY_LABEL, gbp, TYPE_LABEL } from "@/lib/pricing";
+import { CATEGORY_LABEL, gbp, savingPence, TYPE_LABEL } from "@/lib/pricing";
 import BookingForm from "@/components/BookingForm";
 import RichText from "@/components/RichText";
 
@@ -97,7 +97,15 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         </div>
         <h1 className="mt-4 text-3xl font-semibold text-navy sm:text-4xl">{course.title}</h1>
         {course.summary ? <p className="mt-3 text-lg text-ink/70">{course.summary}</p> : null}
-        <p className="accent mt-4 text-3xl font-semibold text-brand">{gbp(course.pricePence)}</p>
+        <p className="accent mt-4 flex flex-wrap items-baseline gap-3 text-3xl font-semibold text-brand">
+          {gbp(course.pricePence)}
+          {savingPence(course) ? (
+            <>
+              <s className="text-lg font-medium text-ink/50">{gbp(course.wasPricePence ?? 0)}</s>
+              <span className="bg-error px-2.5 py-1 text-sm font-semibold text-white">Save {gbp(savingPence(course))}</span>
+            </>
+          ) : null}
+        </p>
 
         <dl className="mt-6 border border-line bg-white">
           {shownFacts.map(([label, value], n) => (

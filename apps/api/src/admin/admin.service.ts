@@ -122,6 +122,7 @@ export class AdminService {
       summary: clean(body.summary, 300),
       description: clean(body.description, 20000),
       pricePence: toPence(body.price),
+      wasPricePence: toPence(body.wasPrice),
       allowPartial: isOn(body.allowPartial),
       depositPence: toPence(body.deposit),
       duration: clean(body.duration, 100),

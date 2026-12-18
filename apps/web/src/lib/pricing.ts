@@ -56,3 +56,9 @@ export const STATUS_LABEL: Record<string, string> = {
   PAID: "Paid",
   CANCELLED: "Cancelled",
 };
+
+// Saving shown when the admin has set a higher "was" price for a course. 0 means no discount.
+export function savingPence(course: { pricePence: number; wasPricePence?: number }) {
+  const was = course.wasPricePence ?? 0;
+  return was > course.pricePence ? was - course.pricePence : 0;
+}

@@ -8,7 +8,8 @@ import JsonLd from "@/components/JsonLd";
 import MobileMenu from "@/components/MobileMenu";
 import MainNav from "@/components/MainNav";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
-import { gbp } from "@/lib/pricing";
+import { gbp, savingPence } from "@/lib/pricing";
+import OffersStrip, { type Offer } from "@/components/OffersStrip";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [site, courses, cards] = await Promise.all([
@@ -25,6 +26,21 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   const promo = site.promo;
   const saving = promo ? (promo.type === "PERCENT" ? `${promo.value}% off` : `${gbp(promo.value)} off`) : "";
+
+  // Offers strip: the coupon, every course with a "was" price, and the admin notice
+  const offers: Offer[] = [
+    ...(promo ? [{ key: "promo", tag: "Code", text: `${saving} any course with code ${promo.code}`, href: "/courses", cta: "View courses" }] : []),
+    ...courses
+      .filter((c) => savingPence(c) > 0)
+      .map((c) => ({
+        key: c.slug,
+        tag: `Save ${gbp(savingPence(c))}`,
+        text: `${c.title}: now ${gbp(c.pricePence)}, was ${gbp(c.wasPricePence ?? 0)}`,
+        href: `/book/${c.slug}`,
+        cta: "Book now",
+      })),
+    ...(settings.announcement ? [{ key: "note", tag: "News", text: settings.announcement, href: "/courses", cta: "See courses" }] : []),
+  ];
 
   return (
     <div className="flex min-h-screen flex-col pb-16 lg:pb-0">
@@ -46,29 +62,25 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           priceRange: "££",
         }}
       />
-      {settings.announcement ? (
-        <div className="bg-neutral/40 px-4 py-2 text-center text-sm font-medium text-navy">{settings.announcement}</div>
-      ) : null}
-      {promo ? (
-        <div className="border-b border-error/15 bg-error/[0.07] px-4 py-2 text-center text-sm font-medium text-error">
-          Get {saving} with code{" "}
-          <span className="ml-1 border border-error/40 bg-white px-2.5 py-0.5 font-semibold tracking-wide">{promo.code}</span>
-        </div>
-      ) : null}
-
-      {/* Slim contact line */}
+      {/* One slim top line: address on the left, hours and phone on the right */}
       <div className="hidden border-b border-line bg-[#f5f8fa] md:block">
-        <div className="wrap flex items-center justify-end gap-6 py-2 text-[13px] font-medium text-ink/70">
-          <span className="flex items-center gap-2">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>
-            {settings.hours}
-          </span>
-          {[settings.phone1, settings.phone2].filter(Boolean).map((n) => (
-            <a key={n} href={tel(n)} className="flex items-center gap-2 hover:text-brand">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" strokeLinejoin="round" /></svg>
-              {n}
-            </a>
-          ))}
+        <div className="wrap flex min-h-[38px] items-center justify-between gap-6 py-1.5 text-[13px] font-medium text-ink/70">
+          <Link href="/contact" className="flex min-w-0 items-center gap-2 truncate hover:text-brand">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" strokeLinejoin="round" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            {settings.address}
+          </Link>
+          <div className="flex shrink-0 items-center gap-6">
+            <span className="flex items-center gap-2">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>
+              {settings.hours}
+            </span>
+            {settings.phone1 ? (
+              <a href={tel(settings.phone1)} className="flex items-center gap-2 font-semibold text-navy hover:text-brand">
+                <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" strokeLinejoin="round" /></svg>
+                {settings.phone1}
+              </a>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -79,7 +91,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto bg-navy px-3 py-2 sm:h-[52px]" />
           </Link>
           <MainNav groups={menu} />
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="ml-auto flex flex-1 items-center justify-end gap-2.5">
             <SearchToggle />
             {wa ? (
               <a
@@ -98,6 +110,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
         </div>
       </header>
+
+      <OffersStrip offers={offers} />
 
       <main id="main" className="flex-1">{children}</main>
 

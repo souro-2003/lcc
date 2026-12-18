@@ -9,6 +9,7 @@ export type Course = {
   summary: string;
   description: string;
   pricePence: number;
+  wasPricePence?: number;
   allowPartial: boolean;
   depositPence: number;
   duration: string;

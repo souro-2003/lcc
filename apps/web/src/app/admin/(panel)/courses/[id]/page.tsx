@@ -57,6 +57,14 @@ export default async function CourseEdit({
           </div>
         </div>
 
+        <div className="border border-error/20 bg-error/[0.04] p-4">
+          <div className="max-w-xs">
+            <label className="label" htmlFor="wasPrice">Was price (£), for a discount</label>
+            <input id="wasPrice" name="wasPrice" type="number" step="0.01" min="0" defaultValue={c && c.wasPricePence ? pounds(c.wasPricePence) : ""} className="input" placeholder="e.g. 550" />
+          </div>
+          <p className="mt-2 text-xs text-ink/60">Higher than the full price? The site shows the old price crossed out, the saving, and this course in the offers strip under the header. Leave empty for no discount.</p>
+        </div>
+
         <div className="rounded-xl bg-neutral/20 p-4">
           <label className="flex items-center gap-2 text-sm font-medium">
             <input type="checkbox" name="allowPartial" defaultChecked={c?.allowPartial} className="h-4 w-4" />

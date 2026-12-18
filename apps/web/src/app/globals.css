@@ -15,10 +15,10 @@ h3 {
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-[47px] items-center justify-center bg-action px-6 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[47px] items-center justify-center bg-action px-6 text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(0,101,189,0.18)] transition-shadow hover:bg-action-hover hover:shadow-[0_8px_22px_rgba(0,101,189,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-outline {
-    @apply inline-flex min-h-[47px] items-center justify-center border border-line bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+    @apply inline-flex min-h-[47px] items-center justify-center border border-brand/30 bg-brand/[0.04] px-6 text-[15px] font-semibold text-brand transition-colors hover:border-brand hover:bg-brand/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   .btn-sm {
     @apply min-h-[38px] px-4 text-sm;
@@ -53,4 +53,38 @@ h3 {
   .wrap {
     @apply mx-auto w-full max-w-[1800px] px-4 sm:px-6 lg:px-10;
   }
+}
+
+/* Offers strip: smooth endless scroll, pauses on hover or keyboard focus */
+@keyframes offers-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.offers-track {
+  animation: offers-scroll 45s linear infinite;
+  will-change: transform;
+}
+.offers:hover .offers-track,
+.offers:focus-within .offers-track {
+  animation-play-state: paused;
+}
+.offers-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .offers-track { animation: none; }
+  .offers-mask { overflow-x: auto; }
+}
+
+/* Dropdown and search panels open with a short fade and slide */
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.drop-in {
+  animation: drop-in 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-in { animation: none; }
 }

@@ -41,7 +41,7 @@ export default function CourseList({ courses, filter }: { courses: Item[]; filte
   };
   const tab = (on: boolean) =>
     `rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-      on ? "bg-navy text-white" : "bg-neutral text-ink hover:bg-teal"
+      on ? "bg-brand text-white" : "bg-neutral text-ink hover:bg-teal"
     }`;
   const heading = q
     ? `Search results for "${filter.q.trim()}"`

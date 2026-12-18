@@ -35,6 +35,7 @@ model Course {
   summary      String     @default("")
   description  String     @default("")
   pricePence   Int
+  wasPricePence Int       @default(0)
   allowPartial Boolean    @default(false)
   depositPence Int        @default(0)
   duration     String     @default("")
