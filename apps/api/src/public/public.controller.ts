@@ -22,7 +22,8 @@ export class PublicController {
     const promo = promos.find(
       (c) => (!c.expiresAt || c.expiresAt > now) && (c.maxUses === 0 || c.usedCount < c.maxUses)
     );
-    const saved = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    // Keys starting with _ are internal markers, not settings
+    const saved = Object.fromEntries(rows.filter((r) => !r.key.startsWith("_")).map((r) => [r.key, r.value]));
     return {
       settings: { ...DEFAULT_SETTINGS, ...saved },
       pages,

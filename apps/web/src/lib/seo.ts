@@ -14,18 +14,27 @@ const lines = (text: string) =>
     .map((l) => l.trim())
     .filter(Boolean);
 
-// "G04, Unit 3, Pure Life, 399 Uxbridge Road, Southall, Middlesex, UB1 3EJ" becomes street, town, county and postcode
+// "399 Uxbridge Rd, London UB1 3EJ, United Kingdom" becomes street, town and postcode for Google
 export function postalAddress(address: string) {
-  const parts = address.split(",").map((p) => p.trim()).filter(Boolean);
-  const postcode = parts.length && UK_POSTCODE.test(parts[parts.length - 1]) ? parts.pop()! : "";
-  const region = parts.length > 2 ? parts.pop()! : "";
+  let parts = address.split(",").map((p) => p.trim()).filter(Boolean);
+  parts = parts.filter((p) => !/^(united kingdom|uk|great britain|england)$/i.test(p));
+  let postcode = "";
+  parts = parts
+    .map((p) => {
+      const m = p.match(UK_POSTCODE);
+      if (m && !postcode) {
+        postcode = m[0].toUpperCase();
+        return p.replace(m[0], "").trim();
+      }
+      return p;
+    })
+    .filter(Boolean);
   const town = parts.length > 1 ? parts.pop()! : "";
   return {
     "@type": "PostalAddress",
     streetAddress: parts.join(", ") || address,
     ...(town ? { addressLocality: town } : {}),
-    ...(region ? { addressRegion: region } : {}),
-    ...(postcode ? { postalCode: postcode.toUpperCase() } : {}),
+    ...(postcode ? { postalCode: postcode } : {}),
     addressCountry: "GB",
   };
 }

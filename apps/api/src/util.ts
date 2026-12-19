@@ -54,7 +54,7 @@ export const DEFAULT_SETTINGS = {
   heroImage: "/images/hero.jpg",
   homeTiles:
     "CITB Courses | /citb-courses | /images/tile-citb.jpg\nCSCS Cards | /cscs-cards | /images/tile-cscs.jpg\nFirst Aid | /first-aid | /images/tile-first-aid.jpg",
-  partnerLogos: "/images/partner-1.jpg\n/images/partner-2.jpg\n/images/partner-3.jpg",
+  partnerLogos: "/images/partner-1.jpg\n/images/partner-3.jpg",
   cardsIntro:
     "Here are the CSCS cards you can apply for. You need the right qualification, or proof you are registered for it, for the card you choose. Most cards also need a pass in the CITB Health, Safety and Environment test within the last two years. Open Know more on any card to see what applies.",
   whatsapp: "447417479393",
@@ -76,11 +76,11 @@ export const DEFAULT_SETTINGS = {
   firstAidIntro: "Practical first aid at work courses at our Southall training centre, for site teams and employers.",
   aboutText:
     "Learning Connect Construction is a construction training centre in Southall, West London, and part of Oxford Care Services. We help people get onto site and move up: CSCS cards, CITB site safety courses, the CITB HS&E test, NVQs and first aid.\n\nBook online in two minutes with no account, pay in full or by deposit, and learn in our classroom, live online or at your own pace.",
-  phone1: "020 3745 5558",
-  phone2: "07417 479393",
+  phone1: "07417 479393",
+  phone2: "",
   email: "",
   hours: "9am to 7pm, Tuesday to Sunday",
-  address: "G04, Unit 3, Pure Life, 399 Uxbridge Road, Southall, Middlesex, UB1 3EJ",
+  address: "399 Uxbridge Rd, London UB1 3EJ, United Kingdom",
   companyLine: "Learning Connect Construction is a part of Oxford Care Services. Registration Number 09258406",
   announcement: "",
   sspCourses: "SSSTS - 2 days\nSSSTS Refresher - 1 day\nSMSTS - 5 days\nSMSTS Refresher - 2 days",

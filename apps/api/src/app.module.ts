@@ -12,9 +12,10 @@ import { MediaController } from "./media/media.controller";
 import { MediaService } from "./media/media.service";
 import { SspController } from "./ssp/ssp.controller";
 import { SspService } from "./ssp/ssp.service";
+import { SettingsUpdate } from "./settings-update";
 
 @Module({
   controllers: [AuthController, PublicController, BookingsController, AdminController, MediaController, SspController],
-  providers: [PrismaService, AdminGuard, BookingsService, PaymentsService, AdminService, MediaService, SspService],
+  providers: [PrismaService, AdminGuard, BookingsService, PaymentsService, AdminService, MediaService, SspService, SettingsUpdate],
 })
 export class AppModule {}
