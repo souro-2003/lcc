@@ -35,7 +35,7 @@ export default function CourseCard({ course }: { course: CardCourse }) {
       <Link href={href} tabIndex={-1} aria-hidden="true" className="block overflow-hidden bg-neutral/40" style={{ aspectRatio: "16 / 5" }}>
         {course.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={course.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+          <img src={course.imageUrl} alt={course.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
         ) : (
           <span className="flex h-full items-center bg-gradient-to-r from-brand/10 to-teal/20 px-6 text-lg font-semibold text-navy/70">{TYPE_LABEL[course.type] ?? course.type} course</span>
         )}

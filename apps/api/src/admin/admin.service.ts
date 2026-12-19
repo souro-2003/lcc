@@ -123,6 +123,8 @@ export class AdminService {
       category: ["CITB", "CSCS", "NVQ", "FIRST_AID", "OTHER"].includes(category) ? category : "OTHER",
       summary: clean(body.summary, 300),
       description: clean(body.description, 20000),
+      seoTitle: clean(body.seoTitle, 80),
+      seoDescription: clean(body.seoDescription, 200),
       // Normal price, plus an optional lower offer price. The offer is what the candidate pays.
       ...offerPrices(toPence(body.price), toPence(body.offerPrice)),
       allowPartial: isOn(body.allowPartial),

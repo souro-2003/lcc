@@ -10,6 +10,9 @@ export type Course = {
   description: string;
   pricePence: number;
   wasPricePence?: number;
+  seoTitle?: string;
+  seoDescription?: string;
+  updatedAt?: string;
   allowPartial: boolean;
   depositPence: number;
   duration: string;

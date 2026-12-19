@@ -43,6 +43,9 @@ model Course {
   dates        String     @default("")
   details      String     @default("")
   imageUrl     String     @default("")
+  // Optional Google title and description. Empty means the site writes them from the course details.
+  seoTitle     String     @default("")
+  seoDescription String   @default("")
   isActive     Boolean    @default(true)
   sortOrder    Int        @default(0)
   bookings     Booking[]

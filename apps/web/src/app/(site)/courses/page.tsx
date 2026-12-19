@@ -6,8 +6,9 @@ import CourseList from "@/components/CourseList";
 export const revalidate = 60;
 
 export const metadata = {
-  title: "All Courses: CITB, CSCS, NVQ and First Aid",
-  description: "Classroom, live online and self paced construction courses in London. Compare prices and book in two minutes with no account.",
+  title: "Construction Courses in London: CITB, CSCS, NVQ and First Aid",
+  description:
+    "Construction courses in London: CSCS green card, CITB SMSTS and SSSTS, the CITB HS&E test, NVQs and first aid. Classroom in Southall or live online. Compare prices and book in 2 minutes.",
   alternates: { canonical: "/courses" },
 };
 

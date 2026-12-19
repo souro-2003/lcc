@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { cached } from "@/lib/api";
 import { getSite, SITE_URL } from "@/lib/settings";
@@ -5,6 +6,7 @@ import type { Course, CscsCard } from "@/lib/types";
 import { buildMenu } from "@/lib/menu";
 import SearchToggle from "@/components/SearchToggle";
 import JsonLd from "@/components/JsonLd";
+import { businessSchema } from "@/lib/seo";
 import MobileMenu from "@/components/MobileMenu";
 import MainNav from "@/components/MainNav";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
@@ -12,6 +14,19 @@ import { gbp, savingPence } from "@/lib/pricing";
 import OffersStrip, { type Offer } from "@/components/OffersStrip";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import StickyTop from "@/components/StickyTop";
+
+// Search Console and Bing verification codes, set in Admin, Home page and contact
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getSite();
+  const other: Record<string, string> = {};
+  if (settings.bingVerification) other["msvalidate.01"] = settings.bingVerification;
+  return {
+    verification: {
+      ...(settings.googleVerification ? { google: settings.googleVerification } : {}),
+      ...(Object.keys(other).length ? { other } : {}),
+    },
+  };
+}
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [site, courses, cards] = await Promise.all([
@@ -49,19 +64,16 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-3 focus:text-navy">
         Skip to main content
       </a>
+      <JsonLd data={businessSchema(settings, courses)} />
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": ["EducationalOrganization", "LocalBusiness"],
+          "@type": "WebSite",
+          "@id": `${SITE_URL}/#website`,
           name: settings.siteName,
           url: SITE_URL,
-          logo: `${SITE_URL}/lcc_logo.png`,
-          image: `${SITE_URL}/images/hero.jpg`,
-          telephone: settings.phone1,
-          ...(settings.email ? { email: settings.email } : {}),
-          address: { "@type": "PostalAddress", streetAddress: settings.address, addressLocality: "Southall", addressRegion: "London", addressCountry: "GB" },
-          areaServed: ["London", "United Kingdom"],
-          priceRange: "££",
+          inLanguage: "en-GB",
+          publisher: { "@id": `${SITE_URL}/#organization` },
         }}
       />
       <StickyTop

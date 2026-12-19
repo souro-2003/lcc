@@ -41,6 +41,13 @@ export const DEFAULT_SETTINGS = {
   address: "G04, Unit 3, Pure Life, 399 Uxbridge Road, Southall, Middlesex, UB1 3EJ",
   companyLine: "Learning Connect Construction is a part of Oxford Care Services. Registration Number 09258406",
   announcement: "",
+  openingHours: "Tu-Su 09:00-19:00",
+  mapsUrl: "",
+  socialLinks: "",
+  geoLat: "",
+  geoLng: "",
+  googleVerification: "",
+  bingVerification: "",
 };
 
 export type Settings = typeof DEFAULT_SETTINGS;
@@ -72,6 +79,13 @@ export const SETTING_LABELS: Record<keyof Settings, string> = {
   hours: "Opening hours",
   address: "Address",
   companyLine: "Footer company line",
+  openingHours: "Opening hours for Google, one per line as day range and times, e.g. Tu-Su 09:00-19:00 (Mo Tu We Th Fr Sa Su)",
+  mapsUrl: "Google Business Profile or Google Maps link for your centre",
+  socialLinks: "Your pages on other sites (Facebook, Instagram, LinkedIn, Yell, CITB directory), one link per line",
+  geoLat: "Centre location for Google: latitude (from Google Maps, e.g. 51.5097)",
+  geoLng: "Centre location for Google: longitude (e.g. -0.3792)",
+  googleVerification: "Google Search Console verification code (the content part of the meta tag)",
+  bingVerification: "Bing Webmaster verification code",
   announcement: "Announcement bar (leave empty to hide)",
 };
 

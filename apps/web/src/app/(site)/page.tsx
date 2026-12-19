@@ -32,7 +32,13 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSite();
-  return { description: settings.seoDescription, alternates: { canonical: "/" } };
+  const title = "CSCS Card, SMSTS and SSSTS Courses in London | Learning Connect";
+  return {
+    title: { absolute: title },
+    description: settings.seoDescription,
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", url: "/", title, description: settings.seoDescription },
+  };
 }
 
 export default async function HomePage() {

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const card = await cached<CscsCard | null>(`/public/cards/${encodeURIComponent(slug)}`, null);
   if (!card) return { title: "Card not found" };
   return {
-    title: `${card.title}: Who Needs It, Validity and How to Apply`,
+    title: `${card.title}: How to Apply in London, Validity and Requirements`,
     description: `${card.summary}${card.validity ? ` Valid for ${card.validity}.` : ""} Check what you need and apply online in London.`,
     alternates: { canonical: `/cscs-cards/${card.slug}` },
   };

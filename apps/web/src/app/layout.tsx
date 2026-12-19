@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   icons: { icon: "/lcc_logo.png" },
   formatDetection: { telephone: true },
+  // Let Google show large image previews and full text snippets
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
 };
 
 export const viewport: Viewport = { themeColor: "#193d68" };

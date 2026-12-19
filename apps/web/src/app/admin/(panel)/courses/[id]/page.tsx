@@ -5,6 +5,9 @@ import type { Course } from "@/lib/types";
 import { pounds } from "@/lib/pricing";
 import { deleteCourse, saveCourse } from "@/lib/actions/admin";
 import ImageField from "@/components/ImageField";
+import SeoFields from "@/components/SeoFields";
+import { courseDescription, courseTitle } from "@/lib/seo";
+import { SITE_URL } from "@/lib/settings";
 import DatesField from "@/components/DatesField";
 import DetailsField from "@/components/DetailsField";
 
@@ -124,6 +127,13 @@ export default async function CourseEdit({
         <label className="flex items-center gap-2 text-sm font-medium">
           <input type="checkbox" name="isActive" defaultChecked={c ? c.isActive : true} className="h-4 w-4" /> Show this course on the website
         </label>
+        <SeoFields
+          title={c?.seoTitle}
+          description={c?.seoDescription}
+          autoTitle={c ? courseTitle({ ...c, seoTitle: "" }) : "Filled in from the course name, London and the price"}
+          autoDescription={c ? courseDescription({ ...c, seoDescription: "" }) : "Filled in from the summary, where it runs, the price and deposit"}
+          url={`${SITE_URL.replace(/^https?:\/\//, "")}/book/${c?.slug ?? "course-name"}`}
+        />
         <button className="btn">Save course</button>
       </form>
 

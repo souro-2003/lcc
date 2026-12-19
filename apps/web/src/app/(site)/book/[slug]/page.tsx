@@ -3,6 +3,7 @@ import ZoomText from "@/components/ZoomText";
 import { Suspense } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
+import { courseDescription, courseSchema, courseTitle } from "@/lib/seo";
 import { SITE_URL } from "@/lib/settings";
 import { formatRow, upcoming } from "@/lib/dates";
 import { notFound } from "next/navigation";
@@ -24,12 +25,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const course = await cached<Course | null>(`/public/courses/${encodeURIComponent(slug)}`, null);
   if (!course) return { title: "Course not found" };
-  const where = course.location ? ` ${course.location}.` : "";
+  const title = courseTitle(course);
+  const description = courseDescription(course);
   return {
-    title: `${course.title} - Book Online from ${gbp(course.pricePence)}`,
-    description: (course.summary || `${course.title}.`) + where + " Book in two minutes, no account needed.",
+    title,
+    description,
     alternates: { canonical: `/book/${course.slug}` },
-    openGraph: course.imageUrl ? { images: [course.imageUrl] } : undefined,
+    openGraph: { type: "website", url: `/book/${course.slug}`, title, description, ...(course.imageUrl ? { images: [course.imageUrl] } : {}) },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -71,25 +74,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         <div className="absolute inset-0" style={{ backgroundImage: "linear-gradient(180deg, rgba(25,61,104,0) 50%, rgba(25,61,104,0.55) 100%)" }} />
       </div>
     ) : null}
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": "Course",
-        name: course.title,
-        description: course.summary || course.title,
-        url: `${SITE_URL}/book/${course.slug}`,
-        ...(course.imageUrl ? { image: course.imageUrl.startsWith("/") ? SITE_URL + course.imageUrl : course.imageUrl } : {}),
-        provider: { "@type": "Organization", name: site.settings.siteName, sameAs: SITE_URL },
-        offers: { "@type": "Offer", price: (course.pricePence / 100).toFixed(2), priceCurrency: "GBP", availability: "https://schema.org/InStock", category: "Paid", url: `${SITE_URL}/book/${course.slug}` },
-        hasCourseInstance: {
-          "@type": "CourseInstance",
-          courseMode: course.type === "CLASSROOM" ? "Onsite" : "Online",
-          ...(course.location ? { location: course.location } : {}),
-          ...(course.duration ? { courseWorkload: course.duration } : {}),
-          ...(dateRows[0]?.date ? { startDate: dateRows[0].date } : {}),
-        },
-      }}
-    />
+    <JsonLd data={courseSchema(course, site.settings, dateRows)} />
     <div className="wrap grid gap-8 py-8 lg:grid-cols-2">
       <section>
         <div className="flex flex-wrap gap-2">
