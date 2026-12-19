@@ -43,7 +43,7 @@ export default async function SspRegistrationPage() {
           </div>
           <div className="border border-line bg-white p-6 text-sm">
             <h2 className="font-semibold text-navy">Questions?</h2>
-            <p className="mt-2 text-ink/70">Call <a href={`tel:${s.phone1.replace(/\s/g, "")}`} className="link">{s.phone1}</a>, {s.hours.toLowerCase()}.</p>
+            <p className="mt-2 text-ink/70">Call <a href={`tel:${s.phone1.replace(/\s/g, "")}`} className="link">{s.phone1}</a> ({s.hours}).</p>
             <p className="mt-2 text-ink/70">Or book and pay online on any <Link href="/citb-courses" className="link">CITB course page</Link>.</p>
           </div>
         </aside>

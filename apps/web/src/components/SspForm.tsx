@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { submitSsp, type SspState } from "@/lib/actions/ssp";
 import { COUNTRIES } from "@/lib/ssp";
 
@@ -53,7 +53,15 @@ export default function SspForm({ courses }: { courses: Course[] }) {
   }
 
   return (
-    <form action={action} className="space-y-6" noValidate={false}>
+    <form
+      className="space-y-6"
+      onSubmit={(ev) => {
+        // Sent by hand instead of a form action, so a box with a mistake never clears what was already typed
+        ev.preventDefault();
+        const fd = new FormData(ev.currentTarget);
+        startTransition(() => action(fd));
+      }}
+    >
       {e.form ? <p className="border border-error/30 bg-error/10 p-4 text-sm font-medium text-error">{e.form}</p> : null}
       {Object.keys(e).length && !e.form ? (
         <p className="border border-error/30 bg-error/10 p-4 text-sm font-medium text-error" role="alert">
