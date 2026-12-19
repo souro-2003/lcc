@@ -39,7 +39,7 @@ export default async function ContactPage() {
             </div>
           ))}
         </dl>
-        <div className="border border-line"><MapPanel address={settings.address} /></div>
+        <div className="border border-line"><MapPanel address={settings.address} mapAddress={settings.mapAddress} /></div>
       </div>
     </>
   );

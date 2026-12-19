@@ -238,7 +238,7 @@ export default async function HomePage() {
             ) : null}
           </div>
         </div>
-        <MapPanel address={settings.address} />
+        <MapPanel address={settings.address} mapAddress={settings.mapAddress} />
         </div>
       </section>
 

@@ -1,11 +1,14 @@
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { PrismaService } from "./prisma.service";
 
-// One-time update of saved contact details (December 2026): new address format, the 020 number removed,
+// One-time updates of saved contact details (December 2026): address without "G04", the 020 number removed,
 // and the GQA logo taken off the home page. It runs once; later changes made in admin are kept.
 const DONE_KEY = "_update_contact_2026_12";
 const OLD_ADDRESS = "G04, Unit 3, Pure Life, 399 Uxbridge Road, Southall, Middlesex, UB1 3EJ";
-const NEW_ADDRESS = "399 Uxbridge Rd, London UB1 3EJ, United Kingdom";
+const NEW_ADDRESS = "Unit 3, Pure Life, 399 Uxbridge Road, Southall, Middlesex, UB1 3EJ";
+// Address written by the first version of this update; replaced by the one above
+const SHORT_ADDRESS = "399 Uxbridge Rd, London UB1 3EJ, United Kingdom";
+const DONE_KEY_2 = "_update_address_2026_12b";
 const OLD_PHONE = "020 3745 5558";
 
 @Injectable()
@@ -14,6 +17,28 @@ export class SettingsUpdate implements OnApplicationBootstrap {
   constructor(private readonly db: PrismaService) {}
 
   async onApplicationBootstrap() {
+    await this.contactUpdate();
+    await this.addressUpdate();
+  }
+
+  // Address back to the full centre address without "G04"
+  private async addressUpdate() {
+    try {
+      if (await this.db.setting.findUnique({ where: { key: DONE_KEY_2 } })) return;
+      const row = await this.db.setting.findUnique({ where: { key: "address" } });
+      const current = row?.value.trim() ?? "";
+      const jobs = [];
+      if (!current || current === SHORT_ADDRESS || /^G04\b/i.test(current)) {
+        jobs.push(this.db.setting.upsert({ where: { key: "address" }, update: { value: NEW_ADDRESS }, create: { key: "address", value: NEW_ADDRESS } }));
+      }
+      jobs.push(this.db.setting.create({ data: { key: DONE_KEY_2, value: new Date().toISOString() } }));
+      await this.db.$transaction(jobs);
+    } catch (e) {
+      this.log.warn(`Could not update the address: ${(e as Error).message}`);
+    }
+  }
+
+  private async contactUpdate() {
     try {
       if (await this.db.setting.findUnique({ where: { key: DONE_KEY } })) return;
       const rows = Object.fromEntries((await this.db.setting.findMany()).map((r) => [r.key, r.value]));

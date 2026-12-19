@@ -1,7 +1,7 @@
 // Google map of the training centre, shown straight away (it loads when it scrolls into view),
 // with buttons for directions and the full Google Maps page.
-export default function MapPanel({ address }: { address: string }) {
-  const q = encodeURIComponent(address);
+export default function MapPanel({ address, mapAddress }: { address: string; mapAddress?: string }) {
+  const q = encodeURIComponent(mapAddress || address);
   return (
     <div className="flex h-full min-h-[360px] flex-col">
       <iframe
