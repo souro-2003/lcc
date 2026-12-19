@@ -242,7 +242,7 @@ export default async function HomePage() {
             ) : null}
           </div>
         </div>
-        <MapPanel address={settings.address} mapAddress={settings.mapAddress} rating={{ rating: settings.googleRating, reviews: settings.googleReviews, url: settings.googleReviewsUrl }} />
+        <MapPanel address={settings.address} mapAddress={settings.mapAddress} />
         </div>
       </section>
 
