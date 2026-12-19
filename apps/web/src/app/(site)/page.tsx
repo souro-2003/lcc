@@ -6,6 +6,7 @@ import type { Course, CscsCard, Slide } from "@/lib/types";
 import CardFinder from "@/components/CardFinder";
 import JsonLd from "@/components/JsonLd";
 import MapPanel from "@/components/MapPanel";
+import GoogleRating from "@/components/GoogleRating";
 import { TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
 import CourseCard from "@/components/CourseCard";
 import PhotoTile from "@/components/PhotoTile";
@@ -218,6 +219,9 @@ export default async function HomePage() {
         <div className="border-l-4 border-teal bg-gradient-to-br from-brand/[0.07] to-teal/[0.14] p-8 text-ink sm:p-10">
           <h2 className="text-2xl font-semibold text-navy sm:text-3xl">Visit our training centre</h2>
           <p className="mt-4 text-ink/80">{settings.address}</p>
+          <div className="mt-5">
+            <GoogleRating rating={settings.googleRating} reviews={settings.googleReviews} url={settings.googleReviewsUrl} />
+          </div>
           <dl className="mt-6 space-y-3 text-sm">
             <div><dt className="text-ink/60">Phone lines open</dt><dd className="font-semibold text-navy">{settings.hours}</dd></div>
             <div>
@@ -238,7 +242,7 @@ export default async function HomePage() {
             ) : null}
           </div>
         </div>
-        <MapPanel address={settings.address} mapAddress={settings.mapAddress} />
+        <MapPanel address={settings.address} mapAddress={settings.mapAddress} rating={{ rating: settings.googleRating, reviews: settings.googleReviews, url: settings.googleReviewsUrl }} />
         </div>
       </section>
 

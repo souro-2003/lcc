@@ -14,6 +14,7 @@ import { gbp, savingPence } from "@/lib/pricing";
 import OffersStrip, { type Offer } from "@/components/OffersStrip";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import StickyTop from "@/components/StickyTop";
+import GoogleRating from "@/components/GoogleRating";
 
 // Search Console and Bing verification codes, set in Admin, Home page and contact
 export async function generateMetadata(): Promise<Metadata> {
@@ -156,6 +157,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" strokeLinejoin="round" /><circle cx="12" cy="9.5" r="2.5" /></svg>
               <span>{settings.address}</span>
             </p>
+            <div className="mt-5">
+              <GoogleRating rating={settings.googleRating} reviews={settings.googleReviews} url={settings.googleReviewsUrl} size="sm" />
+            </div>
           </div>
 
           <nav aria-label="Popular courses" className="text-sm">

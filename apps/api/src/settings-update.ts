@@ -9,6 +9,8 @@ const NEW_ADDRESS = "Unit 3, Pure Life, 399 Uxbridge Road, Southall, Middlesex, 
 // Address written by the first version of this update; replaced by the one above
 const SHORT_ADDRESS = "399 Uxbridge Rd, London UB1 3EJ, United Kingdom";
 const DONE_KEY_2 = "_update_address_2026_12b";
+const DONE_KEY_3 = "_update_map_2026_12c";
+const MAP_LISTING = "Learning Connect Construction, 399 Uxbridge Rd, London UB1 3EJ";
 const OLD_PHONE = "020 3745 5558";
 
 @Injectable()
@@ -19,6 +21,23 @@ export class SettingsUpdate implements OnApplicationBootstrap {
   async onApplicationBootstrap() {
     await this.contactUpdate();
     await this.addressUpdate();
+    await this.mapUpdate();
+  }
+
+  // Map shows the Google business listing (name and stars), and the centre's map position is filled in
+  private async mapUpdate() {
+    try {
+      if (await this.db.setting.findUnique({ where: { key: DONE_KEY_3 } })) return;
+      const rows = Object.fromEntries((await this.db.setting.findMany({ where: { key: { in: ["mapAddress", "geoLat", "geoLng"] } } })).map((r) => [r.key, r.value]));
+      const set = (key: string, value: string) => this.db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
+      const jobs = [];
+      if (!rows.mapAddress || rows.mapAddress.trim() === SHORT_ADDRESS) jobs.push(set("mapAddress", MAP_LISTING));
+      if (!rows.geoLat?.trim() && !rows.geoLng?.trim()) jobs.push(set("geoLat", "51.5096887"), set("geoLng", "-0.3490803"));
+      jobs.push(this.db.setting.create({ data: { key: DONE_KEY_3, value: new Date().toISOString() } }));
+      await this.db.$transaction(jobs);
+    } catch (e) {
+      this.log.warn(`Could not update the map settings: ${(e as Error).message}`);
+    }
   }
 
   // Address back to the full centre address without "G04"
