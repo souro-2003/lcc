@@ -1,5 +1,5 @@
 import { SITE_URL, type Settings } from "@/lib/settings";
-import { CATEGORY_LABEL, gbp, TYPE_LABEL } from "@/lib/pricing";
+import { CATEGORY_LABEL, gbp } from "@/lib/pricing";
 import type { Course } from "@/lib/types";
 
 // Everything Google reads about the business and its courses lives here, so every page says the same thing.
@@ -92,6 +92,12 @@ function placeWords(course: Course) {
   return "online, at your own pace";
 }
 
+const WHERE_LINE: Record<string, (c: Course) => string> = {
+  CLASSROOM: (c) => `Classroom course ${placeWords(c)}.`,
+  ONLINE: (c) => `Join ${placeWords(c)} from anywhere in the UK.`,
+  SELF_PACED: (c) => (c.location && !/^online$/i.test(c.location) ? `Self paced, ${c.location.charAt(0).toLowerCase()}${c.location.slice(1)}.` : "Self paced online course, start any time."),
+};
+
 // Google title for a course page. Admin can write their own; otherwise it names the course,
 // London and the price, which is what people compare in search results.
 export function courseTitle(course: Course) {
@@ -99,14 +105,14 @@ export function courseTitle(course: Course) {
   const name = course.title.replace(/\s*\(.*\)$/, "");
   const london = /london/i.test(name) ? "" : " London";
   const kind = /course|test|card|nvq/i.test(name) ? "" : " Course";
-  return `${name}${kind}${london}, Book from ${gbp(course.pricePence)}`;
+  return `${name}${kind}${london}, from ${gbp(course.pricePence)}`;
 }
 
 export function courseDescription(course: Course) {
   if (course.seoDescription) return course.seoDescription;
   const lead = course.summary ? course.summary.replace(/\.?$/, ".") : `${course.title}.`;
   const bits = [
-    `${TYPE_LABEL[course.type] ?? ""} course ${placeWords(course)}`.trim() + ".",
+    WHERE_LINE[course.type]?.(course) ?? "",
     `From ${gbp(course.pricePence)}${course.wasPricePence && course.wasPricePence > course.pricePence ? `, was ${gbp(course.wasPricePence)}` : ""}.`,
     course.allowPartial && course.depositPence > 0 ? `Deposit ${gbp(course.depositPence)}.` : "",
     "Book online in 2 minutes, no account needed.",

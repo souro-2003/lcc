@@ -19,7 +19,7 @@ export default function SeoFields({
 }) {
   const [t, setT] = useState(title ?? "");
   const [d, setD] = useState(description ?? "");
-  const shownTitle = `${t || autoTitle} | Learning Connect Construction`;
+  const shownTitle = `${t || autoTitle} | Learning Connect`;
   const shownDesc = d || autoDescription;
   const count = (n: number, best: number, max: number) => (
     <span className={n > max ? "text-error" : n >= best ? "text-brand" : "text-ink/50"}>{n} characters, best {best} to {max}</span>
@@ -36,7 +36,7 @@ export default function SeoFields({
       <div>
         <label className="label" htmlFor="seoTitle">Google title (optional)</label>
         <input id="seoTitle" name="seoTitle" value={t} onChange={(e) => setT(e.target.value)} placeholder={autoTitle} className="input" maxLength={80} />
-        <p className="mt-1 text-xs">{count(t.length, 30, 60)}. Put the main search words first, for example &quot;SMSTS Course London&quot;.</p>
+        <p className="mt-1 text-xs">{count(t.length, 30, 42)}. Keep it short: &quot;| Learning Connect&quot; is added at the end. Put the main search words first, for example &quot;SMSTS Course London&quot;.</p>
       </div>
       <div>
         <label className="label" htmlFor="seoDescription">Google description (optional)</label>

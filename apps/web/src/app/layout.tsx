@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: "CSCS Cards, CITB Courses and First Aid Training in London | Learning Connect Construction",
-    template: "%s | Learning Connect Construction",
+    template: "%s | Learning Connect",
   },
   description:
     "Book CSCS cards, CITB SMSTS and SSSTS, the CITB HS&E test and first aid courses in London. Classroom in Southall or live online. No account needed.",
