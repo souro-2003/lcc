@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { logout } from "@/lib/actions/admin";
 
 const ICONS: Record<string, React.ReactNode> = {
+  ssp: <><path d="M9 4h6v3H9z" /><path d="M6 6H4v15h16V6h-2" /><path d="M8 12h8M8 16h5" /></>,
   slides: <><path d="M3 5h18v12H3z" /><path d="M3 14l5-4 4 3 3-2 6 4" /><path d="M9 20h6" /></>,
   dashboard: <><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" /></>,
   bookings: <><path d="M5 4h14v16H5z" /><path d="M8 9h8M8 13h8M8 17h5" /></>,
@@ -24,6 +25,7 @@ const NAV: [string, string, string][] = [
   ["/admin", "Dashboard", "dashboard"],
   ["/admin/bookings", "Bookings", "bookings"],
   ["/admin/bookings?filter=unpaid", "Unpaid follow up", "unpaid"],
+  ["/admin/ssp", "SSP Registration", "ssp"],
   ["/admin/slides", "Home banner", "slides"],
   ["/admin/courses", "Courses", "courses"],
   ["/admin/cards", "CSCS cards", "cards"],

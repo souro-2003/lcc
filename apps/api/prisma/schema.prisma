@@ -159,3 +159,33 @@ model HeroSlide {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 }
+
+// CITB Site Safety Plus pre-registration form (SSP Registration). A place is confirmed by the team afterwards.
+model SspRegistration {
+  id             String   @id @default(cuid())
+  ref            String   @unique
+  courseId       String   @default("")
+  courseTitle    String
+  deliveryMethod String
+  firstName      String
+  middleName     String   @default("")
+  lastName       String
+  dateOfBirth    String
+  email          String
+  phone          String
+  address1       String
+  address2       String   @default("")
+  city           String
+  county         String   @default("")
+  postcode       String
+  country        String
+  publication    String   @default("ELECTRONIC")
+  status         String   @default("NEW")
+  contacted      Boolean  @default(false)
+  adminNotes     String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status])
+  @@index([email])
+}

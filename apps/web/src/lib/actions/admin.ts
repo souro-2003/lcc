@@ -178,3 +178,15 @@ export async function deleteBooking(fd: FormData) {
   await admin(`/admin/bookings/${id(fd)}`, "DELETE");
   redirect("/admin/bookings");
 }
+
+// SSP Registration
+
+export async function updateSsp(fd: FormData) {
+  await admin(`/admin/ssp/${id(fd)}`, "PATCH", fields(fd));
+  redirect(`/admin/ssp/${id(fd)}?saved=${Date.now()}`);
+}
+
+export async function deleteSsp(fd: FormData) {
+  await admin(`/admin/ssp/${id(fd)}`, "DELETE");
+  redirect("/admin/ssp");
+}

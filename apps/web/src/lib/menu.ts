@@ -28,6 +28,7 @@ export function buildMenu(courses: Course[], cards: CscsCard[], pages: PageLink[
       items: [
         { label: "About us", href: "/about" },
         { label: "Contact us", href: "/contact" },
+        { label: "SSP Registration", href: "/ssp-registration" },
         { label: "Questions and answers", href: "/faqs" },
         { label: "All courses and tests", href: "/courses" },
         ...pages.filter((p) => p.showInFooter).map((p) => ({ label: p.title, href: `/policies/${p.slug}` })),

@@ -1,3 +1,4 @@
+import { unstable_noStore } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -43,6 +44,9 @@ export async function cached<T>(path: string, fallback: T, strict = false): Prom
   } catch (e) {
     if (strict) throw e;
     console.error(`API not reachable for ${path}:`, (e as Error).message);
+    // Never save a page built from the empty fallback: the page is made fresh on each visit instead,
+    // and a page saved earlier keeps its last good copy until the API answers again
+    unstable_noStore();
     return fallback;
   }
 }

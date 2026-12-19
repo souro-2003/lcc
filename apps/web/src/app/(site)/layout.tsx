@@ -130,50 +130,91 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </div>
 
 
-      <footer className="border-t-4 border-teal bg-bar text-white/80">
-        <div className="wrap grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <footer className="border-t border-line bg-gradient-to-b from-[#f3f7fb] to-[#e9f0f6] text-ink/75">
+        {/* Call to action band */}
+        <div className="border-b border-line bg-white/60">
+          <div className="wrap flex flex-wrap items-center justify-between gap-5 py-8">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal">CITB Site Safety Plus</p>
+              <p className="mt-1 text-xl font-semibold text-navy sm:text-2xl">Pre-register for SMSTS, SSSTS and more</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/ssp-registration" className="btn">SSP Registration</Link>
+              {settings.phone1 ? <a href={tel(settings.phone1)} className="btn-outline bg-white">Call {settings.phone1}</a> : null}
+            </div>
+          </div>
+        </div>
+
+        <div className="wrap grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/lcc_logo.png" alt={settings.siteName} className="h-14 w-auto" />
-            <p className="mt-4 text-lg font-semibold text-white">{settings.siteName}</p>
-            <p className="mt-3 text-sm">{settings.address}</p>
+            <img src="/lcc_logo.png" alt={settings.siteName} className="h-14 w-auto bg-navy px-3 py-2" />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed">
+              CSCS cards, CITB site safety courses, the CITB HS&amp;E test, NVQs and first aid. Classroom in Southall or live online.
+            </p>
+            <p className="mt-4 flex max-w-sm gap-2 text-sm">
+              <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" strokeLinejoin="round" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+              <span>{settings.address}</span>
+            </p>
           </div>
-          <div className="text-sm">
-            <p className="font-semibold text-white">Contact</p>
-            <ul className="mt-3 space-y-1">
-              {settings.phone1 ? <li><a href={tel(settings.phone1)} className="hover:text-white">{settings.phone1}</a></li> : null}
-              {settings.phone2 ? <li><a href={tel(settings.phone2)} className="hover:text-white">{settings.phone2}</a></li> : null}
-              {wa ? <li><a href={wa} target="_blank" rel="noreferrer" className="hover:text-white">WhatsApp us</a></li> : null}
-              {settings.email ? <li><a href={`mailto:${settings.email}`} className="hover:text-white">{settings.email}</a></li> : null}
-              <li>{settings.hours}</li>
-            </ul>
-          </div>
-          <div className="text-sm">
-            <p className="font-semibold text-white">Popular courses</p>
-            <ul className="mt-3 space-y-1">
-              {courses.slice(0, 7).map((c) => (
-                <li key={c.id}><Link href={`/book/${c.slug}`} className="hover:text-white">{c.title}</Link></li>
+
+          <nav aria-label="Popular courses" className="text-sm">
+            <p className="text-sm font-semibold uppercase tracking-wider text-navy">Popular courses</p>
+            <ul className="mt-4 space-y-2.5">
+              {courses.slice(0, 6).map((c) => (
+                <li key={c.id}><Link href={`/book/${c.slug}`} className="transition-colors hover:text-brand">{c.title.replace(/\s*\(.*\)$/, "")}</Link></li>
               ))}
+              <li><Link href="/courses" className="font-semibold text-brand hover:underline">All courses</Link></li>
             </ul>
-          </div>
+          </nav>
+
+          <nav aria-label="Help" className="text-sm">
+            <p className="text-sm font-semibold uppercase tracking-wider text-navy">Help</p>
+            <ul className="mt-4 space-y-2.5">
+              <li><Link href="/ssp-registration" className="font-semibold text-navy transition-colors hover:text-brand">SSP Registration</Link></li>
+              <li><Link href="/cscs-cards" className="transition-colors hover:text-brand">CSCS card types</Link></li>
+              <li><Link href="/about" className="transition-colors hover:text-brand">About us</Link></li>
+              <li><Link href="/faqs" className="transition-colors hover:text-brand">Questions and answers</Link></li>
+              <li><Link href="/contact" className="transition-colors hover:text-brand">Contact us</Link></li>
+            </ul>
+          </nav>
+
           <div className="text-sm">
-            <p className="font-semibold text-white">Information</p>
-            <ul className="mt-3 space-y-1">
-              <li><Link href="/about" className="hover:text-white">About us</Link></li>
-              <li><Link href="/contact" className="hover:text-white">Contact us</Link></li>
-              <li><Link href="/faqs" className="hover:text-white">Questions and answers</Link></li>
-              <li><Link href="/courses" className="hover:text-white">All courses</Link></li>
-              <li><Link href="/cscs-cards" className="hover:text-white">CSCS card types</Link></li>
-              {pages.map((p) => (
-                <li key={p.id}><Link href={`/policies/${p.slug}`} className="hover:text-white">{p.title}</Link></li>
+            <p className="text-sm font-semibold uppercase tracking-wider text-navy">Contact</p>
+            <ul className="mt-4 space-y-2.5">
+              {[settings.phone1, settings.phone2].filter(Boolean).map((n) => (
+                <li key={n}>
+                  <a href={tel(n)} className="inline-flex items-center gap-2 font-semibold text-navy transition-colors hover:text-brand">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" strokeLinejoin="round" /></svg>
+                    {n}
+                  </a>
+                </li>
               ))}
+              {wa ? (
+                <li>
+                  <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-brand">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#25d366]" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z" /></svg>
+                    WhatsApp us
+                  </a>
+                </li>
+              ) : null}
+              {settings.email ? <li><a href={`mailto:${settings.email}`} className="transition-colors hover:text-brand">{settings.email}</a></li> : null}
+              <li className="inline-flex items-center gap-2">
+                <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>
+                {settings.hours}
+              </li>
             </ul>
           </div>
         </div>
-        <div className="border-t border-white/10">
-          <div className="wrap py-5 text-center text-xs text-white/70">
-            <p>{settings.companyLine}</p>
-            <p className="mt-1">Copyright {new Date().getFullYear()} {settings.siteName}</p>
+
+        <div className="border-t border-line bg-white">
+          <div className="wrap flex flex-col gap-3 py-5 text-xs text-ink/60 md:flex-row md:items-center md:justify-between">
+            <p>{settings.companyLine}. Copyright {new Date().getFullYear()} {settings.siteName}.</p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1">
+              {pages.map((p) => (
+                <li key={p.id}><Link href={`/policies/${p.slug}`} className="transition-colors hover:text-brand">{p.title}</Link></li>
+              ))}
+            </ul>
           </div>
         </div>
       </footer>

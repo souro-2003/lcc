@@ -114,3 +114,28 @@ export type Slide = {
   isActive?: boolean;
   sortOrder?: number;
 };
+
+export type SspRegistration = {
+  id: string;
+  ref: string;
+  courseId: string;
+  courseTitle: string;
+  deliveryMethod: "CLASSROOM" | "REMOTE";
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  dateOfBirth: string;
+  email: string;
+  phone: string;
+  address1: string;
+  address2: string;
+  city: string;
+  county: string;
+  postcode: string;
+  country: string;
+  publication: "ELECTRONIC" | "PHYSICAL";
+  status: "NEW" | "CONFIRMED" | "CANCELLED";
+  contacted: boolean;
+  adminNotes: string;
+  createdAt: string;
+};
