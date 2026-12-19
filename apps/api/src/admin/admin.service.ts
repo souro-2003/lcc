@@ -48,7 +48,7 @@ export class AdminService {
     if (filter === "cancelled") where.status = "CANCELLED";
     if (f.course) where.courseId = String(f.course);
     if (f.type && ["CLASSROOM", "ONLINE", "SELF_PACED"].includes(f.type)) where.course = { type: f.type as "CLASSROOM" | "ONLINE" | "SELF_PACED" };
-    if (f.pay === "FULL" || f.pay === "DEPOSIT") where.payOption = f.pay;
+    if (f.pay === "FULL" || f.pay === "PARTIAL") where.payOption = f.pay;
     if (f.contacted === "yes") where.contacted = true;
     if (f.contacted === "no") where.contacted = false;
     const day = /^\d{4}-\d{2}-\d{2}$/;

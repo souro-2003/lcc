@@ -215,7 +215,7 @@ h3 {
 .sheet-landscape { width: 297mm; min-height: 210mm; }
 .print-color { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 @media print {
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4; margin: 10mm 12mm; }
   .no-print { display: none !important; }
   .sheet, .sheet-landscape { width: auto; min-height: 0; }
   .print-root { background: #fff; }

@@ -13,16 +13,16 @@ const ukDateTime = (iso: string) =>
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <tr className="border-b border-line">
-      <th className="w-[38%] bg-[#f5f8fa] px-3 py-2 text-left text-[12.5px] font-semibold text-navy">{label}</th>
-      <td className="px-3 py-2 text-[13px] text-ink">{value || <span className="text-ink/40">Not given</span>}</td>
+      <th className="print-color w-[38%] bg-[#f5f8fa] px-3 py-[5px] text-left text-[12px] font-semibold text-navy">{label}</th>
+      <td className="px-3 py-[5px] text-[12.5px] text-ink">{value || <span className="text-ink/40">Not given</span>}</td>
     </tr>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-5 break-inside-avoid">
-      <h2 className="border-l-4 border-brand bg-brand/[0.06] px-3 py-1.5 text-[13px] font-bold uppercase tracking-wide text-navy">{title}</h2>
+    <section className="mt-3 break-inside-avoid">
+      <h2 className="print-color border-l-4 border-brand bg-brand/[0.06] px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-navy">{title}</h2>
       <table className="w-full border-x border-line">
         <tbody>{children}</tbody>
       </table>
@@ -42,7 +42,7 @@ export default async function PrintBooking({ params }: { params: Promise<{ id: s
     <>
       <PrintBar back={`/admin/bookings/${b.id}`} label={`Booking ${b.ref}.`} />
       <main className="sheet mx-auto my-6 bg-white p-[14mm] shadow-[0_10px_30px_rgba(25,61,104,0.12)] print:my-0 print:p-0 print:shadow-none">
-        <header className="flex items-start justify-between gap-6 border-b-2 border-navy pb-4">
+        <header className="flex items-start justify-between gap-6 border-b-2 border-navy pb-3">
           <div className="flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/lcc_logo.png" alt={s.siteName} className="print-color h-14 w-auto bg-navy px-3 py-2" />
@@ -78,7 +78,7 @@ export default async function PrintBooking({ params }: { params: Promise<{ id: s
           <Row label="Course price" value={gbp(b.subtotalPence)} />
           {b.discountPence > 0 ? <Row label={`Discount${b.couponCode ? ` (code ${b.couponCode})` : ""}`} value={`minus ${gbp(b.discountPence)}`} /> : null}
           <Row label="Total" value={<b>{gbp(b.totalPence)}</b>} />
-          <Row label="Payment choice" value={b.payOption === "DEPOSIT" ? "Deposit now, balance later" : "Full payment"} />
+          <Row label="Payment choice" value={b.payOption === "PARTIAL" ? "Deposit now, balance later" : "Full payment"} />
           <Row label="Paid so far" value={gbp(b.amountPaidPence)} />
           <Row label="Balance to pay" value={<b className={balance > 0 ? "text-error" : ""}>{gbp(balance)}</b>} />
           <Row label="Status" value={STATUS_LABEL[b.status] ?? b.status} />
@@ -95,10 +95,10 @@ export default async function PrintBooking({ params }: { params: Promise<{ id: s
           <Row label="ID checked (type and number)" value={<span className="block h-5" />} />
         </Section>
 
-        <section className="mt-8 grid grid-cols-2 gap-10 break-inside-avoid">
+        <section className="mt-5 grid grid-cols-2 gap-10 break-inside-avoid">
           {["Candidate signature", "Staff signature"].map((who) => (
             <div key={who}>
-              <div className="h-12 border-b border-ink/60" />
+              <div className="h-10 border-b border-ink/60" />
               <div className="mt-1 flex justify-between text-[11.5px] text-ink/70">
                 <span>{who}</span>
                 <span>Date ____ / ____ / ________</span>
@@ -107,7 +107,7 @@ export default async function PrintBooking({ params }: { params: Promise<{ id: s
           ))}
         </section>
 
-        <footer className="mt-8 border-t border-line pt-2 text-center text-[10.5px] text-ink/60">{s.companyLine}</footer>
+        <footer className="mt-4 border-t border-line pt-2 text-center text-[10.5px] text-ink/60">{s.companyLine}</footer>
       </main>
     </>
   );

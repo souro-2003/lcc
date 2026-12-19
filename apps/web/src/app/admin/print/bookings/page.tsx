@@ -24,14 +24,14 @@ export default async function PrintBookings({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PrintBar back={`/admin/bookings${query ? `?${query}` : ""}`} label={`${rows.length} bookings.`} />
+      <PrintBar back={`/admin/bookings${query ? `?${query}` : ""}`} label={`${rows.length} booking${rows.length === 1 ? "" : "s"}.`} />
       <main className="sheet sheet-landscape mx-auto my-6 bg-white p-[10mm] shadow-[0_10px_30px_rgba(25,61,104,0.12)] print:my-0 print:p-0 print:shadow-none">
         <header className="flex items-end justify-between border-b-2 border-navy pb-3">
           <div>
             <p className="text-[18px] font-bold text-navy">{site.settings.siteName}: bookings</p>
             <p className="text-[11.5px] text-ink/70">{filters}</p>
           </div>
-          <p className="text-right text-[11.5px] text-ink/70">Printed {now} (UK time)<br />{rows.length} bookings, paid {gbp(paid)}, still to pay {gbp(owed)}</p>
+          <p className="text-right text-[11.5px] text-ink/70">Printed {now} (UK time)<br />{rows.length} booking{rows.length === 1 ? "" : "s"}, paid {gbp(paid)}, still to pay {gbp(owed)}</p>
         </header>
         <table className="mt-3 w-full border-collapse text-[11px]">
           <thead>

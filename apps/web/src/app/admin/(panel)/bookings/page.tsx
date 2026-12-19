@@ -56,7 +56,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           <select id="f-pay" name="pay" defaultValue={f.pay ?? ""} className="input">
             <option value="">Any</option>
             <option value="FULL">Full payment</option>
-            <option value="DEPOSIT">Deposit</option>
+            <option value="PARTIAL">Deposit</option>
           </select>
         </div>
         <div className="xl:col-span-2">
