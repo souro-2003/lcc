@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { randomBytes } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma.service";
-import { clean, isOn, ukEndOfDay } from "../util";
+import { clean, DEFAULT_SETTINGS, isOn, ukEndOfDay } from "../util";
 
 type Body = Record<string, unknown>;
 
@@ -31,15 +31,15 @@ export type SspFilters = { status?: string; course?: string; delivery?: string; 
 export class SspService {
   constructor(private readonly db: PrismaService) {}
 
-  // Courses a candidate can pre-register for: the CITB courses, or every course if there are none
+  // Course choices on the form, set in Admin, Home page and contact ("SSP Registration form: course choices")
   async courses() {
-    const citb = await this.db.course.findMany({
-      where: { isActive: true, category: "CITB" },
-      select: { id: true, title: true, type: true },
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-    });
-    if (citb.length) return citb;
-    return this.db.course.findMany({ where: { isActive: true }, select: { id: true, title: true, type: true }, orderBy: [{ sortOrder: "asc" }] });
+    const row = await this.db.setting.findUnique({ where: { key: "sspCourses" } });
+    const text = row?.value?.trim() ? row.value : DEFAULT_SETTINGS.sspCourses;
+    return text
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((title) => ({ id: title, title }));
   }
 
   // Public form. Every required box is checked here as well as in the browser.
@@ -48,7 +48,7 @@ export class SspService {
     if (clean(input.website)) return { ok: true, ref: makeRef() };
 
     const v = {
-      courseId: clean(input.courseId, 60),
+      courseId: clean(input.courseId, 120),
       deliveryMethod: clean(input.deliveryMethod, 20).toUpperCase(),
       firstName: clean(input.firstName, 80),
       middleName: clean(input.middleName, 80),
@@ -66,7 +66,8 @@ export class SspService {
     };
 
     const errors: Record<string, string> = {};
-    const course = v.courseId ? await this.db.course.findFirst({ where: { id: v.courseId, isActive: true }, select: { id: true, title: true } }) : null;
+    const choices = await this.courses();
+    const course = choices.find((c) => c.id === v.courseId);
     if (!course) errors.courseId = "Please choose your course";
     if (!DELIVERY.includes(v.deliveryMethod)) errors.deliveryMethod = "Please choose classroom or remote";
     if (!v.firstName) errors.firstName = "Please enter your first name";
@@ -87,7 +88,7 @@ export class SspService {
     if (Object.keys(errors).length) return { ok: false, errors };
 
     const row = await this.db.sspRegistration.create({
-      data: { ...v, courseId: course!.id, courseTitle: course!.title, ref: makeRef() },
+      data: { ...v, courseId: "", courseTitle: course!.title, ref: makeRef() },
       select: { ref: true },
     });
     return { ok: true, ref: row.ref };
@@ -97,7 +98,7 @@ export class SspService {
   list(f: SspFilters = {}) {
     const where: Prisma.SspRegistrationWhereInput = {};
     if (f.status && (SSP_STATUSES as readonly string[]).includes(f.status)) where.status = f.status;
-    if (f.course) where.courseId = f.course;
+    if (f.course) where.courseTitle = f.course;
     if (f.delivery && DELIVERY.includes(f.delivery)) where.deliveryMethod = f.delivery;
     if (f.contacted === "yes") where.contacted = true;
     if (f.contacted === "no") where.contacted = false;

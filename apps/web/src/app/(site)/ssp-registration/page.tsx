@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SspRegistrationPage() {
-  const [courses, site] = await Promise.all([cached<{ id: string; title: string; type: string }[]>("/public/ssp/courses", []), getSite()]);
+  const [courses, site] = await Promise.all([cached<{ id: string; title: string }[]>("/public/ssp/courses", []), getSite()]);
   const s = site.settings;
   return (
     <div className="bg-[#f5f8fa]">

@@ -4,7 +4,7 @@ import { startTransition, useActionState } from "react";
 import { submitSsp, type SspState } from "@/lib/actions/ssp";
 import { COUNTRIES } from "@/lib/ssp";
 
-type Course = { id: string; title: string; type: string };
+type Course = { id: string; title: string };
 
 function Field({ id, label, required, hint, error, children }: { id: string; label: string; required?: boolean; hint?: string; error?: string; children: React.ReactNode }) {
   return (

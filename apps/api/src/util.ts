@@ -83,6 +83,7 @@ export const DEFAULT_SETTINGS = {
   address: "G04, Unit 3, Pure Life, 399 Uxbridge Road, Southall, Middlesex, UB1 3EJ",
   companyLine: "Learning Connect Construction is a part of Oxford Care Services. Registration Number 09258406",
   announcement: "",
+  sspCourses: "SSSTS - 2 days\nSSSTS Refresher - 1 day\nSMSTS - 5 days\nSMSTS Refresher - 2 days",
   openingHours: "Tu-Su 09:00-19:00",
   mapsUrl: "",
   socialLinks: "",

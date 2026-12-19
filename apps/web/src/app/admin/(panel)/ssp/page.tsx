@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { admin } from "@/lib/api";
-import type { Course, SspRegistration } from "@/lib/types";
+import type { SspRegistration } from "@/lib/types";
 import AutoSubmitForm from "@/components/AutoSubmitForm";
 import { SSP_DELIVERY, SSP_STATUS, ukDate } from "@/lib/ssp";
 
@@ -18,7 +18,7 @@ const STATUS_STYLE: Record<string, string> = {
 export default async function SspAdmin({ searchParams }: { searchParams: Promise<F> }) {
   const f = await searchParams;
   const query = qs(f);
-  const [rows, courses] = await Promise.all([admin<SspRegistration[]>(`/admin/ssp?${query}`), admin<Course[]>("/admin/courses")]);
+  const [rows, courses] = await Promise.all([admin<SspRegistration[]>(`/admin/ssp?${query}`), admin<{ id: string; title: string }[]>("/public/ssp/courses")]);
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -41,7 +41,7 @@ export default async function SspAdmin({ searchParams }: { searchParams: Promise
           <label className="label" htmlFor="s-course">Course</label>
           <select id="s-course" name="course" defaultValue={f.course ?? ""} className="input">
             <option value="">All courses</option>
-            {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+            {courses.map((c) => <option key={c.id} value={c.title}>{c.title}</option>)}
           </select>
         </div>
         <div>
