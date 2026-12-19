@@ -41,6 +41,9 @@ export default async function BookingDetail({
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold text-navy">{b.firstName} {b.lastName}</h1>
         <span className={`badge ${STATUS_STYLE[b.status]}`}>{STATUS_LABEL[b.status]}</span>
+        <a href={`/admin/print/booking/${b.id}`} target="_blank" className="btn-outline btn-sm ml-auto">
+          Print or save booking form as PDF
+        </a>
       </div>
       {saved ? <p className="rounded-xl bg-teal/15 p-3 text-sm text-navy">Saved.</p> : null}
 

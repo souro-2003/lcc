@@ -45,7 +45,8 @@ export type Booking = {
   contacted: boolean;
   adminNotes: string;
   createdAt: string;
-  course: { title: string; slug: string };
+  acceptedTerms?: boolean;
+  course: { title: string; slug: string; type?: string; location?: string; duration?: string };
 };
 
 export type BookingSummary = {

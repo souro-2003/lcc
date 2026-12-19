@@ -1,6 +1,7 @@
 import { admin } from "@/lib/api";
 import { pounds, STATUS_LABEL } from "@/lib/pricing";
 import type { Booking } from "@/lib/types";
+import { filterQuery } from "@/lib/bookingFilters";
 
 const cell = (value: unknown) => {
   let s = String(value ?? "");
@@ -10,9 +11,7 @@ const cell = (value: unknown) => {
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const filter = encodeURIComponent(url.searchParams.get("filter") ?? "all");
-  const q = encodeURIComponent(url.searchParams.get("q") ?? "");
-  const rows = await admin<Booking[]>(`/admin/bookings?filter=${filter}&q=${q}`);
+  const rows = await admin<Booking[]>(`/admin/bookings?${filterQuery(url.searchParams)}`);
 
   const header = ["Date", "Reference", "First name", "Last name", "Email", "Phone", "Course", "CSCS card", "Chosen date", "Status", "Total (£)", "Paid (£)", "Balance (£)", "Coupon", "Contacted", "Notes"];
   const lines = rows.map((b) =>

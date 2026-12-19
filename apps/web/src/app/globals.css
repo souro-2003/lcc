@@ -209,3 +209,19 @@ h3 {
   .hero-slide, .hero-slide.is-on, .hero-slide .hero-copy > *, .hero-slide .hero-bg { transition: none !important; transform: none !important; }
   .hero-progress { animation: none; width: 100%; }
 }
+
+/* Printable admin sheets (booking form and bookings list) */
+.sheet { width: 210mm; min-height: 297mm; }
+.sheet-landscape { width: 297mm; min-height: 210mm; }
+.print-color { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .no-print { display: none !important; }
+  .sheet, .sheet-landscape { width: auto; min-height: 0; }
+  .print-root { background: #fff; }
+  thead { display: table-header-group; }
+}
+@media print {
+  @page landscape { size: A4 landscape; margin: 10mm; }
+  .sheet-landscape { page: landscape; }
+}

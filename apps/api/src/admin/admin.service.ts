@@ -36,13 +36,27 @@ export class AdminService {
 
   // Bookings
 
-  bookings(filter?: string, q?: string) {
+  // Booking list with the admin's filters: status, course, way of learning, payment choice,
+  // followed up or not, booked between two dates (UK days) and a search box
+  bookings(f: BookingFilters = {}) {
     const where: Prisma.BookingWhereInput = {};
+    const filter = f.filter;
     if (filter === "unpaid") where.status = { in: ["LEAD", "UNPAID"] };
+    if (filter === "lead") where.status = "LEAD";
     if (filter === "partial") where.status = "PARTIAL";
     if (filter === "paid") where.status = "PAID";
     if (filter === "cancelled") where.status = "CANCELLED";
-    const term = (q ?? "").trim();
+    if (f.course) where.courseId = String(f.course);
+    if (f.type && ["CLASSROOM", "ONLINE", "SELF_PACED"].includes(f.type)) where.course = { type: f.type as "CLASSROOM" | "ONLINE" | "SELF_PACED" };
+    if (f.pay === "FULL" || f.pay === "DEPOSIT") where.payOption = f.pay;
+    if (f.contacted === "yes") where.contacted = true;
+    if (f.contacted === "no") where.contacted = false;
+    const day = /^\d{4}-\d{2}-\d{2}$/;
+    const created: Prisma.DateTimeFilter = {};
+    if (f.from && day.test(f.from)) created.gte = new Date(ukEndOfDay(f.from).getTime() - 24 * 60 * 60 * 1000 + 1);
+    if (f.to && day.test(f.to)) created.lte = ukEndOfDay(f.to);
+    if (created.gte || created.lte) where.createdAt = created;
+    const term = (f.q ?? "").trim();
     if (term) {
       where.OR = [
         { email: { contains: term, mode: "insensitive" } },
@@ -54,14 +68,17 @@ export class AdminService {
     }
     return this.db.booking.findMany({
       where,
-      include: { course: { select: { title: true, slug: true } } },
+      include: { course: { select: { title: true, slug: true, type: true, location: true, duration: true } } },
       orderBy: { createdAt: "desc" },
       take: 2000,
     });
   }
 
   booking(id: string) {
-    return this.db.booking.findUnique({ where: { id }, include: { course: { select: { title: true, slug: true } } } });
+    return this.db.booking.findUnique({
+      where: { id },
+      include: { course: { select: { title: true, slug: true, type: true, location: true, duration: true } } },
+    });
   }
 
   async updateBooking(id: string, body: Body) {
@@ -347,3 +364,14 @@ export class AdminService {
 function offerPrices(normal: number, offer: number) {
   return offer > 0 && offer < normal ? { pricePence: offer, wasPricePence: normal } : { pricePence: normal, wasPricePence: 0 };
 }
+
+export type BookingFilters = {
+  filter?: string;
+  course?: string;
+  type?: string;
+  pay?: string;
+  contacted?: string;
+  from?: string;
+  to?: string;
+  q?: string;
+};

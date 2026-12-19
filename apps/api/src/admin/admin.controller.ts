@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { AdminGuard } from "../auth/admin.guard";
-import { AdminService } from "./admin.service";
+import { AdminService, type BookingFilters } from "./admin.service";
 
 type Body_ = Record<string, unknown>;
 
@@ -16,8 +16,8 @@ export class AdminController {
   }
 
   @Get("bookings")
-  bookings(@Query("filter") filter?: string, @Query("q") q?: string) {
-    return this.admin.bookings(filter, q);
+  bookings(@Query() query: BookingFilters) {
+    return this.admin.bookings(query ?? {});
   }
 
   @Get("bookings/:id")
