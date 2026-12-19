@@ -10,6 +10,7 @@ const NEW_ADDRESS = "Unit 3, Pure Life, 399 Uxbridge Road, Southall, Middlesex, 
 const SHORT_ADDRESS = "399 Uxbridge Rd, London UB1 3EJ, United Kingdom";
 const DONE_KEY_2 = "_update_address_2026_12b";
 const DONE_KEY_3 = "_update_map_2026_12c";
+const DONE_KEY_4 = "_update_hours_2026_12d";
 const MAP_LISTING = "Learning Connect Construction, 399 Uxbridge Rd, London UB1 3EJ";
 const OLD_PHONE = "020 3745 5558";
 
@@ -22,6 +23,23 @@ export class SettingsUpdate implements OnApplicationBootstrap {
     await this.contactUpdate();
     await this.addressUpdate();
     await this.mapUpdate();
+    await this.hoursUpdate();
+  }
+
+  // Opening hours now 9am to 5pm (the days stay the same)
+  private async hoursUpdate() {
+    try {
+      if (await this.db.setting.findUnique({ where: { key: DONE_KEY_4 } })) return;
+      const rows = Object.fromEntries((await this.db.setting.findMany({ where: { key: { in: ["hours", "openingHours"] } } })).map((r) => [r.key, r.value]));
+      const set = (key: string, value: string) => this.db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
+      const jobs = [];
+      if (!rows.hours || /9\s*am\s*to\s*7\s*pm/i.test(rows.hours)) jobs.push(set("hours", (rows.hours || "9am to 7pm, Tuesday to Sunday").replace(/9\s*am\s*to\s*7\s*pm/i, "9am to 5pm")));
+      if (!rows.openingHours || rows.openingHours.includes("19:00")) jobs.push(set("openingHours", (rows.openingHours || "Tu-Su 09:00-19:00").replace(/19:00/g, "17:00")));
+      jobs.push(this.db.setting.create({ data: { key: DONE_KEY_4, value: new Date().toISOString() } }));
+      await this.db.$transaction(jobs);
+    } catch (e) {
+      this.log.warn(`Could not update the opening hours: ${(e as Error).message}`);
+    }
   }
 
   // Map shows the Google business listing (name and stars), and the centre's map position is filled in
