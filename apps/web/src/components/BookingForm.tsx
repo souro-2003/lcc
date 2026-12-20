@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { checkCoupon, getResume, saveLead, startCheckout } from "@/lib/actions/booking";
 import { gbp, quote, type CouponLike, type PayOption } from "@/lib/pricing";
+import HseFields from "@/components/HseFields";
+import { dmy, EMPTY_HSE, optLabel, type HseForm } from "@/lib/hse";
 
 type Props = {
   course: {
@@ -13,6 +15,8 @@ type Props = {
     allowPartial: boolean;
     depositPence: number;
     dates: string[];
+    formType?: string;
+    trainingPence?: number;
   };
   policies: { slug: string; title: string }[];
   cardType?: string;
@@ -25,6 +29,10 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
   const [step, setStep] = useState(1);
   const [bookingId, setBookingId] = useState("");
   const [details, setDetails] = useState({ firstName: "", lastName: "", email: "", phone: "" });
+  // CITB Health, Safety and Environment Test: the full form and the training fee
+  const hse = course.formType === "HSE";
+  const [hseForm, setHseForm] = useState<HseForm>(EMPTY_HSE);
+  const [trainingPence, setTrainingPence] = useState(0);
 
   // A link sent by the team (with ?b=...) lets a candidate carry on at the payment step.
   useEffect(() => {
@@ -34,6 +42,7 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
         if (!r) return;
         setResume(r);
         setBookingId(r.bookingId);
+        setTrainingPence(r.trainingPence ?? 0);
         setStep(2);
       })
       .catch(() => {});
@@ -50,23 +59,36 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
   const [marketingOk, setMarketingOk] = useState(false);
   const [formError, setFormError] = useState("");
 
-  const q = quote(course, coupon, payOption);
+  const q = quote({ ...course, pricePence: course.pricePence + (hse ? trainingPence : 0) }, coupon, payOption);
 
-  const set = (key: keyof typeof details) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  // A message disappears as soon as its box is changed
+  const clearErrors = (keys: string[]) => {
+    if (keys.some((k) => errors[k])) setErrors(Object.fromEntries(Object.entries(errors).filter(([k]) => !keys.includes(k))));
+  };
+  const set = (key: keyof typeof details) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setDetails({ ...details, [key]: e.target.value });
+    clearErrors([key]);
+  };
+  const updateHse = (next: HseForm) => {
+    clearErrors((Object.keys(next) as (keyof HseForm)[]).filter((k) => next[k] !== hseForm[k]));
+    setHseForm(next);
+  };
 
   async function submitDetails(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setErrors({});
     try {
-      const res = await saveLead({ bookingId: bookingId || undefined, courseId: course.id, cardType, ...details });
+      const res = await saveLead({ bookingId: bookingId || undefined, courseId: course.id, cardType, ...details, ...(hse ? { form: hseForm } : {}) });
       if (res.ok && res.bookingId) {
         setBookingId(res.bookingId);
+        setTrainingPence(res.trainingPence ?? 0);
         setStep(2);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         setErrors(res.errors ?? { form: "Something went wrong. Please try again." });
+        // Take the candidate to the first box that needs fixing
+        requestAnimationFrame(() => document.querySelector<HTMLElement>("[aria-invalid=true], .text-error")?.scrollIntoView({ behavior: "smooth", block: "center" }));
       }
     } catch {
       setErrors({ form: "Something went wrong. Please try again." });
@@ -113,10 +135,10 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
 
   const field = (key: keyof typeof details, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <div>
-      <label htmlFor={key} className="label">{label}</label>
+      <label htmlFor={key} className="label">{label}{hse ? <span className="text-error" aria-hidden="true"> *</span> : null}</label>
       <input
         id={key}
-        className={`input ${errors[key] ? "border-error" : ""}`}
+        className={`input ${hse && (key === "firstName" || key === "lastName") ? "uppercase placeholder:normal-case" : ""} ${errors[key] ? "border-error" : ""}`}
         value={details[key]}
         onChange={set(key)}
         aria-invalid={!!errors[key]}
@@ -158,15 +180,57 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
 
       {step === 1 ? (
         <form onSubmit={submitDetails} className="space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {field("firstName", "First name", { autoComplete: "given-name", placeholder: "e.g. John" })}
-            {field("lastName", "Last name", { autoComplete: "family-name", placeholder: "e.g. James" })}
-          </div>
-          {field("email", "Email address", { type: "email", autoComplete: "email", inputMode: "email", placeholder: "you@example.com" })}
-          {field("phone", "Mobile number", { type: "tel", autoComplete: "tel", inputMode: "tel", placeholder: "07..." })}
+          {hse ? (
+            <>
+              <div className="border-l-4 border-brand bg-brand/[0.06] p-4 text-sm text-ink/80">
+                <p>
+                  Fill in this form to book your CITB Health, Safety and Environment Test, also known as the touch screen test. The test booking is{" "}
+                  <b className="text-navy">{gbp(course.pricePence)} (non-refundable)</b>, which includes the CITB exam fee and the admin and booking fee.
+                </p>
+                {course.trainingPence ? (
+                  <p className="mt-2 font-semibold text-navy">
+                    If you need CITB Health, Safety and Environment training, there is an extra fee of {gbp(course.trainingPence)} (non-refundable) for each training session.
+                  </p>
+                ) : null}
+                <p className="mt-2 text-xs text-ink/60">Your answers are saved in capital letters. Boxes marked with a red star must be filled in.</p>
+              </div>
+              <HseFields
+                form={hseForm}
+                setForm={updateHse}
+                errors={errors}
+                basics={
+                  <>
+                    {field("firstName", "First name or given name", { autoComplete: "given-name", placeholder: "e.g. John" })}
+                    {field("lastName", "Last name or surname", { autoComplete: "family-name", placeholder: "e.g. James" })}
+                    {field("phone", "Mobile number", { type: "tel", autoComplete: "tel", inputMode: "tel", placeholder: "07..." })}
+                    {field("email", "Email address", { type: "email", autoComplete: "email", inputMode: "email", placeholder: "you@example.com" })}
+                  </>
+                }
+              />
+              <div className="border border-line bg-white p-4 text-sm">
+                <div className="flex justify-between"><span>HS&amp;E test booking</span><span>{gbp(course.pricePence)}</span></div>
+                {hseForm.needTraining === "YES" && course.trainingPence ? (
+                  <div className="mt-1 flex justify-between"><span>CITB HS&amp;E operative training</span><span>{gbp(course.trainingPence)}</span></div>
+                ) : null}
+                <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold text-navy">
+                  <span>Total</span>
+                  <span>{gbp(course.pricePence + (hseForm.needTraining === "YES" ? course.trainingPence ?? 0 : 0))}</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {field("firstName", "First name", { autoComplete: "given-name", placeholder: "e.g. John" })}
+                {field("lastName", "Last name", { autoComplete: "family-name", placeholder: "e.g. James" })}
+              </div>
+              {field("email", "Email address", { type: "email", autoComplete: "email", inputMode: "email", placeholder: "you@example.com" })}
+              {field("phone", "Mobile number", { type: "tel", autoComplete: "tel", inputMode: "tel", placeholder: "07..." })}
+            </>
+          )}
           {errors.form ? <p className="rounded-xl bg-error/10 p-3 text-sm text-error">{errors.form}</p> : null}
           <button type="submit" className="btn w-full py-4 text-base" disabled={busy}>
-            {busy ? "Saving..." : "Continue"}
+            {busy ? "Saving..." : hse ? "Continue to payment" : "Continue"}
           </button>
           <p className="text-center text-xs text-ink/60">
             No account needed. We save these details so our team can help if you do not finish your booking.
@@ -176,7 +240,17 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
         <form onSubmit={pay} className="space-y-6">
           {resume ? <p className="rounded-xl bg-brand/10 p-3 text-sm text-navy">Welcome back, {resume.firstName}. You are one step from finishing your booking.</p> : null}
 
-          {course.dates.length ? (
+          {hse && hseForm.appointmentDate ? (
+            <div className="border border-line bg-white p-4 text-sm">
+              <p className="font-semibold text-navy">Your test</p>
+              <p className="mt-1 text-ink/80">
+                {dmy(hseForm.appointmentDate)}, {optLabel("appointmentTime", hseForm.appointmentTime).toLowerCase()}
+                {hseForm.needTraining === "YES" ? `. Training on ${dmy(hseForm.trainingDate)}, 8am to 4pm` : ""}
+              </p>
+            </div>
+          ) : null}
+
+          {!hse && course.dates.length ? (
             <div>
               <label htmlFor="preferredDate" className="label">Choose your date</label>
               <select id="preferredDate" className="input" value={preferredDate} onChange={(e) => setPreferredDate(e.target.value)}>
@@ -207,7 +281,14 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
           </div>
 
           <div className="rounded-xl bg-neutral/20 p-4 text-sm">
-            <div className="flex justify-between"><span>{course.title}</span><span>{gbp(q.subtotal)}</span></div>
+            {hse && trainingPence ? (
+              <>
+                <div className="flex justify-between"><span>{course.title}</span><span>{gbp(course.pricePence)}</span></div>
+                <div className="mt-1 flex justify-between"><span>CITB HS&amp;E operative training</span><span>{gbp(trainingPence)}</span></div>
+              </>
+            ) : (
+              <div className="flex justify-between"><span>{course.title}</span><span>{gbp(q.subtotal)}</span></div>
+            )}
             {q.discount > 0 ? (
               <div className="mt-1 flex justify-between font-semibold text-error"><span>Discount ({coupon?.code})</span><span>minus {gbp(q.discount)}</span></div>
             ) : null}
@@ -234,10 +315,10 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
                 .
               </span>
             </label>
-            <label className="flex gap-3">
+            {hse ? null : <label className="flex gap-3">
               <input type="checkbox" className="mt-1 h-4 w-4 accent-[#0065bd]" checked={marketingOk} onChange={(e) => setMarketingOk(e.target.checked)} />
               <span>Email me about related courses and offers (optional).</span>
-            </label>
+            </label>}
           </div>
 
           {formError ? <p className="rounded-xl bg-error/10 p-3 text-sm text-error">{formError}</p> : null}

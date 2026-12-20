@@ -83,6 +83,23 @@ export default async function CourseEdit({
           <p className="mt-2 text-xs text-ink/60">Leave the box unticked for full payment only.</p>
         </div>
 
+        <div className="grid gap-5 border border-line p-4 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="formType">Booking form</label>
+            <select id="formType" name="formType" defaultValue={c?.formType ?? "STANDARD"} className="input">
+              <option value="STANDARD">Short form (name, email, mobile)</option>
+              <option value="HSE">Full CITB HS&amp;E Test form</option>
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="trainingFee">HS&amp;E training fee (£)</label>
+            <input id="trainingFee" name="trainingFee" type="number" step="0.01" min="0" defaultValue={c && c.trainingPence ? pounds(c.trainingPence) : ""} className="input" placeholder="e.g. 150" />
+          </div>
+          <p className="text-xs text-ink/60 sm:col-span-2">
+            The full form asks every question from the paper HS&amp;E Test booking form. The training fee is added only when the candidate ticks that they need training.
+          </p>
+        </div>
+
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="duration">Duration</label>

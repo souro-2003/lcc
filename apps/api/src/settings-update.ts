@@ -11,6 +11,7 @@ const SHORT_ADDRESS = "399 Uxbridge Rd, London UB1 3EJ, United Kingdom";
 const DONE_KEY_2 = "_update_address_2026_12b";
 const DONE_KEY_3 = "_update_map_2026_12c";
 const DONE_KEY_4 = "_update_hours_2026_12d";
+const DONE_KEY_5 = "_update_hse_form_2026_12e";
 const MAP_LISTING = "Learning Connect Construction, 399 Uxbridge Rd, London UB1 3EJ";
 const OLD_PHONE = "020 3745 5558";
 
@@ -24,6 +25,25 @@ export class SettingsUpdate implements OnApplicationBootstrap {
     await this.addressUpdate();
     await this.mapUpdate();
     await this.hoursUpdate();
+    await this.hseFormUpdate();
+  }
+
+  // The CITB Health, Safety and Environment Test gets the full booking form and the £150 training fee
+  private async hseFormUpdate() {
+    try {
+      if (await this.db.setting.findUnique({ where: { key: DONE_KEY_5 } })) return;
+      const courses = await this.db.course.findMany({ select: { id: true, slug: true, title: true, trainingPence: true } });
+      const hse = courses.filter(
+        (c) => c.slug === "citb-hse-test" || (/health,?\s*safety\s*(and|&)\s*environment(al)?\s*test|hs&?e\s*test/i.test(c.title) && !/revision/i.test(c.title))
+      );
+      await this.db.$transaction([
+        ...hse.map((c) => this.db.course.update({ where: { id: c.id }, data: { formType: "HSE", trainingPence: c.trainingPence || 15000 } })),
+        this.db.setting.create({ data: { key: DONE_KEY_5, value: new Date().toISOString() } }),
+      ]);
+      if (hse.length) this.log.log(`Full HS&E booking form turned on for: ${hse.map((c) => c.title).join(", ")}`);
+    } catch (e) {
+      this.log.warn(`Could not turn on the HS&E booking form: ${(e as Error).message}`);
+    }
   }
 
   // Opening hours now 9am to 5pm (the days stay the same)

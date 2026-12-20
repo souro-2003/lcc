@@ -46,6 +46,10 @@ model Course {
   // Optional Google title and description. Empty means the site writes them from the course details.
   seoTitle     String     @default("")
   seoDescription String   @default("")
+  // STANDARD is the short form. HSE is the full CITB Health, Safety and Environment Test form.
+  formType     String     @default("STANDARD")
+  // HSE form only: fee added when the candidate needs the HS&E training
+  trainingPence Int       @default(0)
   isActive     Boolean    @default(true)
   sortOrder    Int        @default(0)
   bookings     Booking[]
@@ -64,6 +68,9 @@ model Booking {
   phone           String
   preferredDate   String        @default("")
   cardType        String        @default("")
+  // Answers from the full CITB HS&E Test form (empty for other courses)
+  formData        Json          @default("{}")
+  trainingPence   Int           @default(0)
   payOption       String        @default("FULL")
   couponCode      String        @default("")
   subtotalPence   Int           @default(0)

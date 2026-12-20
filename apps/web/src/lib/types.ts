@@ -12,6 +12,8 @@ export type Course = {
   wasPricePence?: number;
   seoTitle?: string;
   seoDescription?: string;
+  formType?: string;
+  trainingPence?: number;
   updatedAt?: string;
   allowPartial: boolean;
   depositPence: number;
@@ -46,7 +48,9 @@ export type Booking = {
   adminNotes: string;
   createdAt: string;
   acceptedTerms?: boolean;
-  course: { title: string; slug: string; type?: string; location?: string; duration?: string };
+  formData?: Record<string, unknown>;
+  trainingPence?: number;
+  course: { title: string; slug: string; type?: string; location?: string; duration?: string; formType?: string; pricePence?: number };
 };
 
 export type BookingSummary = {

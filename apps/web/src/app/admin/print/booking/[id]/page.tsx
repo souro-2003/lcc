@@ -4,6 +4,7 @@ import { getSite } from "@/lib/settings";
 import { gbp, STATUS_LABEL, TYPE_LABEL } from "@/lib/pricing";
 import type { Booking } from "@/lib/types";
 import PrintBar from "@/components/PrintBar";
+import HsePrint from "@/components/HsePrint";
 
 export const metadata = { title: "Booking form", robots: { index: false } };
 
@@ -37,6 +38,16 @@ export default async function PrintBooking({ params }: { params: Promise<{ id: s
   if (!b) notFound();
   const s = site.settings;
   const balance = b.status === "CANCELLED" ? 0 : Math.max(0, b.totalPence - b.amountPaidPence);
+
+  // The HS&E test has its own two page form, like the paper one
+  if (b.course.formType === "HSE") {
+    return (
+      <>
+        <PrintBar back={`/admin/bookings/${b.id}`} label={`HS&E Test booking ${b.ref}.`} />
+        <HsePrint b={b} s={s} />
+      </>
+    );
+  }
 
   return (
     <>

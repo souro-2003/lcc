@@ -48,6 +48,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
 
   const dateRows = upcoming(course.dates);
   const dates = dateRows.map(formatRow);
+  const hse = course.formType === "HSE";
   const deposit = course.allowPartial && course.depositPence > 0 && course.depositPence < course.pricePence;
 
   // Key facts: the standard ones first, then every extra line the admin added as "Label | Value"
@@ -75,7 +76,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
       </div>
     ) : null}
     <JsonLd data={courseSchema(course, site.settings, dateRows)} />
-    <div className="wrap grid gap-8 py-8 lg:grid-cols-2">
+    <div className={`wrap grid gap-8 py-8 ${hse ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : "lg:grid-cols-2"}`}>
       <section>
         <div className="flex flex-wrap gap-2">
           <span className="badge">{CATEGORY_LABEL[course.category] ?? course.category}</span>
@@ -118,7 +119,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         ) : null}
       </section>
 
-      <section id="book" className="scroll-mt-36 lg:sticky lg:top-[136px] lg:self-start">
+      <section id="book" className={`scroll-mt-36 ${hse ? "" : "lg:sticky lg:top-[136px] lg:self-start"}`}>
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <BookingForm
             course={{
@@ -128,6 +129,8 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
               allowPartial: course.allowPartial,
               depositPence: course.depositPence,
               dates,
+              formType: course.formType,
+              trainingPence: course.trainingPence ?? 0,
             }}
             policies={policies}
           />

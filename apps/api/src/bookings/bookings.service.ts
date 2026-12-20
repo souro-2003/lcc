@@ -3,6 +3,11 @@ import { randomBytes } from "crypto";
 import { PrismaService } from "../prisma.service";
 import { PaymentsService } from "./payments.service";
 import { clean, quote } from "../util";
+import { readHse } from "./hse";
+
+const TIME_LABEL: Record<string, string> = { MORNING: "morning (8am to 12pm)", AFTERNOON: "afternoon (12pm to 4pm)", EVENING: "evening (4pm to 6:30pm)" };
+const ukLong = (iso: string) =>
+  iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }) : "";
 
 function makeRef() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -27,27 +32,47 @@ export class BookingsService {
   // Step 1. Saves the candidate as soon as they press Continue, so an unfinished booking
   // still shows in the admin panel with an email and phone number.
   async saveLead(input: Record<string, unknown>) {
+    const course = await this.db.course.findFirst({ where: { id: clean(input.courseId), isActive: true } });
+    const hse = course?.formType === "HSE";
     const data = {
       firstName: clean(input.firstName, 60),
       lastName: clean(input.lastName, 60),
       email: clean(input.email, 120).toLowerCase(),
       phone: clean(input.phone, 30),
     };
+    if (hse) {
+      data.firstName = data.firstName.toUpperCase();
+      data.lastName = data.lastName.toUpperCase();
+    }
     const errors: Record<string, string> = {};
     if (!data.firstName) errors.firstName = "Please enter your first name";
     if (!data.lastName) errors.lastName = "Please enter your last name";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = "Please enter a valid email address";
     if (data.phone.replace(/\D/g, "").length < 9) errors.phone = "Please enter a valid mobile number";
+    const form = hse ? readHse(input) : null;
+    if (form) Object.assign(errors, form.errors);
     if (Object.keys(errors).length) return { ok: false, errors };
 
-    const course = await this.db.course.findFirst({ where: { id: clean(input.courseId), isActive: true } });
     if (!course) return { ok: false, errors: { form: "Sorry, this course is no longer available." } };
+
+    // HS&E test: the training fee is added when the candidate needs the training
+    const trainingPence = form && form.data.needTraining === "YES" ? course.trainingPence : 0;
+    const extra = form
+      ? {
+          formData: form.data,
+          trainingPence,
+          preferredDate: `${ukLong(form.data.appointmentDate)}, ${TIME_LABEL[form.data.appointmentTime] ?? ""}`,
+          marketingOk: form.data.citbContact === "YES",
+          subtotalPence: course.pricePence + trainingPence,
+          totalPence: course.pricePence + trainingPence,
+        }
+      : {};
 
     const bookingId = clean(input.bookingId);
     if (bookingId) {
       const updated = await this.db.booking.updateMany({
         where: { id: bookingId, courseId: course.id, status: { in: ["LEAD", "UNPAID"] } },
-        data,
+        data: { ...data, ...extra },
       });
       if (updated.count === 1) return { ok: true, bookingId };
     }
@@ -60,9 +85,10 @@ export class BookingsService {
         courseId: course.id,
         subtotalPence: course.pricePence,
         totalPence: course.pricePence,
+        ...extra,
       },
     });
-    return { ok: true, bookingId: booking.id };
+    return { ok: true, bookingId: booking.id, trainingPence };
   }
 
   async checkCoupon(code: unknown) {
@@ -86,12 +112,15 @@ export class BookingsService {
     const coupon = code ? await this.findCoupon(code) : null;
     if (code && !coupon) return { ok: false, error: "Sorry, that discount code is not valid." };
 
-    const q = quote(booking.course, coupon, input.payOption === "PARTIAL" ? "PARTIAL" : "FULL");
+    const hse = booking.course.formType === "HSE";
+    const priced = { ...booking.course, pricePence: booking.course.pricePence + (hse ? booking.trainingPence : 0) };
+    const q = quote(priced, coupon, input.payOption === "PARTIAL" ? "PARTIAL" : "FULL");
 
     await this.db.booking.update({
       where: { id: booking.id },
       data: {
-        preferredDate: clean(input.preferredDate, 120),
+        // The HS&E form already holds the test date and time
+        ...(hse ? {} : { preferredDate: clean(input.preferredDate, 120) }),
         payOption: q.partial ? "PARTIAL" : "FULL",
         couponCode: coupon?.code ?? "",
         subtotalPence: q.subtotal,
@@ -99,7 +128,7 @@ export class BookingsService {
         totalPence: q.total,
         status: "UNPAID",
         acceptedTerms: true,
-        marketingOk: input.marketingOk === true,
+        ...(hse ? {} : { marketingOk: input.marketingOk === true }),
       },
     });
 
@@ -117,7 +146,7 @@ export class BookingsService {
     const b = await this.db.booking.findFirst({
       where: { id, courseId, status: { in: ["LEAD", "UNPAID"] } },
     });
-    return b ? { bookingId: b.id, firstName: b.firstName } : null;
+    return b ? { bookingId: b.id, firstName: b.firstName, trainingPence: b.trainingPence } : null;
   }
 
   private summary(b: {

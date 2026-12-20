@@ -77,7 +77,7 @@ export class AdminService {
   booking(id: string) {
     return this.db.booking.findUnique({
       where: { id },
-      include: { course: { select: { title: true, slug: true, type: true, location: true, duration: true } } },
+      include: { course: { select: { title: true, slug: true, type: true, location: true, duration: true, formType: true, pricePence: true } } },
     });
   }
 
@@ -142,6 +142,8 @@ export class AdminService {
       description: clean(body.description, 20000),
       seoTitle: clean(body.seoTitle, 80),
       seoDescription: clean(body.seoDescription, 200),
+      formType: clean(body.formType) === "HSE" ? "HSE" : "STANDARD",
+      trainingPence: toPence(body.trainingFee),
       // Normal price, plus an optional lower offer price. The offer is what the candidate pays.
       ...offerPrices(toPence(body.price), toPence(body.offerPrice)),
       allowPartial: isOn(body.allowPartial),

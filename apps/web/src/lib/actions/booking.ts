@@ -12,9 +12,10 @@ type LeadInput = {
   lastName: string;
   email: string;
   phone: string;
+  form?: Record<string, unknown>;
 };
 
-type LeadResult = { ok: boolean; bookingId?: string; errors?: Record<string, string> };
+type LeadResult = { ok: boolean; bookingId?: string; trainingPence?: number; errors?: Record<string, string> };
 
 // Step 1 of the form. Saved straight away so unfinished bookings show in the admin panel.
 export async function saveLead(input: LeadInput) {
@@ -46,7 +47,7 @@ export async function startCheckout(input: CheckoutInput) {
 }
 
 export async function getResume(bookingId: string, courseId: string) {
-  return call<{ bookingId: string; firstName: string } | null>(
+  return call<{ bookingId: string; firstName: string; trainingPence?: number } | null>(
     `/bookings/resume/${encodeURIComponent(bookingId)}?courseId=${encodeURIComponent(courseId)}`
   );
 }

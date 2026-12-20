@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { admin } from "@/lib/api";
 import type { Booking } from "@/lib/types";
 import { gbp, STATUS_LABEL } from "@/lib/pricing";
+import { hseRows } from "@/lib/hse";
 import { STATUS_STYLE } from "@/components/BookingTable";
 import { deleteBooking, recordPayment, setBookingCancelled, updateBooking } from "@/lib/actions/admin";
 
@@ -59,7 +60,9 @@ export default async function BookingDetail({
           {row("Marketing emails", b.marketingOk ? "Agreed" : "Not agreed")}
         </dl>
         <dl className="card">
-          {row("Course price", gbp(b.subtotalPence))}
+          {b.trainingPence ? row("Test price", gbp(b.subtotalPence - b.trainingPence)) : null}
+          {b.trainingPence ? row("HS&E training", gbp(b.trainingPence)) : null}
+          {row(b.trainingPence ? "Price in total" : "Course price", gbp(b.subtotalPence))}
           {row("Coupon", b.couponCode)}
           {row("Discount", gbp(b.discountPence))}
           {row("Total", gbp(b.totalPence))}
@@ -68,6 +71,17 @@ export default async function BookingDetail({
           {row("Still to pay", gbp(balance))}
         </dl>
       </div>
+
+      {b.course.formType === "HSE" && b.formData && Object.keys(b.formData).length ? (
+        <div className="card">
+          <h2 className="mb-2 font-semibold text-navy">CITB HS&amp;E Test form answers</h2>
+          <dl className="grid gap-x-8 md:grid-cols-2">
+            {hseRows(b.formData).map(([label, value]) => (
+              <div key={label}>{row(label, value)}</div>
+            ))}
+          </dl>
+        </div>
+      ) : null}
 
       {payLink && b.status !== "CANCELLED" ? (
         <div className="card space-y-3">
