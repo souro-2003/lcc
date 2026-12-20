@@ -90,6 +90,7 @@ export const DEFAULT_SETTINGS = {
   sspCourses: "SSSTS - 2 days\nSSSTS Refresher - 1 day\nSMSTS - 5 days\nSMSTS Refresher - 2 days",
   openingHours: "Tu-Su 09:00-17:00",
   redirects: "",
+  googlePlaceId: "",
   mapsUrl: "",
   socialLinks: "",
   geoLat: "51.5096887",

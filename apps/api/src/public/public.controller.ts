@@ -2,11 +2,15 @@ import { indexNowKey } from "../indexnow";
 import { Controller, Get, Param } from "@nestjs/common";
 import { PrismaService } from "../prisma.service";
 import { DEFAULT_SETTINGS } from "../util";
+import { GoogleRating } from "../google-rating";
 
 // Read only data for the public website. The website caches these answers.
 @Controller("public")
 export class PublicController {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly google: GoogleRating
+  ) {}
 
   @Get("indexnow-key")
   indexNow() {
@@ -15,6 +19,9 @@ export class PublicController {
 
   @Get("site")
   async site() {
+    // Brings the Google stars up to date in the background (every 6 hours at most)
+    // Waited for (at most 5 seconds) so a hosted server does not stop it halfway
+    await Promise.race([this.google.refreshIfOld(), new Promise((r) => setTimeout(r, 5000))]);
     const [rows, pages, promos] = await Promise.all([
       this.db.setting.findMany(),
       this.db.contentPage.findMany({

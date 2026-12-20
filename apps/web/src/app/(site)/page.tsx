@@ -242,7 +242,7 @@ export default async function HomePage() {
             ) : null}
           </div>
         </div>
-        <MapPanel address={settings.address} mapAddress={settings.mapAddress} />
+        <MapPanel address={settings.address} mapAddress={settings.mapAddress} placeId={settings.googlePlaceId} />
         </div>
       </section>
 
