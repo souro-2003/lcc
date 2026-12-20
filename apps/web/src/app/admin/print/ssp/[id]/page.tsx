@@ -86,15 +86,7 @@ export default async function PrintSsp({ params }: { params: Promise<{ id: strin
           <Row label="CITB booking or delegate number" value={<span className="block h-5" />} />
         </Section>
 
-        <section className="mt-5 grid grid-cols-2 gap-10 break-inside-avoid">
-          {["Candidate signature", "Staff signature"].map((who) => (
-            <div key={who}>
-              <div className="h-10 border-b border-ink/60" />
-              <div className="mt-1 flex justify-between text-[11.5px] text-ink/70"><span>{who}</span><span>Date ____ / ____ / ________</span></div>
-            </div>
-          ))}
-        </section>
-        <footer className="mt-4 border-t border-line pt-2 text-center text-[10.5px] text-ink/60">{s.companyLine}</footer>
+        <footer className="mt-6 border-t border-line pt-2 text-center text-[10.5px] text-ink/60">{s.companyLine}</footer>
       </main>
     </>
   );
