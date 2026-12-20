@@ -14,6 +14,7 @@ export type Course = {
   seoDescription?: string;
   formType?: string;
   trainingPence?: number;
+  faqs?: string;
   updatedAt?: string;
   allowPartial: boolean;
   depositPence: number;

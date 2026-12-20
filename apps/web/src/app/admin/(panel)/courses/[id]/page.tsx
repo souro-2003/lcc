@@ -123,6 +123,11 @@ export default async function CourseEdit({
           <textarea id="description" name="description" defaultValue={c?.description} rows={8} className="input" />
           <p className="mt-1 text-xs text-ink/60">Blank line for a new paragraph. Start a line with ## for a heading or with - for a bullet point.</p>
         </div>
+        <div>
+          <label className="label" htmlFor="faqs">Questions and answers (shown on the course page and in Google)</label>
+          <textarea id="faqs" name="faqs" defaultValue={c?.faqs} rows={6} className="input font-mono text-sm" placeholder={"How long is the course? | One day, 9am to 5pm.\nWhat do I need to bring? | Photo ID and a pen."} />
+          <p className="mt-1 text-xs text-ink/60">One per line: question, then a | sign, then the answer. Use the questions people really ask you on the phone.</p>
+        </div>
         <ImageField
           name="imageUrl"
           label="Course banner picture"

@@ -1,3 +1,4 @@
+import { indexNowKey } from "../indexnow";
 import { Controller, Get, Param } from "@nestjs/common";
 import { PrismaService } from "../prisma.service";
 import { DEFAULT_SETTINGS } from "../util";
@@ -6,6 +7,11 @@ import { DEFAULT_SETTINGS } from "../util";
 @Controller("public")
 export class PublicController {
   constructor(private readonly db: PrismaService) {}
+
+  @Get("indexnow-key")
+  indexNow() {
+    return { key: indexNowKey() };
+  }
 
   @Get("site")
   async site() {

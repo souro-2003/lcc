@@ -47,6 +47,8 @@ model Course {
   seoTitle     String     @default("")
   seoDescription String   @default("")
   // STANDARD is the short form. HSE is the full CITB Health, Safety and Environment Test form.
+  // Questions and answers shown on the course page, one per line as "Question | Answer"
+  faqs         String     @default("")
   formType     String     @default("STANDARD")
   // HSE form only: fee added when the candidate needs the HS&E training
   trainingPence Int       @default(0)

@@ -5,7 +5,7 @@ import { saveSettings } from "@/lib/actions/admin";
 import ImageField from "@/components/ImageField";
 
 const LONG: (keyof Settings)[] = ["heroSubtitle", "cardsIntro", "cardsBlurb", "citbIntro", "nvqIntro", "firstAidIntro", "aboutText", "seoDescription", "address", "companyLine", "announcement"];
-const LISTS: (keyof Settings)[] = ["heroButtons", "homeTiles", "partnerLogos", "whyPoints", "faqs", "homeSteps", "bookingPoints", "socialLinks", "openingHours", "sspCourses"];
+const LISTS: (keyof Settings)[] = ["heroButtons", "homeTiles", "partnerLogos", "whyPoints", "faqs", "homeSteps", "bookingPoints", "socialLinks", "openingHours", "sspCourses", "redirects"];
 
 export default async function SettingsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { saved } = await searchParams;

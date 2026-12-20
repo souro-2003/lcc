@@ -1,3 +1,4 @@
+import { pingIndexNow } from "../indexnow";
 import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma.service";
@@ -152,6 +153,7 @@ export class AdminService {
       location: clean(body.location, 150),
       dates: clean(body.dates, 3000),
       details: clean(body.details, 5000),
+      faqs: clean(body.faqs, 8000),
       imageUrl: clean(body.imageUrl, 500),
       isActive: isOn(body.isActive),
       sortOrder: toInt(body.sortOrder),
@@ -162,6 +164,7 @@ export class AdminService {
     else await this.db.course.create({ data });
     // A replaced or removed banner is deleted from the database
     if (before) await this.media.release([before.imageUrl, before.description, before.details]);
+    if (data.isActive) pingIndexNow([`/book/${slug}`, "/courses"]);
     return { ok: true };
   }
 
@@ -213,6 +216,7 @@ export class AdminService {
     if (id) await this.db.cscsCard.update({ where: { id }, data });
     else await this.db.cscsCard.create({ data });
     if (before) await this.media.release([before.body, before.summary, before.requirements]);
+    if (data.isActive) pingIndexNow([`/cscs-cards/${slug}`, "/cscs-cards"]);
     return { ok: true };
   }
 

@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/contact`, lastModified: now, priority: 0.6 },
     { url: `${SITE_URL}/faqs`, lastModified: now, priority: 0.6 },
     { url: `${SITE_URL}/ssp-registration`, lastModified: now, priority: 0.7 },
-    ...courses.map((c) => ({ url: `${SITE_URL}/book/${c.slug}`, lastModified: c.updatedAt ? new Date(c.updatedAt) : now, changeFrequency: "weekly" as const, priority: 0.8 })),
+    ...courses.map((c) => ({ url: `${SITE_URL}/book/${c.slug}`, lastModified: c.updatedAt ? new Date(c.updatedAt) : now, changeFrequency: "weekly" as const, priority: 0.8, ...(c.imageUrl ? { images: [c.imageUrl.startsWith("http") ? c.imageUrl : SITE_URL + c.imageUrl] } : {}) })),
     ...cards.map((c) => ({ url: `${SITE_URL}/cscs-cards/${c.slug}`, lastModified: now, priority: 0.7 })),
     ...site.pages.map((p) => ({ url: `${SITE_URL}/policies/${p.slug}`, lastModified: now, priority: 0.3 })),
   ];

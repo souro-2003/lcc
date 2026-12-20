@@ -8,7 +8,8 @@ import { SITE_URL } from "@/lib/settings";
 import { formatRow, upcoming } from "@/lib/dates";
 import { notFound } from "next/navigation";
 import { cached } from "@/lib/api";
-import { getSite } from "@/lib/settings";
+import { getSite, parsePairs } from "@/lib/settings";
+import Link from "next/link";
 import type { Course } from "@/lib/types";
 import { CATEGORY_LABEL, gbp, savingPence, TYPE_LABEL } from "@/lib/pricing";
 import BookingForm from "@/components/BookingForm";
@@ -38,9 +39,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [course, site] = await Promise.all([
+  const [course, site, allCourses] = await Promise.all([
     cached<Course | null>(`/public/courses/${encodeURIComponent(slug)}`, null, true),
     getSite(),
+    cached<Course[]>("/public/courses", []),
   ]);
   if (!course) notFound();
 
@@ -49,6 +51,12 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const dateRows = upcoming(course.dates);
   const dates = dateRows.map(formatRow);
   const hse = course.formType === "HSE";
+  const faqs = parsePairs(course.faqs ?? "");
+  // Other courses in the same menu group first, so visitors and Google find related pages
+  const related = allCourses
+    .filter((c) => c.slug !== course.slug)
+    .sort((a, b) => Number(b.category === course.category) - Number(a.category === course.category) || a.sortOrder - b.sortOrder)
+    .slice(0, 3);
   const deposit = course.allowPartial && course.depositPence > 0 && course.depositPence < course.pricePence;
 
   // Key facts: the standard ones first, then every extra line the admin added as "Label | Value"
@@ -224,6 +232,53 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
       </section>
     </div>
     )}
+
+    {faqs.length ? (
+      <section className="border-t border-line bg-white">
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.title, acceptedAnswer: { "@type": "Answer", text: f.text } })),
+          }}
+        />
+        <div className="wrap max-w-4xl py-12">
+          <h2 className="text-2xl font-semibold text-navy">{course.title}: questions and answers</h2>
+          <div className="mt-6 divide-y divide-line border-y border-line">
+            {faqs.map((f) => (
+              <details key={f.title} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-medium text-navy">
+                  {f.title}
+                  <span className="text-xl leading-none text-brand transition group-open:rotate-45" aria-hidden="true">+</span>
+                </summary>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink/75">{f.text}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : null}
+
+    {related.length ? (
+      <section className="border-t border-line">
+        <div className="wrap py-12">
+          <h2 className="text-xl font-semibold text-navy">Other courses you may need</h2>
+          <ul className="mt-5 grid gap-x-8 sm:grid-cols-3">
+            {related.map((c) => (
+              <li key={c.slug} className="border-t border-line">
+                <Link href={`/book/${c.slug}`} className="group flex items-baseline justify-between gap-4 py-4">
+                  <span>
+                    <span className="block font-medium text-navy group-hover:text-brand">{c.title}</span>
+                    <span className="text-sm text-ink/60">{TYPE_LABEL[c.type]}{c.duration ? `, ${c.duration}` : ""}</span>
+                  </span>
+                  <span className="shrink-0 font-semibold text-brand">{gbp(c.pricePence)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ) : null}
     </div>
   );
 }
