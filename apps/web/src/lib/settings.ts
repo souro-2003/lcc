@@ -51,8 +51,8 @@ export const DEFAULT_SETTINGS = {
   googlePlaceId: "",
   mapsUrl: "",
   socialLinks: "",
-  geoLat: "51.5096887",
-  geoLng: "-0.3490803",
+  geoLat: "51.5095585",
+  geoLng: "-0.3498261",
   googleVerification: "",
   bingVerification: "",
 };

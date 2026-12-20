@@ -13,6 +13,7 @@ const DONE_KEY_3 = "_update_map_2026_12c";
 const DONE_KEY_4 = "_update_hours_2026_12d";
 const DONE_KEY_5 = "_update_hse_form_2026_12e";
 const DONE_KEY_6 = "_update_listing_2026_12f";
+const DONE_KEY_7 = "_update_geo_2026_12g";
 const LISTING_URL = "https://www.google.com/maps?cid=2743066100600411182";
 const MAP_LISTING = "Learning Connect Construction, 399 Uxbridge Rd, London UB1 3EJ";
 const OLD_PHONE = "020 3745 5558";
@@ -29,6 +30,23 @@ export class SettingsUpdate implements OnApplicationBootstrap {
     await this.hoursUpdate();
     await this.hseFormUpdate();
     await this.listingUpdate();
+    await this.geoUpdate();
+  }
+
+  // Exact map position of the Learning Connect Construction listing (the old one pointed at the building next door)
+  private async geoUpdate() {
+    try {
+      if (await this.db.setting.findUnique({ where: { key: DONE_KEY_7 } })) return;
+      const rows = Object.fromEntries((await this.db.setting.findMany({ where: { key: { in: ["geoLat", "geoLng"] } } })).map((r) => [r.key, r.value.trim()]));
+      const set = (key: string, value: string) => this.db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
+      const jobs = [];
+      const old = (!rows.geoLat || rows.geoLat === "51.5096887") && (!rows.geoLng || rows.geoLng === "-0.3490803");
+      if (old) jobs.push(set("geoLat", "51.5095585"), set("geoLng", "-0.3498261"));
+      jobs.push(this.db.setting.create({ data: { key: DONE_KEY_7, value: new Date().toISOString() } }));
+      await this.db.$transaction(jobs);
+    } catch (e) {
+      this.log.warn(`Could not update the map position: ${(e as Error).message}`);
+    }
   }
 
   // Google links go to the exact Learning Connect Construction listing, not a text search
@@ -90,7 +108,7 @@ export class SettingsUpdate implements OnApplicationBootstrap {
       const set = (key: string, value: string) => this.db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
       const jobs = [];
       if (!rows.mapAddress || rows.mapAddress.trim() === SHORT_ADDRESS) jobs.push(set("mapAddress", MAP_LISTING));
-      if (!rows.geoLat?.trim() && !rows.geoLng?.trim()) jobs.push(set("geoLat", "51.5096887"), set("geoLng", "-0.3490803"));
+      if (!rows.geoLat?.trim() && !rows.geoLng?.trim()) jobs.push(set("geoLat", "51.5095585"), set("geoLng", "-0.3498261"));
       jobs.push(this.db.setting.create({ data: { key: DONE_KEY_3, value: new Date().toISOString() } }));
       await this.db.$transaction(jobs);
     } catch (e) {
