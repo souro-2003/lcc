@@ -5,8 +5,7 @@ import { getSite, parsePairs, parseLinks, parseTiles } from "@/lib/settings";
 import type { Course, CscsCard, Slide } from "@/lib/types";
 import CardFinder from "@/components/CardFinder";
 import JsonLd from "@/components/JsonLd";
-import MapPanel from "@/components/MapPanel";
-import GoogleRating from "@/components/GoogleRating";
+import VisitCentre from "@/components/VisitCentre";
 import { TYPE_HINT, TYPE_LABEL } from "@/lib/pricing";
 import CourseCard from "@/components/CourseCard";
 import PhotoTile from "@/components/PhotoTile";
@@ -55,7 +54,6 @@ export default async function HomePage() {
   const tiles = parseTiles(settings.homeTiles);
   const faqs = parsePairs(settings.faqs);
   const steps = parsePairs(settings.homeSteps).map((p, i) => [String(i + 1), p.title, p.text]);
-  const tel = (n: string) => `tel:${n.replace(/\s/g, "")}`;
   // Home banner slides: the main hero first, then the admin's own slides, or courses on offer
   // and popular courses with a photo when no slides are set
   const heroLinks = parseLinks(settings.heroButtons);
@@ -214,37 +212,9 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="wrap mt-16">
-        <div className="grid border border-line lg:grid-cols-2">
-        <div className="border-l-4 border-teal bg-gradient-to-br from-brand/[0.07] to-teal/[0.14] p-8 text-ink sm:p-10">
-          <h2 className="text-2xl font-semibold text-navy sm:text-3xl">Visit our training centre</h2>
-          <p className="mt-4 text-ink/80">{settings.address}</p>
-          <div className="mt-5">
-            <GoogleRating rating={settings.googleRating} reviews={settings.googleReviews} url={settings.googleReviewsUrl} />
-          </div>
-          <dl className="mt-6 space-y-3 text-sm">
-            <div><dt className="text-ink/60">Phone lines open</dt><dd className="font-semibold text-navy">{settings.hours}</dd></div>
-            <div>
-              <dt className="text-ink/60">Call us</dt>
-              <dd className="font-semibold text-navy">
-                {[settings.phone1, settings.phone2].filter(Boolean).map((n, i) => (
-                  <span key={n}>{i > 0 ? " or " : ""}<a href={tel(n)} className="hover:underline">{n}</a></span>
-                ))}
-              </dd>
-            </div>
-          </dl>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href={tel(settings.phone1)} className="btn">Call now</a>
-            {settings.whatsapp ? (
-              <a href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="btn-outline">
-                WhatsApp us
-              </a>
-            ) : null}
-          </div>
-        </div>
-        <MapPanel address={settings.address} mapAddress={settings.mapAddress} placeId={settings.googlePlaceId} name={settings.siteName} lat={settings.geoLat} lng={settings.geoLng} rating={{ rating: settings.googleRating, reviews: settings.googleReviews, url: settings.googleReviewsUrl }} />
-        </div>
-      </section>
+      <div className="mt-16">
+        <VisitCentre settings={settings} />
+      </div>
 
       {logos.length ? (
         <section className="wrap py-12">

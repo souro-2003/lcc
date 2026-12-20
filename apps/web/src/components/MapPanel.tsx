@@ -1,49 +1,25 @@
-// Map of the training centre with only our listing on it, plus buttons for directions and the Google listing.
+// Google map of the training centre (street address only, so one pin), with our name and Google stars on top
+// and buttons for directions and the Google listing.
 import GoogleRating from "@/components/GoogleRating";
-import CentreMap from "@/components/CentreMap";
+import { directionsUrl, mapEmbed } from "@/lib/map";
 
 type Rating = { rating: string; reviews: string; url: string };
 
-type Props = {
-  address: string;
-  mapAddress?: string;
-  placeId?: string;
-  name: string;
-  lat: string;
-  lng: string;
-  rating: Rating;
-  /** Show the stars in the bar under the map too */
-  ratingBar?: boolean;
-};
-
-export default function MapPanel({ address, mapAddress, placeId, name, lat, lng, rating, ratingBar }: Props) {
-  const q = encodeURIComponent(mapAddress || address);
-  const la = parseFloat(lat);
-  const ln = parseFloat(lng);
-  const hasPoint = Number.isFinite(la) && Number.isFinite(ln);
-  const dest = `https://www.google.com/maps/dir/?api=1&destination=${q}${placeId ? `&destination_place_id=${encodeURIComponent(placeId)}` : ""}`;
-
+export default function MapPanel({ address, placeId, name, rating }: { address: string; placeId?: string; name: string; rating: Rating }) {
   return (
-    <div className="flex h-full min-h-[360px] flex-col">
-      <div className="flex-1" style={{ minHeight: 300 }}>
-        {hasPoint ? (
-          <CentreMap lat={la} lng={ln} name={name} address={address} rating={rating.rating} reviews={rating.reviews} url={rating.url} />
-        ) : (
-          <iframe
-            title={`Map: ${address}`}
-            src={`https://maps.google.com/maps?q=${q}&z=17&hl=en&output=embed`}
-            className="h-full w-full border-0"
-            style={{ minHeight: 300 }}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        )}
+    <div className="flex h-full min-h-[380px] flex-col">
+      <div className="relative flex-1" style={{ minHeight: 320 }}>
+        <iframe title={`Map of ${name}`} src={mapEmbed(address, 16)} className="absolute inset-0 h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+        <div className="absolute left-3 top-3 max-w-[calc(100%-24px)] bg-white px-4 py-3 shadow-[0_10px_30px_rgba(25,61,104,0.18)]">
+          <p className="font-semibold text-navy">{name}</p>
+          <div className="mt-1"><GoogleRating {...rating} size="sm" /></div>
+        </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-white px-4 py-3">
-        {ratingBar ? <GoogleRating {...rating} size="sm" /> : <p className="text-sm text-ink/80">{address}</p>}
+        <p className="text-sm text-ink/70">{address}</p>
         <div className="flex gap-2">
-          <a href={dest} target="_blank" rel="noreferrer" className="btn btn-sm">Get directions</a>
-          <a href={rating.url || `https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noreferrer" className="btn-outline btn-sm">Open in Google Maps</a>
+          <a href={directionsUrl(address, placeId)} target="_blank" rel="noreferrer" className="btn btn-sm">Get directions</a>
+          <a href={rating.url} target="_blank" rel="noreferrer" className="btn-outline btn-sm">Open in Google Maps</a>
         </div>
       </div>
     </div>
