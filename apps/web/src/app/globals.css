@@ -225,3 +225,7 @@ h3 {
   @page landscape { size: A4 landscape; margin: 10mm; }
   .sheet-landscape { page: landscape; }
 }
+
+/* Map card in the site's square style */
+.leaflet-popup-content-wrapper { border-radius: 0; box-shadow: 0 10px 30px rgba(25, 61, 104, 0.18); }
+.leaflet-container { font-family: inherit; }
