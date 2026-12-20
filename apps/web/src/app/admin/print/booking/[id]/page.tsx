@@ -57,7 +57,7 @@ export default async function PrintBooking({ params }: { params: Promise<{ id: s
         <header className="flex items-start justify-between gap-6 border-b-2 border-navy pb-3">
           <div className="flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/lcc_logo.png" alt={s.siteName} className="print-color h-14 w-auto bg-navy px-3 py-2" />
+            <img src="/lcc_logo.png" alt={s.siteName} className="h-14 w-auto" />
             <div className="text-[11.5px] leading-snug text-ink/70">
               <p className="font-semibold text-navy">{s.siteName}</p>
               <p>{s.address}</p>

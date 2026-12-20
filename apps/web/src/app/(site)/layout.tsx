@@ -84,7 +84,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="wrap relative flex h-[76px] items-stretch gap-4">
           <Link href="/" aria-label={`${settings.siteName} home`} className="flex shrink-0 items-center outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/lcc_logo.png" alt={settings.siteName} className="h-12 w-auto bg-navy px-3 py-2 sm:h-[52px]" />
+            <img src="/lcc_logo.png" alt={settings.siteName} className="h-11 w-auto sm:h-[50px]" />
           </Link>
           <MainNav groups={menu} />
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2.5 pl-2">
@@ -149,7 +149,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="wrap grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/lcc_logo.png" alt={settings.siteName} className="h-14 w-auto bg-navy px-3 py-2" />
+            <img src="/lcc_logo.png" alt={settings.siteName} className="h-14 w-auto" />
             <p className="mt-5 max-w-sm text-sm leading-relaxed">
               CSCS cards, CITB site safety courses, the CITB HS&amp;E test, NVQs and first aid. Classroom in Southall or live online.
             </p>
