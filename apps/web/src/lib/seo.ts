@@ -44,7 +44,9 @@ export function postalAddress(address: string) {
 export function businessSchema(settings: Settings, courses: Course[]) {
   const lat = parseFloat(settings.geoLat);
   const lng = parseFloat(settings.geoLng);
-  const sameAs = [settings.mapsUrl, ...lines(settings.socialLinks)].filter((u) => /^https?:\/\//.test(u));
+  // The exact Google listing tells Google which business on the map is this website
+  const listing = settings.mapsUrl || (/cid=|place_id|maps\/place/.test(settings.googleReviewsUrl) ? settings.googleReviewsUrl : "");
+  const sameAs = [listing, ...lines(settings.socialLinks)].filter((u) => /^https?:\/\//.test(u));
   return {
     "@context": "https://schema.org",
     "@type": ["EducationalOrganization", "LocalBusiness"],
@@ -58,7 +60,7 @@ export function businessSchema(settings: Settings, courses: Course[]) {
     ...(settings.email ? { email: settings.email } : {}),
     address: postalAddress(settings.address),
     ...(Number.isFinite(lat) && Number.isFinite(lng) ? { geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lng } } : {}),
-    ...(settings.mapsUrl ? { hasMap: settings.mapsUrl } : {}),
+    ...(listing ? { hasMap: listing } : {}),
     ...(lines(settings.openingHours).length ? { openingHours: lines(settings.openingHours) } : {}),
     ...(sameAs.length ? { sameAs } : {}),
     areaServed: [

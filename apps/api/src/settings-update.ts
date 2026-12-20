@@ -12,6 +12,8 @@ const DONE_KEY_2 = "_update_address_2026_12b";
 const DONE_KEY_3 = "_update_map_2026_12c";
 const DONE_KEY_4 = "_update_hours_2026_12d";
 const DONE_KEY_5 = "_update_hse_form_2026_12e";
+const DONE_KEY_6 = "_update_listing_2026_12f";
+const LISTING_URL = "https://www.google.com/maps?cid=2743066100600411182";
 const MAP_LISTING = "Learning Connect Construction, 399 Uxbridge Rd, London UB1 3EJ";
 const OLD_PHONE = "020 3745 5558";
 
@@ -26,6 +28,24 @@ export class SettingsUpdate implements OnApplicationBootstrap {
     await this.mapUpdate();
     await this.hoursUpdate();
     await this.hseFormUpdate();
+    await this.listingUpdate();
+  }
+
+  // Google links go to the exact Learning Connect Construction listing, not a text search
+  // (a search opens the other "Learning Connect" listing in the same building)
+  private async listingUpdate() {
+    try {
+      if (await this.db.setting.findUnique({ where: { key: DONE_KEY_6 } })) return;
+      const row = await this.db.setting.findUnique({ where: { key: "googleReviewsUrl" } });
+      const jobs = [];
+      if (!row || !row.value.trim() || /maps\/search\//.test(row.value)) {
+        jobs.push(this.db.setting.upsert({ where: { key: "googleReviewsUrl" }, update: { value: LISTING_URL }, create: { key: "googleReviewsUrl", value: LISTING_URL } }));
+      }
+      jobs.push(this.db.setting.create({ data: { key: DONE_KEY_6, value: new Date().toISOString() } }));
+      await this.db.$transaction(jobs);
+    } catch (e) {
+      this.log.warn(`Could not update the Google listing link: ${(e as Error).message}`);
+    }
   }
 
   // The CITB Health, Safety and Environment Test gets the full booking form and the £150 training fee

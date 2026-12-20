@@ -39,7 +39,7 @@ export default async function ContactPage() {
             </div>
           ))}
         </dl>
-        <div className="border border-line"><MapPanel address={settings.address} placeId={settings.googlePlaceId} name={settings.siteName} rating={{ rating: settings.googleRating, reviews: settings.googleReviews, url: settings.googleReviewsUrl }} /></div>
+        <div className="border border-line"><MapPanel address={settings.address} placeId={settings.googlePlaceId} name={settings.siteName} lat={settings.geoLat} lng={settings.geoLng} rating={{ rating: settings.googleRating, reviews: settings.googleReviews, url: settings.googleReviewsUrl }} /></div>
       </div>
     </>
   );

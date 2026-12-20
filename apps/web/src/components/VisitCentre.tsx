@@ -13,7 +13,7 @@ export default function VisitCentre({ settings: s, heading = "Visit our training
       <div className="h-[320px] w-full lg:absolute lg:inset-0 lg:h-auto">
         <iframe
           title={`Map of ${s.siteName}`}
-          src={mapEmbed(s.address)}
+          src={mapEmbed(s.address, s.geoLat, s.geoLng)}
           className="h-full w-full border-0 lg:absolute lg:left-[22%] lg:top-0 lg:w-[78%]"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
@@ -59,7 +59,7 @@ export default function VisitCentre({ settings: s, heading = "Visit our training
           </dl>
 
           <div className="mt-7 flex flex-wrap gap-2.5">
-            <a href={directionsUrl(s.address, s.googlePlaceId)} target="_blank" rel="noreferrer" className="btn">
+            <a href={directionsUrl(s.address, s.geoLat, s.geoLng, s.googlePlaceId)} target="_blank" rel="noreferrer" className="btn">
               Get directions
             </a>
             {s.phone1 ? <a href={tel(s.phone1)} className="btn-outline">Call now</a> : null}

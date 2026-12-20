@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS = {
   mapAddress: "Learning Connect Construction, 399 Uxbridge Rd, London UB1 3EJ",
   googleRating: "4.9",
   googleReviews: "1425",
-  googleReviewsUrl: "https://www.google.com/maps/search/?api=1&query=Learning+Connect+Construction+399+Uxbridge+Rd+London+UB1+3EJ",
+  googleReviewsUrl: "https://www.google.com/maps?cid=2743066100600411182",
   companyLine: "Learning Connect Construction is a part of Oxford Care Services. Registration Number 09258406",
   announcement: "",
   sspCourses: "SSSTS - 2 days\nSSSTS Refresher - 1 day\nSMSTS - 5 days\nSMSTS Refresher - 2 days",
