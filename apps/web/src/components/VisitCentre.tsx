@@ -13,7 +13,7 @@ export default function VisitCentre({ settings: s, heading = "Visit our training
       <div className="h-[320px] w-full lg:absolute lg:inset-0 lg:h-auto">
         <iframe
           title={`Map of ${s.siteName}`}
-          src={mapEmbed(s.address, s.geoLat, s.geoLng)}
+          src={mapEmbed(s.address, s.geoLat, s.geoLng, 17, s.siteName)}
           className="h-full w-full border-0 lg:absolute lg:left-[22%] lg:top-0 lg:w-[78%]"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"

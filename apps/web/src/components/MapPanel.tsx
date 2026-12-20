@@ -9,7 +9,7 @@ export default function MapPanel({ address, placeId, name, lat, lng, rating }: {
   return (
     <div className="flex h-full min-h-[380px] flex-col">
       <div className="relative flex-1" style={{ minHeight: 320 }}>
-        <iframe title={`Map of ${name}`} src={mapEmbed(address, lat, lng, 17)} className="absolute inset-0 h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+        <iframe title={`Map of ${name}`} src={mapEmbed(address, lat, lng, 18, name)} className="absolute inset-0 h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
         <div className="absolute left-3 top-3 max-w-[calc(100%-24px)] bg-white px-4 py-3 shadow-[0_10px_30px_rgba(25,61,104,0.18)]">
           <p className="font-semibold text-navy">{name}</p>
           <div className="mt-1"><GoogleRating {...rating} size="sm" /></div>

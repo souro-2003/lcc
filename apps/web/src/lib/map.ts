@@ -12,8 +12,12 @@ const point = (lat?: string, lng?: string) => {
   return Number.isFinite(a) && Number.isFinite(b) ? `${a},${b}` : "";
 };
 
-export const mapEmbed = (address: string, lat?: string, lng?: string, zoom = 16) =>
-  `https://maps.google.com/maps?q=${encodeURIComponent(point(lat, lng) || streetQuery(address))}&z=${zoom}&hl=en&output=embed`;
+// The red pin sits on the listing's exact position and is labelled with the business name
+export const mapEmbed = (address: string, lat?: string, lng?: string, zoom = 17, name = "Learning Connect Construction") => {
+  const at = point(lat, lng);
+  const q = at ? `${at} (${name})` : streetQuery(address);
+  return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${zoom}&hl=en&output=embed`;
+};
 
 // Google's own code for the Learning Connect Construction listing (1,425 reviews). Putting it in the
 // directions link makes Google route to this exact listing, not the "Learning Connect" one next door.
