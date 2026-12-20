@@ -26,13 +26,26 @@ function Label({ htmlFor, text, required }: { htmlFor?: string; text: string; re
   return htmlFor ? <label htmlFor={htmlFor} className="label">{inner}</label> : <span className="label">{inner}</span>;
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="border border-line">
+    <fieldset className="border-t border-line pt-7">
       <legend className="sr-only">{title}</legend>
-      <h3 className="border-b border-line bg-gradient-to-r from-brand/[0.07] to-teal/[0.10] px-4 py-2.5 text-sm font-semibold uppercase tracking-wide text-navy">{title}</h3>
-      <div className="grid gap-4 p-4 sm:grid-cols-2">{children}</div>
+      <h3 className="mb-5 flex items-baseline gap-3 text-[17px] font-semibold text-navy">
+        <span className="text-xs font-bold tabular-nums tracking-widest text-brand">{String(n).padStart(2, "0")}</span>
+        {title}
+      </h3>
+      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">{children}</div>
     </fieldset>
+  );
+}
+
+// A plain radio or tick option, no box around it
+function Option({ type, name, checked, onChange, children }: { type: "radio" | "checkbox"; name?: string; checked: boolean; onChange: () => void; children: React.ReactNode }) {
+  return (
+    <label className={`inline-flex cursor-pointer items-center gap-2.5 py-1 text-[15px] ${checked ? "font-medium text-navy" : "text-ink/80"}`}>
+      <input type={type} name={name} className="h-[18px] w-[18px] shrink-0 accent-[#0065bd]" checked={checked} onChange={onChange} />
+      {children}
+    </label>
   );
 }
 
@@ -56,15 +69,11 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
   const radios = (k: keyof HseForm, label: string, required = true, wide = true) => (
     <div className={wide ? "sm:col-span-2" : ""} role="radiogroup" aria-label={label}>
       <Label text={label} required={required} />
-      <div className="mt-1 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-x-7 gap-y-1">
         {HSE_OPTIONS[k].map(([v, l]) => (
-          <label
-            key={v}
-            className={`flex cursor-pointer items-center gap-2 border px-3 py-2 text-sm transition ${form[k] === v ? "border-brand bg-brand/10 font-semibold text-navy" : "border-line bg-white"}`}
-          >
-            <input type="radio" name={`hse-${k}`} className="h-4 w-4 accent-[#0065bd]" checked={form[k] === v} onChange={() => set(k, v as never)} />
+          <Option key={v} type="radio" name={`hse-${k}`} checked={form[k] === v} onChange={() => set(k, v as never)}>
             {l}
-          </label>
+          </Option>
         ))}
       </div>
       <Err k={k} errors={errors} />
@@ -86,8 +95,8 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
   };
 
   return (
-    <div className="space-y-5">
-      <Section title="Your details">
+    <div className="space-y-7">
+      <Section n={1} title="Your details">
         {radios("title", "Title")}
         {form.title === "OTHER" ? text("titleOther", "Your title", true) : null}
         {basics}
@@ -97,14 +106,14 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
         {form.nationality === "OTHER" ? text("nationalityOther", "Nationality", false) : null}
       </Section>
 
-      <Section title="Full home address">
+      <Section n={2} title="Full home address">
         {text("doorNo", "Door number", true, { autoComplete: "address-line1" })}
         {text("road", "Road name", true, { autoComplete: "address-line2" })}
         {text("town", "Town", true, { autoComplete: "address-level2" })}
         {text("postcode", "Postcode", true, { autoComplete: "postal-code" })}
       </Section>
 
-      <Section title="Your test">
+      <Section n={3} title="Your test">
         {radios("examName", "Exam name")}
         {form.examName === "OTHER" ? text("examOther", "Name of the exam", true) : null}
         {radios("voiceOver", "Voice over language")}
@@ -117,12 +126,12 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
         {form.needTraining === "YES" ? (
           <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2">
             {date("trainingDate", "Training date", { min: today() })}
-            <p className="self-end pb-3 text-sm font-semibold text-navy">Training runs 8am to 4pm</p>
+            <p className="self-end pb-3 text-sm text-ink/60">Training runs 8am to 4pm</p>
           </div>
         ) : null}
       </Section>
 
-      <Section title="CITB records">
+      <Section n={4} title="CITB records">
         {text("citbRegNo", "CITB registration number (CSCS card number)")}
         {text("uln", "Unique Learner Number")}
         {text("levyNo", "Employer or company CITB levy registration number")}
@@ -131,7 +140,7 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
         {radios("bookedBefore", "Have you, or someone for you, booked a CITB HS&E test before?", false, false)}
       </Section>
 
-      <Section title="ID and contact">
+      <Section n={5} title="ID and contact">
         {radios("idType", "What ID will you bring?", true, false)}
         {text("idNumber", "ID number, last 4 letters or numbers", false, { maxLength: 4 })}
         <div className="sm:col-span-2">
@@ -139,12 +148,11 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
         </div>
         <div className="sm:col-span-2">
           <Label text="How should we contact you?" required />
-          <div className="mt-1 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-x-7 gap-y-1">
             {HSE_OPTIONS.contact.map(([v, l]) => (
-              <label key={v} className={`flex cursor-pointer items-center gap-2 border px-3 py-2 text-sm transition ${form.contact.includes(v) ? "border-brand bg-brand/10 font-semibold text-navy" : "border-line bg-white"}`}>
-                <input type="checkbox" className="h-4 w-4 accent-[#0065bd]" checked={form.contact.includes(v)} onChange={() => toggleContact(v)} />
+              <Option key={v} type="checkbox" checked={form.contact.includes(v)} onChange={() => toggleContact(v)}>
                 {l}
-              </label>
+              </Option>
             ))}
           </div>
           <p className="mt-1 text-xs text-ink/60">If you make no choice, we use email and text message.</p>
@@ -153,7 +161,7 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
         {form.heardFrom === "OTHER" ? text("heardOther", "Where did you hear about us?", false) : null}
       </Section>
 
-      <Section title="Documents">
+      <Section n={6} title="Documents">
         <DocUpload
           kind="ID"
           label="Photo or scan of your ID"
@@ -174,9 +182,14 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
         />
       </Section>
 
-      <div className="space-y-4 border border-line bg-neutral/20 p-4 text-sm text-ink/80">
-        <label className="flex gap-3">
-          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#0065bd]" checked={form.pearsonConsent} onChange={(e) => set("pearsonConsent", e.target.checked)} />
+      <fieldset className="space-y-5 border-t border-line pt-7 text-sm leading-relaxed text-ink/75">
+        <legend className="sr-only">Permissions</legend>
+        <h3 className="flex items-baseline gap-3 text-[17px] font-semibold text-navy">
+          <span className="text-xs font-bold tabular-nums tracking-widest text-brand">07</span>
+          Permissions
+        </h3>
+        <label className="flex cursor-pointer gap-3">
+          <input type="checkbox" className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#0065bd]" checked={form.pearsonConsent} onChange={(e) => set("pearsonConsent", e.target.checked)} />
           <span>
             {PEARSON_TEXT} <span className="text-error">*</span>
           </span>
@@ -184,17 +197,16 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
         <Err k="pearsonConsent" errors={errors} />
         <div>
           <p>{CITB_CONTACT_TEXT}</p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex gap-7">
             {HSE_OPTIONS.citbContact.map(([v, l]) => (
-              <label key={v} className={`flex cursor-pointer items-center gap-2 border px-3 py-1.5 transition ${form.citbContact === v ? "border-brand bg-brand/10 font-semibold text-navy" : "border-line bg-white"}`}>
-                <input type="radio" name="hse-citbContact" className="h-4 w-4 accent-[#0065bd]" checked={form.citbContact === v} onChange={() => set("citbContact", v)} />
+              <Option key={v} type="radio" name="hse-citbContact" checked={form.citbContact === v} onChange={() => set("citbContact", v)}>
                 {l}
-              </label>
+              </Option>
             ))}
           </div>
         </div>
-        <p className="font-medium text-navy">{ID_NOTE}</p>
-      </div>
+        <p className="border-l-2 border-brand pl-3 font-medium text-navy">{ID_NOTE}</p>
+      </fieldset>
     </div>
   );
 }

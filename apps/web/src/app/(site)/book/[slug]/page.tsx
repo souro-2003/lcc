@@ -77,7 +77,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     ) : null}
     <JsonLd data={courseSchema(course, site.settings, dateRows)} />
     <div className={`wrap grid gap-8 py-8 ${hse ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : "lg:grid-cols-2"}`}>
-      <section>
+      <section className={hse ? "lg:sticky lg:top-[136px] lg:self-start" : ""}>
         <div className="flex flex-wrap gap-2">
           <span className="badge">{CATEGORY_LABEL[course.category] ?? course.category}</span>
           <span className="badge">{TYPE_LABEL[course.type]}</span>
@@ -94,11 +94,11 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
           ) : null}
         </p>
 
-        <dl className="mt-6 border border-line bg-white">
+        <dl className="mt-8 border-t border-line">
           {shownFacts.map(([label, value], n) => (
-            <div key={label + n} className="flex gap-4 border-b border-line px-4 py-3 text-[15px] last:border-0">
-              <dt className="-my-3 -ml-4 w-44 shrink-0 bg-neutral/60 px-4 py-3 font-semibold text-navy">{label}</dt>
-              <dd className="text-ink/80"><ZoomText text={value} /></dd>
+            <div key={label + n} className="flex gap-6 border-b border-line py-3.5 text-[15px]">
+              <dt className="w-32 shrink-0 text-ink/55">{label}</dt>
+              <dd className="font-medium text-navy"><ZoomText text={value} /></dd>
             </div>
           ))}
         </dl>
@@ -113,7 +113,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         ) : null}
 
         {course.description ? (
-          <div className="mt-6 border border-line bg-white p-6 text-[15px]">
+          <div className="mt-8 text-[15px] leading-relaxed text-ink/80">
             <RichText text={course.description} />
           </div>
         ) : null}
@@ -135,9 +135,9 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
             policies={policies}
           />
         </Suspense>
-        <ul className="mt-4 grid gap-3 text-sm text-ink/80 sm:grid-cols-3">
+        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink/70">
           {site.settings.bookingPoints.split("\n").map((t) => t.trim()).filter(Boolean).map((t) => (
-            <li key={t} className="flex items-center gap-2 border border-line bg-white px-3 py-2.5">
+            <li key={t} className="flex items-center gap-2">
               <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-teal" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
               {t}
             </li>

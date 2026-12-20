@@ -169,7 +169,7 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
   );
 
   return (
-    <div className="card sm:p-8">
+    <div className={hse ? "bg-white p-6 shadow-[0_1px_0_rgba(25,61,104,0.06),0_12px_40px_rgba(25,61,104,0.07)] sm:p-10" : "card sm:p-8"}>
       <div className="mb-6">
         <p className="text-sm font-semibold text-brand">Step {step} of 2</p>
         <h2 className="text-2xl font-semibold text-navy">{step === 1 ? heading ?? "Your details" : "Confirm and pay"}</h2>
@@ -182,17 +182,17 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
         <form onSubmit={submitDetails} className="space-y-4" noValidate>
           {hse ? (
             <>
-              <div className="border-l-4 border-brand bg-brand/[0.06] p-4 text-sm text-ink/80">
+              <div className="space-y-2 text-[15px] leading-relaxed text-ink/75">
                 <p>
                   Fill in this form to book your CITB Health, Safety and Environment Test, also known as the touch screen test. The test booking is{" "}
                   <b className="text-navy">{gbp(course.pricePence)} (non-refundable)</b>, which includes the CITB exam fee and the admin and booking fee.
                 </p>
                 {course.trainingPence ? (
-                  <p className="mt-2 font-semibold text-navy">
+                  <p className="font-medium text-navy">
                     If you need CITB Health, Safety and Environment training, there is an extra fee of {gbp(course.trainingPence)} (non-refundable) for each training session.
                   </p>
                 ) : null}
-                <p className="mt-2 text-xs text-ink/60">Your answers are saved in capital letters. Boxes marked with a red star must be filled in.</p>
+                <p className="text-xs text-ink/55">Your answers are saved in capital letters. Boxes marked with a red star must be filled in.</p>
               </div>
               <HseFields
                 form={hseForm}
@@ -207,12 +207,12 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
                   </>
                 }
               />
-              <div className="border border-line bg-white p-4 text-sm">
-                <div className="flex justify-between"><span>HS&amp;E test booking</span><span>{gbp(course.pricePence)}</span></div>
+              <div className="border-t-2 border-navy pt-4 text-[15px]">
+                <div className="flex justify-between text-ink/80"><span>HS&amp;E test booking</span><span>{gbp(course.pricePence)}</span></div>
                 {hseForm.needTraining === "YES" && course.trainingPence ? (
-                  <div className="mt-1 flex justify-between"><span>CITB HS&amp;E operative training</span><span>{gbp(course.trainingPence)}</span></div>
+                  <div className="mt-1.5 flex justify-between text-ink/80"><span>CITB HS&amp;E operative training</span><span>{gbp(course.trainingPence)}</span></div>
                 ) : null}
-                <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold text-navy">
+                <div className="mt-3 flex justify-between border-t border-line pt-3 text-lg font-semibold text-navy">
                   <span>Total</span>
                   <span>{gbp(course.pricePence + (hseForm.needTraining === "YES" ? course.trainingPence ?? 0 : 0))}</span>
                 </div>
@@ -241,9 +241,9 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
           {resume ? <p className="rounded-xl bg-brand/10 p-3 text-sm text-navy">Welcome back, {resume.firstName}. You are one step from finishing your booking.</p> : null}
 
           {hse && hseForm.appointmentDate ? (
-            <div className="border border-line bg-white p-4 text-sm">
-              <p className="font-semibold text-navy">Your test</p>
-              <p className="mt-1 text-ink/80">
+            <div className="text-[15px]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink/50">Your test</p>
+              <p className="mt-1 font-medium text-navy">
                 {dmy(hseForm.appointmentDate)}, {optLabel("appointmentTime", hseForm.appointmentTime).toLowerCase()}
                 {hseForm.needTraining === "YES" ? `. Training on ${dmy(hseForm.trainingDate)}, 8am to 4pm` : ""}
               </p>
@@ -280,7 +280,7 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
             {couponMsg ? <p className={`mt-1 text-sm ${coupon ? "text-navy" : "text-error"}`}>{couponMsg}</p> : null}
           </div>
 
-          <div className="rounded-xl bg-neutral/20 p-4 text-sm">
+          <div className="border-t-2 border-navy pt-4 text-[15px]">
             {hse && trainingPence ? (
               <>
                 <div className="flex justify-between"><span>{course.title}</span><span>{gbp(course.pricePence)}</span></div>
@@ -292,7 +292,7 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
             {q.discount > 0 ? (
               <div className="mt-1 flex justify-between font-semibold text-error"><span>Discount ({coupon?.code})</span><span>minus {gbp(q.discount)}</span></div>
             ) : null}
-            <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold text-navy"><span>Total</span><span>{gbp(q.total)}</span></div>
+            <div className="mt-3 flex justify-between border-t border-line pt-3 font-semibold text-navy"><span>Total</span><span>{gbp(q.total)}</span></div>
             {q.partial ? (
               <div className="mt-1 flex justify-between text-ink/70"><span>To pay later</span><span>{gbp(q.balanceLater)}</span></div>
             ) : null}
