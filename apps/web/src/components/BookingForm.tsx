@@ -79,7 +79,7 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
     setBusy(true);
     setErrors({});
     try {
-      const res = await saveLead({ bookingId: bookingId || undefined, courseId: course.id, cardType, ...details, ...(hse ? { form: hseForm } : {}) });
+      const res = await saveLead({ bookingId: bookingId || undefined, courseId: course.id, cardType, ...details, ...(hse ? { form: { ...hseForm, documents: hseForm.documents.map((d) => d.id) } } : {}) });
       if (res.ok && res.bookingId) {
         setBookingId(res.bookingId);
         setTrainingPence(res.trainingPence ?? 0);

@@ -51,6 +51,15 @@ export class BookingsService {
     if (data.phone.replace(/\D/g, "").length < 9) errors.phone = "Please enter a valid mobile number";
     const form = hse ? readHse(input) : null;
     if (form) Object.assign(errors, form.errors);
+    const prevId = clean(input.bookingId);
+    // Uploaded documents that are free, or already belong to this booking
+    const docs = form?.documents.length
+      ? await this.db.bookingDocument.findMany({
+          where: { id: { in: form.documents }, bookingId: { in: prevId ? ["", prevId] : [""] } },
+          select: { id: true, kind: true },
+        })
+      : [];
+    if (form && !docs.some((d) => d.kind === "ID")) errors.documents = "Please upload a photo or scan of your ID";
     if (Object.keys(errors).length) return { ok: false, errors };
 
     if (!course) return { ok: false, errors: { form: "Sorry, this course is no longer available." } };
@@ -74,7 +83,10 @@ export class BookingsService {
         where: { id: bookingId, courseId: course.id, status: { in: ["LEAD", "UNPAID"] } },
         data: { ...data, ...extra },
       });
-      if (updated.count === 1) return { ok: true, bookingId };
+      if (updated.count === 1) {
+        if (form) await this.linkDocs(bookingId, docs.map((d) => d.id));
+        return { ok: true, bookingId, trainingPence };
+      }
     }
 
     const booking = await this.db.booking.create({
@@ -88,7 +100,16 @@ export class BookingsService {
         ...extra,
       },
     });
+    if (form) await this.linkDocs(booking.id, docs.map((d) => d.id));
     return { ok: true, bookingId: booking.id, trainingPence };
+  }
+
+  // Documents removed on the form are deleted, the rest belong to the booking
+  private async linkDocs(bookingId: string, ids: string[]) {
+    await this.db.$transaction([
+      this.db.bookingDocument.deleteMany({ where: { bookingId, id: { notIn: ids } } }),
+      this.db.bookingDocument.updateMany({ where: { id: { in: ids }, bookingId: { in: ["", bookingId] } }, data: { bookingId } }),
+    ]);
   }
 
   async checkCoupon(code: unknown) {

@@ -57,6 +57,10 @@ export function readHse(input: Record<string, unknown>) {
     // No choice means yes, as the paper form says
     citbContact: pick(f.citbContact, ["YES", "NO"], "YES"),
   };
+  // Ids of uploaded documents; checked and linked to the booking by the service
+  const documents = Array.isArray(f.documents)
+    ? [...new Set(f.documents.map((d) => clean((d as { id?: unknown })?.id ?? d, 40)).filter((d) => /^[a-z0-9]{20,40}$/.test(d)))].slice(0, 12)
+    : [];
 
   const e: Record<string, string> = {};
   const today = ukToday();
@@ -86,5 +90,5 @@ export function readHse(input: Record<string, unknown>) {
   if (!data.idType) e.idType = "Please choose the ID you will bring";
   if (!data.pearsonConsent) e.pearsonConsent = "Please tick to give permission";
 
-  return { data, errors: e };
+  return { data, documents, errors: e };
 }

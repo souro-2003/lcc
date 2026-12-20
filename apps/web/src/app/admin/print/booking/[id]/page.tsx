@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { admin } from "@/lib/api";
 import { getSite } from "@/lib/settings";
 import { gbp, STATUS_LABEL, TYPE_LABEL } from "@/lib/pricing";
-import type { Booking } from "@/lib/types";
+import type { Booking, BookingDoc } from "@/lib/types";
 import PrintBar from "@/components/PrintBar";
 import HsePrint from "@/components/HsePrint";
 
@@ -41,10 +41,11 @@ export default async function PrintBooking({ params }: { params: Promise<{ id: s
 
   // The HS&E test has its own two page form, like the paper one
   if (b.course.formType === "HSE") {
+    const docs = await admin<BookingDoc[]>(`/admin/bookings/${encodeURIComponent(id)}/docs`).catch(() => []);
     return (
       <>
         <PrintBar back={`/admin/bookings/${b.id}`} label={`HS&E Test booking ${b.ref}.`} />
-        <HsePrint b={b} s={s} />
+        <HsePrint b={b} s={s} docs={docs} />
       </>
     );
   }

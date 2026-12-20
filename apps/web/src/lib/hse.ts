@@ -35,6 +35,7 @@ export type HseForm = {
   heardOther: string;
   pearsonConsent: boolean;
   citbContact: string;
+  documents: { id: string; kind: "ID" | "OTHER"; name: string; thumb: string }[];
 };
 
 export const EMPTY_HSE: HseForm = {
@@ -71,6 +72,7 @@ export const EMPTY_HSE: HseForm = {
   heardOther: "",
   pearsonConsent: false,
   citbContact: "YES",
+  documents: [],
 };
 
 type Opt = [value: string, label: string];

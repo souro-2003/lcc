@@ -143,3 +143,5 @@ export type SspRegistration = {
   adminNotes: string;
   createdAt: string;
 };
+
+export type BookingDoc = { id: string; kind: string; filename: string; size: number; createdAt: string };

@@ -1,5 +1,6 @@
 "use client";
 
+import DocUpload from "@/components/DocUpload";
 import { CITB_CONTACT_TEXT, HSE_OPTIONS, ID_NOTE, PEARSON_TEXT, type HseForm } from "@/lib/hse";
 
 type Props = {
@@ -150,6 +151,27 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
         </div>
         {radios("heardFrom", "How did you hear about us?", false)}
         {form.heardFrom === "OTHER" ? text("heardOther", "Where did you hear about us?", false) : null}
+      </Section>
+
+      <Section title="Documents">
+        <DocUpload
+          kind="ID"
+          label="Photo or scan of your ID"
+          hint="Your passport or driving licence, the same ID you will bring on the day. A clear phone photo or a PDF is fine."
+          required
+          max={4}
+          docs={form.documents}
+          onChange={(documents) => set("documents", documents)}
+          error={errors.documents}
+        />
+        <DocUpload
+          kind="OTHER"
+          label="Other documents"
+          hint="For example your CSCS card, a certificate or a letter from your employer. Up to 6 pictures or PDF pages."
+          max={6}
+          docs={form.documents}
+          onChange={(documents) => set("documents", documents)}
+        />
       </Section>
 
       <div className="space-y-4 border border-line bg-neutral/20 p-4 text-sm text-ink/80">

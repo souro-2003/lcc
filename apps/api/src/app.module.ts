@@ -1,3 +1,4 @@
+import { DocumentsController } from "./bookings/documents.controller";
 import { Module } from "@nestjs/common";
 import { PrismaService } from "./prisma.service";
 import { AuthController } from "./auth/auth.controller";
@@ -15,7 +16,7 @@ import { SspService } from "./ssp/ssp.service";
 import { SettingsUpdate } from "./settings-update";
 
 @Module({
-  controllers: [AuthController, PublicController, BookingsController, AdminController, MediaController, SspController],
+  controllers: [AuthController, PublicController, BookingsController, AdminController, MediaController, SspController, DocumentsController],
   providers: [PrismaService, AdminGuard, BookingsService, PaymentsService, AdminService, MediaService, SspService, SettingsUpdate],
 })
 export class AppModule {}

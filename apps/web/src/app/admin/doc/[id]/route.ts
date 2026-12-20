@@ -1,0 +1,16 @@
+import { cookies } from "next/headers";
+import { COOKIE } from "@/lib/api";
+
+const API = (process.env.API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+
+// A candidate's uploaded document. Opens only for a signed in admin.
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return new Response("Not found", { status: 404 });
+  const res = await fetch(`${API}/admin/booking-docs/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  if (!res.ok) return new Response("Not found", { status: 404 });
+  return new Response(res.body, {
+    headers: { "Content-Type": res.headers.get("content-type") ?? "image/webp", "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff" },
+  });
+}

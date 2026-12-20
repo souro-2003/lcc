@@ -1,6 +1,6 @@
 import { gbp, STATUS_LABEL } from "@/lib/pricing";
 import { CITB_CONTACT_TEXT, dmy, EMPTY_HSE, HSE_OPTIONS, ID_NOTE, PEARSON_TEXT, type HseForm } from "@/lib/hse";
-import type { Booking } from "@/lib/types";
+import type { Booking, BookingDoc } from "@/lib/types";
 
 type Settings = { siteName: string; address: string; phone1: string; email: string; companyLine: string };
 
@@ -53,7 +53,7 @@ function Table({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Header({ s, b, page }: { s: Settings; b: Booking; page: number }) {
+function Header({ s, b, page, pages }: { s: Settings; b: Booking; page: number; pages: number }) {
   return (
     <header className="flex items-start justify-between gap-6 border-b-2 border-navy pb-3">
       <div className="flex items-center gap-4">
@@ -68,7 +68,7 @@ function Header({ s, b, page }: { s: Settings; b: Booking; page: number }) {
       <div className="text-right">
         <p className="whitespace-nowrap text-[15px] font-bold leading-tight text-navy">CITB HS&amp;E Test booking form</p>
         <p className="mt-1 text-[12.5px] font-semibold text-brand">Reference {b.ref}</p>
-        <p className="text-[10.5px] text-ink/60">Page {page} of 2</p>
+        <p className="text-[10.5px] text-ink/60">Page {page} of {pages}</p>
       </div>
     </header>
   );
@@ -81,15 +81,18 @@ function Footer({ s }: { s: Settings }) {
 const sheet = "sheet mx-auto my-6 bg-white p-[13mm] shadow-[0_10px_30px_rgba(25,61,104,0.12)] print:my-0 print:p-0 print:shadow-none";
 
 // The CITB Health, Safety and Environment Test booking, laid out like the paper form on two A4 pages
-export default function HsePrint({ b, s }: { b: Booking; s: Settings }) {
+export default function HsePrint({ b, s, docs = [] }: { b: Booking; s: Settings; docs?: BookingDoc[] }) {
   const f = { ...EMPTY_HSE, contact: [], ...(b.formData ?? {}) } as HseForm;
   const training = b.trainingPence ?? 0;
+  // Each document gets its own A4 page, as large as it fits
+  const docPages: BookingDoc[][] = docs.map((d) => [d]);
+  const pages = 2 + docPages.length;
   const balance = b.status === "CANCELLED" ? 0 : Math.max(0, b.totalPence - b.amountPaidPence);
 
   return (
     <>
       <main className={sheet}>
-        <Header s={s} b={b} page={1} />
+        <Header s={s} b={b} page={1} pages={pages} />
         <p className="mt-3 text-[11px] leading-relaxed text-ink/75">
           Booked online on {ukDateTime(b.createdAt)} (UK time). Answers are shown in capital letters. Chosen options are ticked.
         </p>
@@ -141,7 +144,7 @@ export default function HsePrint({ b, s }: { b: Booking; s: Settings }) {
       </main>
 
       <main className={`${sheet} break-before-page`}>
-        <Header s={s} b={b} page={2} />
+        <Header s={s} b={b} page={2} pages={pages} />
         <Table>
           <Row label="How should we contact you?" sub="No choice means email and text message">
             <span className="grid grid-cols-2 gap-y-1"><Choices k="contact" values={f.contact} /></span>
@@ -192,6 +195,26 @@ export default function HsePrint({ b, s }: { b: Booking; s: Settings }) {
         </div>
         <Footer s={s} />
       </main>
+
+      {docPages.map((group, n) => (
+        <main key={n} className={`${sheet} break-before-page`}>
+          <Header s={s} b={b} page={3 + n} pages={pages} />
+          <h2 className="print-color mt-3 border-l-4 border-brand bg-brand/[0.06] px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-navy">
+            Uploaded documents
+          </h2>
+          {group.map((d, i) => (
+            <figure key={d.id} className="mt-3 break-inside-avoid border border-line p-2">
+              <figcaption className="mb-2 flex justify-between text-[11px]">
+                <span className="font-semibold text-navy">{d.kind === "ID" ? "ID document" : "Other document"} {n + i + 1} of {docs.length}</span>
+                <span className="truncate pl-4 text-ink/60">{d.filename}</span>
+              </figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/admin/doc/${d.id}`} alt={d.filename} className="mx-auto block max-h-[205mm] w-auto max-w-full object-contain" />
+            </figure>
+          ))}
+          <Footer s={s} />
+        </main>
+      ))}
     </>
   );
 }

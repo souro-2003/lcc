@@ -196,3 +196,19 @@ model SspRegistration {
   @@index([status])
   @@index([email])
 }
+
+// Documents a candidate uploads with the CITB HS&E Test form (ID and others). Private: only admin can open them.
+model BookingDocument {
+  id        String   @id @default(cuid())
+  // Empty until the form is sent; unlinked uploads are removed after a day
+  bookingId String   @default("")
+  // ID or OTHER
+  kind      String   @default("OTHER")
+  filename  String   @default("")
+  mimeType  String
+  size      Int      @default(0)
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@index([bookingId])
+}

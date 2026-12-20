@@ -2,7 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { admin } from "@/lib/api";
-import type { Booking } from "@/lib/types";
+import type { Booking, BookingDoc } from "@/lib/types";
 import { gbp, STATUS_LABEL } from "@/lib/pricing";
 import { hseRows } from "@/lib/hse";
 import { STATUS_STYLE } from "@/components/BookingTable";
@@ -19,6 +19,7 @@ export default async function BookingDetail({
   const { saved } = await searchParams;
   const b = await admin<Booking | null>(`/admin/bookings/${encodeURIComponent(id)}`);
   if (!b) notFound();
+  const docs = b.course.formType === "HSE" ? await admin<BookingDoc[]>(`/admin/bookings/${encodeURIComponent(id)}/docs`).catch(() => []) : [];
 
   const h = await headers();
   const base = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
@@ -80,6 +81,26 @@ export default async function BookingDetail({
               <div key={label}>{row(label, value)}</div>
             ))}
           </dl>
+        </div>
+      ) : null}
+
+      {b.course.formType === "HSE" ? (
+        <div className="card">
+          <h2 className="mb-3 font-semibold text-navy">Uploaded documents ({docs.length})</h2>
+          {docs.length ? (
+            <div className="flex flex-wrap gap-4">
+              {docs.map((d) => (
+                <a key={d.id} href={`/admin/doc/${d.id}`} target="_blank" className="block w-40 border border-line bg-white p-1.5 hover:border-brand">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/admin/doc/${d.id}`} alt={d.filename} loading="lazy" className="h-28 w-full bg-neutral/30 object-contain" />
+                  <span className="mt-1 block text-[11px] font-semibold text-navy">{d.kind === "ID" ? "ID" : "Other document"}</span>
+                  <span className="block truncate text-[11px] text-ink/60" title={d.filename}>{d.filename}</span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-ink/60">No documents uploaded.</p>
+          )}
         </div>
       ) : null}
 

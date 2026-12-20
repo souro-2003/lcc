@@ -58,3 +58,15 @@ export async function payBalance(formData: FormData) {
   const res = await call<{ url: string }>(`/bookings/balance/${encodeURIComponent(id)}/pay`, "POST");
   redirect(res.url);
 }
+
+// A candidate document for the HS&E Test form, already shrunk to a picture in the browser
+export async function uploadBookingDoc(form: FormData): Promise<{ ok: boolean; id?: string; error?: string }> {
+  const api = (process.env.API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+  try {
+    const res = await fetch(`${api}/public/booking-docs`, { method: "POST", body: form, cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
+    return res.ok && data.id ? { ok: true, id: data.id } : { ok: false, error: data.message ?? "Upload failed. Please try again." };
+  } catch {
+    return { ok: false, error: "Upload failed. Please try again." };
+  }
+}

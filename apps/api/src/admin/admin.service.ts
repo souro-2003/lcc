@@ -102,7 +102,7 @@ export class AdminService {
   }
 
   async deleteBooking(id: string) {
-    await this.db.booking.deleteMany({ where: { id } });
+    await this.db.$transaction([this.db.bookingDocument.deleteMany({ where: { bookingId: id } }), this.db.booking.deleteMany({ where: { id } })]);
     return { ok: true };
   }
 
