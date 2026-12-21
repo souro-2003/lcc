@@ -86,6 +86,8 @@ model Booking {
   marketingOk     Boolean       @default(false)
   contacted       Boolean       @default(false)
   adminNotes      String        @default("")
+  // When the booking form PDF was last emailed to the candidate
+  emailedAt       DateTime?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 

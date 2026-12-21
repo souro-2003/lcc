@@ -1,4 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Patch, Post, Query, Res, UseGuards } from "@nestjs/common";
+import type { Response } from "express";
+import { BookingMail } from "../mail/booking-mail";
 import { AdminGuard } from "../auth/admin.guard";
 import { AdminService, type BookingFilters } from "./admin.service";
 
@@ -8,7 +10,10 @@ type Body_ = Record<string, unknown>;
 @Controller("admin")
 @UseGuards(AdminGuard)
 export class AdminController {
-  constructor(private readonly admin: AdminService) {}
+  constructor(
+    private readonly admin: AdminService,
+    private readonly mail: BookingMail
+  ) {}
 
   @Get("dashboard")
   dashboard() {
@@ -34,6 +39,22 @@ export class AdminController {
   @HttpCode(200)
   recordPayment(@Param("id") id: string, @Body() body: Body_) {
     return this.admin.recordPayment(id, body ?? {});
+  }
+
+  // Sends the booking form PDF to the candidate again
+  @Post("bookings/:id/email")
+  @HttpCode(200)
+  emailBooking(@Param("id") id: string) {
+    return this.mail.send(id, "resend");
+  }
+
+  // The same PDF the candidate gets by email
+  @Get("bookings/:id/pdf")
+  async bookingPdf(@Param("id") id: string, @Res() res: Response) {
+    const out = await this.mail.pdfFor(id);
+    if (!out) throw new NotFoundException();
+    res.set({ "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="Booking ${out.ref}.pdf"`, "Cache-Control": "private, no-store" });
+    res.send(out.pdf);
   }
 
   @Post("bookings/:id/cancel")

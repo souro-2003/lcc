@@ -6,17 +6,17 @@ import type { Booking, BookingDoc } from "@/lib/types";
 import { gbp, STATUS_LABEL } from "@/lib/pricing";
 import { hseRows } from "@/lib/hse";
 import { STATUS_STYLE } from "@/components/BookingTable";
-import { deleteBooking, recordPayment, setBookingCancelled, updateBooking } from "@/lib/actions/admin";
+import { deleteBooking, emailBookingForm, recordPayment, setBookingCancelled, updateBooking } from "@/lib/actions/admin";
 
 export default async function BookingDetail({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; emailed?: string; mailerror?: string }>;
 }) {
   const { id } = await params;
-  const { saved } = await searchParams;
+  const { saved, emailed, mailerror } = await searchParams;
   const b = await admin<Booking | null>(`/admin/bookings/${encodeURIComponent(id)}`);
   if (!b) notFound();
   const docs = b.course.formType === "HSE" ? await admin<BookingDoc[]>(`/admin/bookings/${encodeURIComponent(id)}/docs`).catch(() => []) : [];
@@ -48,6 +48,21 @@ export default async function BookingDetail({
         </a>
       </div>
       {saved ? <p className="rounded-xl bg-teal/15 p-3 text-sm text-navy">Saved.</p> : null}
+      {emailed ? <p className="bg-teal/15 p-3 text-sm text-navy">Booking form emailed to {b.email}.</p> : null}
+      {mailerror ? <p className="bg-error/10 p-3 text-sm text-error">{mailerror}</p> : null}
+
+      <div className="flex flex-wrap items-center gap-3 border border-line bg-white p-4 text-sm">
+        <span className="text-ink/70">
+          {b.emailedAt
+            ? `Booking form PDF last emailed to the candidate on ${new Date(b.emailedAt).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}.`
+            : "The booking form PDF is emailed to the candidate when they pay."}
+        </span>
+        <a href={`/admin/booking-pdf/${b.id}`} target="_blank" className="btn-outline btn-sm ml-auto">See the email PDF</a>
+        <form action={emailBookingForm}>
+          <input type="hidden" name="id" value={b.id} />
+          <button className="btn btn-sm">{b.emailedAt ? "Send it again" : "Email it now"}</button>
+        </form>
+      </div>
 
       <div className="grid gap-6 md:grid-cols-2">
         <dl className="card">

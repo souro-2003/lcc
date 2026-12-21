@@ -1,3 +1,4 @@
+import { BookingMail } from "./mail/booking-mail";
 import { GoogleRating } from "./google-rating";
 import { DocumentsController } from "./bookings/documents.controller";
 import { Module } from "@nestjs/common";
@@ -18,6 +19,6 @@ import { SettingsUpdate } from "./settings-update";
 
 @Module({
   controllers: [AuthController, PublicController, BookingsController, AdminController, MediaController, SspController, DocumentsController],
-  providers: [PrismaService, AdminGuard, BookingsService, PaymentsService, AdminService, MediaService, SspService, SettingsUpdate, GoogleRating],
+  providers: [PrismaService, AdminGuard, BookingsService, PaymentsService, AdminService, MediaService, SspService, SettingsUpdate, GoogleRating, BookingMail],
 })
 export class AppModule {}

@@ -1,12 +1,16 @@
 import { Injectable } from "@nestjs/common";
 import Stripe from "stripe";
 import { PrismaService } from "../prisma.service";
+import { BookingMail } from "../mail/booking-mail";
 
 @Injectable()
 export class PaymentsService {
   private client: Stripe | null = null;
 
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly mail: BookingMail
+  ) {}
 
   stripe() {
     if (!process.env.STRIPE_SECRET_KEY) return null;
@@ -58,6 +62,9 @@ export class PaymentsService {
     if (firstPayment && b.couponCode) {
       await this.db.coupon.updateMany({ where: { code: b.couponCode }, data: { usedCount: { increment: 1 } } });
     }
+    // The candidate gets the booking form PDF: as the confirmation after the first payment,
+    // and again with the new totals after each later payment
+    await this.mail.send(bookingId, firstPayment ? "first" : "payment");
   }
 
   // Safe to call more than once for the same Stripe session: the payment is only counted one time.

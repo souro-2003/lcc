@@ -190,3 +190,9 @@ export async function deleteSsp(fd: FormData) {
   await admin(`/admin/ssp/${id(fd)}`, "DELETE");
   redirect("/admin/ssp");
 }
+
+// Sends the booking form PDF to the candidate again
+export async function emailBookingForm(fd: FormData) {
+  const res = await admin<{ ok: boolean; error?: string }>(`/admin/bookings/${id(fd)}/email`, "POST").catch(() => ({ ok: false, error: "The email could not be sent." }));
+  redirect(`/admin/bookings/${id(fd)}?${res.ok ? `emailed=${Date.now()}` : `mailerror=${encodeURIComponent(res.error ?? "The email could not be sent.")}`}`);
+}

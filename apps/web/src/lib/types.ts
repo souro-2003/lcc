@@ -51,6 +51,7 @@ export type Booking = {
   acceptedTerms?: boolean;
   formData?: Record<string, unknown>;
   trainingPence?: number;
+  emailedAt?: string | null;
   course: { title: string; slug: string; type?: string; location?: string; duration?: string; formType?: string; pricePence?: number };
 };
 
