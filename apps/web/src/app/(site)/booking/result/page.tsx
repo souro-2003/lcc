@@ -7,10 +7,10 @@ import { gbp } from "@/lib/pricing";
 export default async function ResultPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ref?: string; session_id?: string; state?: string }>;
+  searchParams: Promise<{ ref?: string; state?: string }>;
 }) {
-  const { ref, session_id, state } = await searchParams;
-  const query = new URLSearchParams({ ref: ref ?? "", ...(session_id ? { session_id } : {}) });
+  const { ref, state } = await searchParams;
+  const query = new URLSearchParams({ ref: ref ?? "" });
   const [booking, site] = await Promise.all([
     call<BookingSummary | null>(`/bookings/result?${query}`).catch(() => null),
     getSite(),
@@ -41,7 +41,7 @@ export default async function ResultPage({
               </svg>
             </p>
             <h1 className="mt-4 text-2xl font-semibold text-navy">Thank you, {booking.firstName}. You are booked in.</h1>
-            <p className="mt-2 text-ink/70">We have sent your details to our team. They will contact you with joining instructions.</p>
+            <p className="mt-2 text-ink/70">Your booking form is on its way to your email as a PDF. Our team will contact you with joining instructions.</p>
           </>
         ) : state === "cancelled" ? (
           <>
@@ -53,8 +53,16 @@ export default async function ResultPage({
           <>
             <h1 className="text-2xl font-semibold text-navy">Thank you, {booking.firstName}. We have your booking request.</h1>
             <p className="mt-2 text-ink/70">
-              Payment is still to be made. Our team will contact you to arrange it, or call us on {settings.phone1}.
+              {state === "offline"
+                ? `Payment is still to be made. Our team will contact you to arrange it, or call us on ${settings.phone1}.`
+                : "We have not had confirmation of your card payment yet. If you have just paid, wait a moment and refresh this page."}
             </p>
+            {state === "offline" ? null : (
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link href={`/booking/result?ref=${encodeURIComponent(booking.ref)}`} className="btn-outline">Refresh</Link>
+                <Link href={resumeLink} className="btn">Pay now</Link>
+              </div>
+            )}
           </>
         )}
 

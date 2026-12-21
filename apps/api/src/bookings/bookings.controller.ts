@@ -1,6 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Headers, HttpCode, Param, Post, Query, Req } from "@nestjs/common";
-import type { RawBodyRequest } from "@nestjs/common";
-import type { Request } from "express";
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common";
 import { BookingsService } from "./bookings.service";
 import { PaymentsService } from "./payments.service";
 
@@ -36,8 +34,8 @@ export class BookingsController {
   }
 
   @Get("bookings/result")
-  result(@Query("ref") ref: string, @Query("session_id") sessionId?: string) {
-    return this.bookings.result(ref ?? "", sessionId);
+  result(@Query("ref") ref: string) {
+    return this.bookings.result(ref ?? "");
   }
 
   @Get("bookings/balance/:id")
@@ -51,22 +49,13 @@ export class BookingsController {
     return this.bookings.payBalance(id);
   }
 
-  // Stripe calls this address after a payment, so the booking is marked paid
-  // even if the candidate closes the browser before returning to the site.
-  @Post("stripe/webhook")
+  // SumUp's notice that a payment changed. The notice only holds the checkout id, so the
+  // payment is always checked with SumUp itself before the booking is marked paid.
+  @Post("payments/sumup/notify")
   @HttpCode(200)
-  async webhook(@Req() req: RawBodyRequest<Request>, @Headers("stripe-signature") signature: string) {
-    const stripe = this.payments.stripe();
-    const secret = process.env.STRIPE_WEBHOOK_SECRET;
-    if (!stripe || !secret || !req.rawBody) throw new BadRequestException("Stripe is not set up");
-    try {
-      const event = stripe.webhooks.constructEvent(req.rawBody, signature ?? "", secret);
-      if (event.type === "checkout.session.completed") {
-        await this.payments.confirmSession(event.data.object.id);
-      }
-      return { received: true };
-    } catch {
-      throw new BadRequestException("Invalid request");
-    }
+  async sumupNotify(@Body() body: { id?: string; event_type?: string; payload?: { checkout_id?: string } }) {
+    const id = String(body?.payload?.checkout_id ?? body?.id ?? "").slice(0, 100);
+    if (id) await this.payments.confirmCheckout(id).catch(() => undefined);
+    return {};
   }
 }

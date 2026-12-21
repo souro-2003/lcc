@@ -192,15 +192,14 @@ export class BookingsService {
     };
   }
 
-  async result(ref: string, sessionId?: string) {
-    if (sessionId) {
-      try {
-        await this.payments.confirmSession(sessionId);
-      } catch {
-        // The webhook will still confirm the payment if this check fails.
-      }
-    }
+  async result(ref: string) {
     if (!ref) return null;
+    try {
+      // The candidate is back from SumUp: check the payment straight away
+      await this.payments.confirmForBooking(ref);
+    } catch {
+      // SumUp's own notice will still confirm the payment if this check fails
+    }
     const b = await this.db.booking.findUnique({ where: { ref }, include: { course: true } });
     return b ? this.summary(b) : null;
   }
