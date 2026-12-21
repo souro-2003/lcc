@@ -99,7 +99,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           These candidates gave their details but have not paid. Form not finished means they left after step 1.
         </p>
       ) : null}
-      <BookingTable rows={rows} />
+      <BookingTable rows={rows} back={`/admin/bookings${query ? `?${query}` : ""}`} />
     </div>
   );
 }

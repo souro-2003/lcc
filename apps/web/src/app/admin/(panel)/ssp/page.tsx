@@ -2,6 +2,11 @@ import Link from "next/link";
 import { admin } from "@/lib/api";
 import type { SspRegistration } from "@/lib/types";
 import AutoSubmitForm from "@/components/AutoSubmitForm";
+import ConfirmButton from "@/components/ConfirmButton";
+import { BulkDeleteBar, SelectAll } from "@/components/BulkDelete";
+import { deleteSsp, deleteSsps } from "@/lib/actions/admin";
+
+const FORM = "bulk-delete-ssp";
 import { SSP_DELIVERY, SSP_STATUS, ukDate } from "@/lib/ssp";
 
 const KEYS = ["status", "course", "delivery", "contacted", "from", "to", "q"] as const;
@@ -79,16 +84,22 @@ export default async function SspAdmin({ searchParams }: { searchParams: Promise
 
       <p className="text-sm text-ink/70"><span className="font-semibold text-navy">{rows.length}</span> registration{rows.length === 1 ? "" : "s"}</p>
 
+      <BulkDeleteBar formId={FORM} action={deleteSsps} back={`/admin/ssp${query ? `?${query}` : ""}`} noun="registration" />
+
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead className="bg-[#f5f8fa] text-left text-xs font-semibold uppercase tracking-wide text-ink/60">
             <tr>
+              <th className="w-10 px-4 py-3"><SelectAll formId={FORM} /></th>
               {["Sent", "Candidate", "Course", "Delivery", "Contact", "Postcode", "Status", ""].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t border-line align-top">
+                <td className="px-4 py-3">
+                  <input type="checkbox" name="ids" value={r.id} form={FORM} aria-label={`Select ${r.firstName} ${r.lastName}`} className="h-4 w-4 accent-[#0065bd]" />
+                </td>
                 <td className="px-4 py-3 text-ink/70">{new Date(r.createdAt).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}</td>
                 <td className="px-4 py-3">
                   <span className="font-semibold text-navy">{r.firstName} {r.lastName}</span>
@@ -106,6 +117,13 @@ export default async function SspAdmin({ searchParams }: { searchParams: Promise
                   <div className="flex gap-2">
                     <Link href={`/admin/ssp/${r.id}`} prefetch={false} className="btn-outline btn-sm">Open</Link>
                     <a href={`/admin/print/ssp/${r.id}`} target="_blank" className="btn-outline btn-sm">PDF</a>
+                    <form action={deleteSsp}>
+                      <input type="hidden" name="id" value={r.id} />
+                      <input type="hidden" name="back" value={`/admin/ssp${query ? `?${query}` : ""}`} />
+                      <ConfirmButton message={`Delete the registration for ${r.firstName} ${r.lastName} (${r.ref}) for good? This cannot be undone.`} className="btn-outline btn-sm border-error/40 text-error hover:bg-error/5">
+                        Delete
+                      </ConfirmButton>
+                    </form>
                   </div>
                 </td>
               </tr>

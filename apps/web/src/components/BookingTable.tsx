@@ -1,5 +1,10 @@
 import Link from "next/link";
 import { gbp, STATUS_LABEL } from "@/lib/pricing";
+import { deleteBooking, deleteBookings } from "@/lib/actions/admin";
+import ConfirmButton from "@/components/ConfirmButton";
+import { BulkDeleteBar, SelectAll } from "@/components/BulkDelete";
+
+const FORM = "bulk-delete-bookings";
 
 export const STATUS_STYLE: Record<string, string> = {
   LEAD: "bg-error/10 text-error",
@@ -25,13 +30,18 @@ type Row = {
   cardType?: string;
 };
 
-export default function BookingTable({ rows }: { rows: Row[] }) {
+// With "back" (the list's own address) the table gets tick boxes and Delete buttons
+export default function BookingTable({ rows, back }: { rows: Row[]; back?: string }) {
   if (!rows.length) return <p className="card text-ink/70">Nothing to show here yet.</p>;
+  const del = !!back;
   return (
+    <div className="space-y-3">
+    {del ? <BulkDeleteBar formId={FORM} action={deleteBookings} back={back} noun="booking" /> : null}
     <div className="overflow-x-auto rounded-2xl border border-line bg-white">
       <table className="min-w-full divide-y divide-line">
         <thead className="bg-neutral/20">
           <tr>
+            {del ? <th className="th w-10"><SelectAll formId={FORM} /></th> : null}
             {["Date", "Candidate", "Email", "Phone", "Course", "Total", "Paid", "Status", "Contacted", ""].map((h) => (
               <th key={h} className="th">{h}</th>
             ))}
@@ -40,6 +50,11 @@ export default function BookingTable({ rows }: { rows: Row[] }) {
         <tbody className="divide-y divide-line">
           {rows.map((b) => (
             <tr key={b.id}>
+              {del ? (
+                <td className="td">
+                  <input type="checkbox" name="ids" value={b.id} form={FORM} aria-label={`Select ${b.firstName} ${b.lastName}`} className="h-4 w-4 accent-[#0065bd]" />
+                </td>
+              ) : null}
               <td className="td whitespace-nowrap text-ink/60">
                 {new Date(b.createdAt).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}
               </td>
@@ -58,12 +73,22 @@ export default function BookingTable({ rows }: { rows: Row[] }) {
                 <div className="flex gap-2">
                   <Link href={`/admin/bookings/${b.id}`} prefetch={false} className="btn-outline btn-sm">Open</Link>
                   <a href={`/admin/print/booking/${b.id}`} target="_blank" className="btn-outline btn-sm" title="Print or save the booking form as PDF">PDF</a>
+                  {del ? (
+                    <form action={deleteBooking}>
+                      <input type="hidden" name="id" value={b.id} />
+                      <input type="hidden" name="back" value={back} />
+                      <ConfirmButton message={`Delete the booking for ${b.firstName} ${b.lastName} (${b.ref}) for good? This cannot be undone.`} className="btn-outline btn-sm border-error/40 text-error hover:bg-error/5">
+                        Delete
+                      </ConfirmButton>
+                    </form>
+                  ) : null}
                 </div>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }

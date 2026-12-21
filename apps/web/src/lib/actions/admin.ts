@@ -176,7 +176,8 @@ export async function setBookingCancelled(fd: FormData) {
 
 export async function deleteBooking(fd: FormData) {
   await admin(`/admin/bookings/${id(fd)}`, "DELETE");
-  redirect("/admin/bookings");
+  const back = String(fd.get("back") ?? "");
+  redirect(back.startsWith("/admin") ? back : "/admin/bookings");
 }
 
 // SSP Registration
@@ -188,11 +189,30 @@ export async function updateSsp(fd: FormData) {
 
 export async function deleteSsp(fd: FormData) {
   await admin(`/admin/ssp/${id(fd)}`, "DELETE");
-  redirect("/admin/ssp");
+  const back = String(fd.get("back") ?? "");
+  redirect(back.startsWith("/admin") ? back : "/admin/ssp");
 }
 
 // Sends the booking form PDF to the candidate again
 export async function emailBookingForm(fd: FormData) {
   const res = await admin<{ ok: boolean; error?: string }>(`/admin/bookings/${id(fd)}/email`, "POST").catch(() => ({ ok: false, error: "The email could not be sent." }));
   redirect(`/admin/bookings/${id(fd)}?${res.ok ? `emailed=${Date.now()}` : `mailerror=${encodeURIComponent(res.error ?? "The email could not be sent.")}`}`);
+}
+
+// Delete several at once from the lists
+const safeBack = (fd: FormData, fallback: string) => {
+  const back = String(fd.get("back") ?? "");
+  return back.startsWith("/admin") ? back : fallback;
+};
+
+export async function deleteBookings(fd: FormData) {
+  const ids = fd.getAll("ids").map(String).filter(Boolean).slice(0, 500);
+  for (const one of ids) await admin(`/admin/bookings/${encodeURIComponent(one)}`, "DELETE").catch(() => undefined);
+  redirect(safeBack(fd, "/admin/bookings"));
+}
+
+export async function deleteSsps(fd: FormData) {
+  const ids = fd.getAll("ids").map(String).filter(Boolean).slice(0, 500);
+  for (const one of ids) await admin(`/admin/ssp/${encodeURIComponent(one)}`, "DELETE").catch(() => undefined);
+  redirect(safeBack(fd, "/admin/ssp"));
 }
