@@ -226,3 +226,54 @@ h3 {
   .sheet-landscape { page: landscape; }
 }
 
+
+/* Admin sign in page */
+.login-bg {
+  background: linear-gradient(135deg, #eef4f9 0%, #e3ecf3 50%, #d6e3ec 100%);
+}
+.login-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.login-blob-a {
+  width: 460px;
+  height: 460px;
+  background: #0065bd33;
+  top: -120px;
+  left: -100px;
+  animation: login-drift 14s ease-in-out infinite alternate;
+}
+.login-blob-b {
+  width: 420px;
+  height: 420px;
+  background: #78a2a74d;
+  bottom: -140px;
+  right: -80px;
+  animation: login-drift 18s ease-in-out infinite alternate-reverse;
+}
+@keyframes login-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(60px, 40px) scale(1.12); }
+}
+@keyframes login-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes login-logo-in {
+  0% { opacity: 0; transform: translateY(-10px) scale(0.85); }
+  60% { opacity: 1; transform: translateY(0) scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes login-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.login-rise { animation: login-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.login-logo { animation: login-logo-in 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both, login-float 5s ease-in-out 1.2s infinite; }
+.login-fade { animation: login-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .login-blob, .login-rise, .login-logo, .login-fade { animation: none; }
+}
