@@ -4,6 +4,7 @@ import { PrismaService } from "../prisma.service";
 import { PaymentsService } from "./payments.service";
 import { clean, quote } from "../util";
 import { readHse } from "./hse";
+import { BookingMail } from "../mail/booking-mail";
 
 const TIME_LABEL: Record<string, string> = { MORNING: "morning (8am to 12pm)", AFTERNOON: "afternoon (12pm to 4pm)", EVENING: "evening (4pm to 6:30pm)" };
 const ukLong = (iso: string) =>
@@ -18,7 +19,8 @@ function makeRef() {
 export class BookingsService {
   constructor(
     private readonly db: PrismaService,
-    private readonly payments: PaymentsService
+    private readonly payments: PaymentsService,
+    private readonly mail: BookingMail
   ) {}
 
   private async findCoupon(code: string) {
@@ -159,7 +161,12 @@ export class BookingsService {
     }
 
     const label = q.partial ? `${booking.course.title} (deposit)` : booking.course.title;
-    return { ok: true, url: await this.payments.createCheckout(booking, q.dueNow, label) };
+    const url = await this.payments.createCheckout(booking, q.dueNow, label);
+    // No online payment page (SumUp not set up or not answering): the booking is still received,
+    // so the candidate gets the "booking received" email with the invoice and booking form now.
+    // Paid bookings get the "booking confirmed" email when the payment comes in.
+    if (url.includes("state=offline")) await this.mail.send(booking.id, "request");
+    return { ok: true, url };
   }
 
   // A link sent by the team lets a candidate carry on where they stopped.

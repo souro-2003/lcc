@@ -54,7 +54,7 @@ export default async function ResultPage({
             <h1 className="text-2xl font-semibold text-navy">Thank you, {booking.firstName}. We have your booking request.</h1>
             <p className="mt-2 text-ink/70">
               {state === "offline"
-                ? `Payment is still to be made. Our team will contact you to arrange it, or call us on ${settings.phone1}.`
+                ? `We have emailed your invoice and booking form. Payment is still to be made: our team will contact you to arrange it, or call us on ${settings.phone1}.`
                 : "We have not had confirmation of your card payment yet. If you have just paid, wait a moment and refresh this page."}
             </p>
             {state === "offline" ? null : (

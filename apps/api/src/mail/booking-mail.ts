@@ -75,7 +75,7 @@ export class BookingMail {
   }
 
   // Returns true when the email went out
-  async send(bookingId: string, reason: "first" | "payment" | "resend" = "first") {
+  async send(bookingId: string, reason: "first" | "payment" | "resend" | "request" = "first") {
     if (!this.ready()) {
       this.log.warn("Booking email not sent: SMTP settings are missing");
       return { ok: false, error: "Email is not set up yet. Add the SMTP settings to the API." };
@@ -91,11 +91,14 @@ export class BookingMail {
       const first = b.firstName === b.firstName.toUpperCase() ? b.firstName.toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase()) : b.firstName;
       const balance = b.status === "CANCELLED" ? 0 : Math.max(0, b.totalPence - b.amountPaidPence);
       const subject =
-        reason === "payment" ? `Payment received for booking ${b.ref}` : b.status === "PAID" || b.status === "PARTIAL" ? `Booking confirmed: ${b.course.title} (${b.ref})` : `Your booking form: ${b.course.title} (${b.ref})`;
+        reason === "request"
+          ? `Booking received: ${b.course.title} (${b.ref})`
+          : reason === "payment" ? `Payment received for booking ${b.ref}` : b.status === "PAID" || b.status === "PARTIAL" ? `Booking confirmed: ${b.course.title} (${b.ref})` : `Your booking form: ${b.course.title} (${b.ref})`;
       const payLink = b.status === "PARTIAL" && balance > 0 ? `${this.site()}/pay/${b.id}` : "";
       const lines = [
         `Hello ${first},`,
         reason === "payment" ? `Thank you. We have received your payment for ${b.course.title}.` : `Thank you for booking ${b.course.title} with ${s.siteName}.`,
+        reason === "request" && balance > 0 ? `Payment is still to be made. Our team will contact you to arrange it, or call us on ${s.phone1}.` : "",
         `Your invoice and booking form are attached as PDFs. Please keep them for your records.`,
         `Reference: ${b.ref}`,
         b.preferredDate ? `Date: ${b.preferredDate}` : "",
@@ -119,6 +122,7 @@ ${b.preferredDate ? `<tr><td style="padding:9px 0;color:#6b7785;border-top:1px s
 <tr><td style="padding:9px 0;color:#6b7785;border-top:1px solid #eef2f5">Paid</td><td style="padding:9px 0;border-top:1px solid #eef2f5">${gbp(b.amountPaidPence)} of ${gbp(b.totalPence)}</td></tr>
 ${balance > 0 ? `<tr><td style="padding:9px 0;color:#6b7785;border-top:1px solid #eef2f5">Left to pay</td><td style="padding:9px 0;border-top:1px solid #eef2f5;font-weight:bold">${gbp(balance)}</td></tr>` : ""}
 </table>
+${reason === "request" && balance > 0 ? `<p style="margin:18px 0 0;padding:12px 14px;background:#fff7e6;border-left:3px solid #d98e04">Payment is still to be made. Our team will contact you to arrange it, or call us on <b>${esc(s.phone1)}</b>.</p>` : ""}
 ${payLink ? `<p style="margin:18px 0 0"><a href="${esc(payLink)}" style="display:inline-block;background:#0065bd;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px">Pay the balance</a></p>` : ""}
 ${b.course.formType === "HSE" ? `<p style="margin:18px 0 0;font-weight:bold;color:#193d68">Please bring a valid passport or driving licence on the day of your test, the same ID you gave on the form.</p>` : ""}
 <p style="margin:18px 0 0">Questions? Call <a href="tel:${esc(s.phone1.replace(/\s/g, ""))}" style="color:#0065bd">${esc(s.phone1)}</a>${s.email ? ` or email <a href="mailto:${esc(s.email)}" style="color:#0065bd">${esc(s.email)}</a>` : ""}.</p>
