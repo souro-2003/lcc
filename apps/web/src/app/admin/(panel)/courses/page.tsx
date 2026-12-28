@@ -4,6 +4,7 @@ import type { Course } from "@/lib/types";
 import { CATEGORY_LABEL, gbp, TYPE_LABEL } from "@/lib/pricing";
 import { deleteCourse } from "@/lib/actions/admin";
 import ConfirmButton from "@/components/ConfirmButton";
+import RowMenu from "@/components/RowMenu";
 
 export default async function CoursesAdmin({ searchParams }: { searchParams: Promise<{ done?: string; error?: string }> }) {
   const { done, error } = await searchParams;
@@ -32,11 +33,12 @@ export default async function CoursesAdmin({ searchParams }: { searchParams: Pro
                 <td className="td">{c.allowPartial && c.depositPence > 0 ? gbp(c.depositPence) : "Full payment only"}</td>
                 <td className="td">{c._count?.bookings ?? 0}</td>
                 <td className="td">{c.isActive ? "Yes" : "Hidden"}</td>
-                <td className="td">
-                  <div className="flex flex-nowrap justify-end gap-2 whitespace-nowrap">
-                    <Link href={`/admin/courses/${c.id}`} prefetch={false} className="btn-outline btn-sm">Edit</Link>
+                <td className="td w-12 text-right">
+                  <RowMenu label={`Actions for ${c.title}`}>
+                    <Link href={`/admin/courses/${c.id}`} prefetch={false}>Edit</Link>
+                    <a href={`/book/${c.slug}`} target="_blank">View on website</a>
                     <CourseDelete course={c} />
-                  </div>
+                  </RowMenu>
                 </td>
               </tr>
             ))}
@@ -59,10 +61,10 @@ function CourseDelete({ course: c }: { course: Course }) {
       <ConfirmButton message={message} className={cls}>{label}</ConfirmButton>
     </form>
   );
-  if (n === 0) return form("delete", false, "Delete", `Delete "${c.title}"? This cannot be undone.`, "btn-outline btn-sm text-error");
+  if (n === 0) return form("delete", false, "Delete", `Delete "${c.title}"? This cannot be undone.`, "border-t border-line text-error");
   return (
     <>
-      {c.isActive ? form("hide", false, "Hide", `Hide "${c.title}" from the website? Its ${n} booking${n === 1 ? "" : "s"} are kept.`, "btn-outline btn-sm") : null}
+      {c.isActive ? form("hide", false, "Hide from website", `Hide "${c.title}" from the website? Its ${n} booking${n === 1 ? "" : "s"} are kept.`, "text-navy") : null}
       {form(
         "delete",
         true,
@@ -70,7 +72,7 @@ function CourseDelete({ course: c }: { course: Course }) {
         `Delete "${c.title}" and its ${n} booking${n === 1 ? "" : "s"}?` +
           (paid ? ` ${paid} of them ${paid === 1 ? "has" : "have"} payments, and those payment records will be deleted too.` : "") +
           " This cannot be undone.",
-        "btn-outline btn-sm text-error"
+        "border-t border-line text-error"
       )}
     </>
   );
