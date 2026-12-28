@@ -171,8 +171,9 @@ export default async function CourseEdit({
       {c ? (
         <form action={deleteCourse}>
           <input type="hidden" name="id" value={c.id} />
-          <button className="btn-outline text-error">Delete course</button>
-          <p className="mt-2 text-xs text-ink/60">A course that already has bookings is hidden instead of deleted.</p>
+          <input type="hidden" name="mode" value="hide" />
+          <button className="btn-outline">Hide from the website</button>
+          <p className="mt-2 text-xs text-ink/60">To delete the course, use Delete on the Courses list.</p>
         </form>
       ) : null}
     </div>

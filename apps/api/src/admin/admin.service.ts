@@ -136,11 +136,17 @@ export class AdminService {
 
   // Courses
 
-  courses() {
-    return this.db.course.findMany({
-      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-      include: { _count: { select: { bookings: true } } },
-    });
+  async courses() {
+    const [list, paid] = await Promise.all([
+      this.db.course.findMany({
+        orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+        include: { _count: { select: { bookings: true } } },
+      }),
+      // Bookings with money taken, so the admin is warned before deleting them
+      this.db.booking.groupBy({ by: ["courseId"], where: { amountPaidPence: { gt: 0 } }, _count: { _all: true } }),
+    ]);
+    const paidBy = new Map(paid.map((p) => [p.courseId, p._count._all]));
+    return list.map((c) => ({ ...c, paidBookings: paidBy.get(c.id) ?? 0 }));
   }
 
   // The course, with how many candidates picked each date (by the date's wording)
@@ -213,15 +219,25 @@ export class AdminService {
     return { ok: true };
   }
 
-  async deleteCourse(id: string) {
-    const used = await this.db.booking.count({ where: { courseId: id } });
-    // A course with bookings is hidden instead of deleted so booking history is kept.
-    if (used > 0) await this.db.course.update({ where: { id }, data: { isActive: false } });
-    else {
-      const before = await this.db.course.findUnique({ where: { id } });
-      await this.db.course.deleteMany({ where: { id } });
-      if (before) await this.media.release([before.imageUrl, before.description, before.details]);
+  // mode "hide": take it off the website and keep everything.
+  // mode "delete": delete it. A course with bookings is only deleted together with its bookings
+  // (their payments and uploaded documents too) when withBookings is set.
+  async deleteCourse(id: string, mode = "delete", withBookings = false) {
+    const before = await this.db.course.findUnique({ where: { id } });
+    if (!before) return { ok: true };
+    if (mode === "hide") {
+      await this.db.course.update({ where: { id }, data: { isActive: false } });
+      return { ok: true, hidden: true };
     }
+    const used = await this.db.booking.count({ where: { courseId: id } });
+    if (used > 0 && !withBookings) return { ok: false, error: `This course has ${used} booking${used === 1 ? "" : "s"}.` };
+    await this.db.$transaction([
+      this.db.bookingDocument.deleteMany({ where: { bookingId: { in: (await this.db.booking.findMany({ where: { courseId: id }, select: { id: true } })).map((b) => b.id) } } }),
+      this.db.payment.deleteMany({ where: { booking: { courseId: id } } }),
+      this.db.booking.deleteMany({ where: { courseId: id } }),
+      this.db.course.deleteMany({ where: { id } }),
+    ]);
+    await this.media.release([before.imageUrl, before.description, before.details]);
     return { ok: true };
   }
 

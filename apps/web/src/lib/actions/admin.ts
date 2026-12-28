@@ -76,10 +76,16 @@ export async function saveCourse(fd: FormData) {
   redirect("/admin/courses");
 }
 
+// From the course list or the edit page. "mode" is hide or delete; "bookings=delete" also deletes the course's bookings.
 export async function deleteCourse(fd: FormData) {
-  await admin(`/admin/courses/${id(fd)}`, "DELETE");
+  const mode = String(fd.get("mode") ?? "delete") === "hide" ? "hide" : "delete";
+  const withBookings = String(fd.get("bookings") ?? "") === "delete";
+  const res = await admin<{ ok: boolean; error?: string }>(
+    `/admin/courses/${id(fd)}?mode=${mode}${withBookings ? "&bookings=delete" : ""}`,
+    "DELETE"
+  ).catch(() => ({ ok: false, error: "The course could not be deleted." }));
   refreshSite();
-  redirect("/admin/courses");
+  redirect(res.ok ? `/admin/courses?done=${mode}` : `/admin/courses?error=${encodeURIComponent(res.error ?? "The course could not be deleted.")}`);
 }
 
 // CSCS card types

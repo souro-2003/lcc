@@ -100,8 +100,8 @@ export class AdminController {
   }
 
   @Delete("courses/:id")
-  deleteCourse(@Param("id") id: string) {
-    return this.admin.deleteCourse(id);
+  deleteCourse(@Param("id") id: string, @Query("mode") mode?: string, @Query("bookings") bookings?: string) {
+    return this.admin.deleteCourse(id, mode === "hide" ? "hide" : "delete", bookings === "delete");
   }
 
   @Get("cards")

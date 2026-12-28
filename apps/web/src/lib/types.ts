@@ -30,6 +30,8 @@ export type Course = {
   isActive: boolean;
   sortOrder: number;
   _count?: { bookings: number };
+  // Admin list only: bookings with money taken
+  paidBookings?: number;
 };
 
 export type Booking = {

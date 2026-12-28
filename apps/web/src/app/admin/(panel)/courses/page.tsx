@@ -2,8 +2,11 @@ import Link from "next/link";
 import { admin } from "@/lib/api";
 import type { Course } from "@/lib/types";
 import { CATEGORY_LABEL, gbp, TYPE_LABEL } from "@/lib/pricing";
+import { deleteCourse } from "@/lib/actions/admin";
+import ConfirmButton from "@/components/ConfirmButton";
 
-export default async function CoursesAdmin() {
+export default async function CoursesAdmin({ searchParams }: { searchParams: Promise<{ done?: string; error?: string }> }) {
+  const { done, error } = await searchParams;
   const courses = await admin<Course[]>("/admin/courses");
   return (
     <div className="space-y-5">
@@ -11,6 +14,9 @@ export default async function CoursesAdmin() {
         <h1 className="text-2xl font-semibold text-navy">Courses</h1>
         <Link href="/admin/courses/new" className="btn">Add a course</Link>
       </div>
+      {done === "delete" ? <p className="bg-teal/15 p-3 text-sm text-navy">Course deleted.</p> : null}
+      {done === "hide" ? <p className="bg-teal/15 p-3 text-sm text-navy">Course hidden from the website. Its bookings are kept. Open it and tick "Show this course on the website" to bring it back.</p> : null}
+      {error ? <p className="bg-error/10 p-3 text-sm text-error">{error}</p> : null}
       <div className="overflow-x-auto border border-line bg-white">
         <table className="min-w-full divide-y divide-line">
           <thead className="bg-[#f5f8fa]">
@@ -26,12 +32,46 @@ export default async function CoursesAdmin() {
                 <td className="td">{c.allowPartial && c.depositPence > 0 ? gbp(c.depositPence) : "Full payment only"}</td>
                 <td className="td">{c._count?.bookings ?? 0}</td>
                 <td className="td">{c.isActive ? "Yes" : "Hidden"}</td>
-                <td className="td"><Link href={`/admin/courses/${c.id}`} prefetch={false} className="btn-outline btn-sm">Edit</Link></td>
+                <td className="td">
+                  <div className="flex flex-nowrap justify-end gap-2 whitespace-nowrap">
+                    <Link href={`/admin/courses/${c.id}`} prefetch={false} className="btn-outline btn-sm">Edit</Link>
+                    <CourseDelete course={c} />
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
     </div>
+  );
+}
+
+// Delete straight away when nobody has booked. With bookings: hide it (keeps the bookings), or delete it with its bookings.
+function CourseDelete({ course: c }: { course: Course }) {
+  const n = c._count?.bookings ?? 0;
+  const paid = c.paidBookings ?? 0;
+  const form = (mode: string, bookings: boolean, label: string, message: string, cls: string) => (
+    <form action={deleteCourse}>
+      <input type="hidden" name="id" value={c.id} />
+      <input type="hidden" name="mode" value={mode} />
+      {bookings ? <input type="hidden" name="bookings" value="delete" /> : null}
+      <ConfirmButton message={message} className={cls}>{label}</ConfirmButton>
+    </form>
+  );
+  if (n === 0) return form("delete", false, "Delete", `Delete "${c.title}"? This cannot be undone.`, "btn-outline btn-sm text-error");
+  return (
+    <>
+      {c.isActive ? form("hide", false, "Hide", `Hide "${c.title}" from the website? Its ${n} booking${n === 1 ? "" : "s"} are kept.`, "btn-outline btn-sm") : null}
+      {form(
+        "delete",
+        true,
+        "Delete",
+        `Delete "${c.title}" and its ${n} booking${n === 1 ? "" : "s"}?` +
+          (paid ? ` ${paid} of them ${paid === 1 ? "has" : "have"} payments, and those payment records will be deleted too.` : "") +
+          " This cannot be undone.",
+        "btn-outline btn-sm text-error"
+      )}
+    </>
   );
 }
