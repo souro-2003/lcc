@@ -1,0 +1,30 @@
+
+name: Deploy Learning Connect Construction
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Plesk Server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: ${{ secrets.DEPLOY_PORT }}
+          script: |
+            set -e
+            cd ~/learningconnectconstruction
+            git pull origin main
+            pnpm install --frozen-lockfile
+            pnpm --filter api run build
+            pnpm --filter web run build
+            pm2 restart lcc-api --update-env
+            pm2 restart lcc-web --update-env
+            pm2 status
