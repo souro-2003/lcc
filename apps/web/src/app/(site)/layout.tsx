@@ -218,6 +218,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               {pages.map((p) => (
                 <li key={p.id}><Link href={`/policies/${p.slug}`} className="transition-colors hover:text-brand">{p.title}</Link></li>
               ))}
+              <li><a href="/admin" rel="nofollow" className="transition-colors hover:text-brand">Admin login</a></li>
             </ul>
           </div>
         </div>

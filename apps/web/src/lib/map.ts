@@ -27,8 +27,11 @@ export const LISTING_FTID = "0x48760ddefa9fbddd:0x26115415c9b4142e";
 // link with destination_place_id opens the route to this listing and shows its name and reviews.
 export const LISTING_PLACE_ID = "ChIJ3b2f-t4NdkgRLhS0yRVUESY";
 
-export const directionsUrl = (_address: string, _lat?: string, _lng?: string, placeId?: string) =>
-  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent("Learning Connect Construction, 399 Uxbridge Road, Southall UB1 3EJ")}&destination_place_id=${encodeURIComponent(placeId || LISTING_PLACE_ID)}&travelmode=driving`;
+// Get directions opens the Learning Connect Construction listing on Google Maps (its Directions
+// button then routes there). The cid is the listing's own number, so it can never open the other listing.
+export const LISTING_URL = "https://www.google.com/maps?cid=2743066100600411182";
+
+export const directionsUrl = (_address?: string, _lat?: string, _lng?: string, _placeId?: string) => LISTING_URL;
 
 // Opens the listing itself (name, reviews, photos, opening hours)
 export const listingUrl = (placeId?: string) =>
