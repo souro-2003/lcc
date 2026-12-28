@@ -50,6 +50,8 @@ model Course {
   // Questions and answers shown on the course page, one per line as "Question | Answer"
   faqs         String     @default("")
   formType     String     @default("STANDARD")
+  // How candidates use the dates: ONE (pick one), MANY (pick one or more), ALL (every date, nothing to pick)
+  dateMode      String     @default("ONE")
   // HSE form only: fee added when the candidate needs the HS&E training
   trainingPence Int       @default(0)
   isActive     Boolean    @default(true)
@@ -109,6 +111,8 @@ model Payment {
   // The reference sent to SumUp. Saved before SumUp is asked, so a lost answer can be found again.
   reference   String    @unique
   checkoutId  String    @default("")
+  // SumUp's transaction code for a paid page, as shown in the SumUp app and dashboard
+  transactionCode String @default("")
   hostedUrl   String    @default("")
   // CREATING, PENDING, PAID, FAILED, EXPIRED, CANCELLED
   status      String    @default("CREATING")

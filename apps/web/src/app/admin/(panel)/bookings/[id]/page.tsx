@@ -167,7 +167,8 @@ export default async function BookingDetail({
                     </td>
                     <td className="py-2 text-xs text-ink/70">
                       {p.note}
-                      {p.checkoutId ? <span className="block text-ink/50">SumUp id {p.checkoutId}</span> : null}
+                      {p.transactionCode ? <span className="block font-semibold text-navy">SumUp transaction {p.transactionCode}</span> : null}
+                      {p.checkoutId ? <span className="block text-ink/50">SumUp ID {p.checkoutId}</span> : null}
                     </td>
                   </tr>
                 ))}

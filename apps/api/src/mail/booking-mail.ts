@@ -60,7 +60,7 @@ export class BookingMail {
 
   // The PDF on its own, for the admin to download or check
   async pdfFor(bookingId: string) {
-    const b = await this.db.booking.findUnique({ where: { id: bookingId }, include: { course: true } });
+    const b = await this.db.booking.findUnique({ where: { id: bookingId }, include: { course: true, payments: { where: { counted: true }, orderBy: { createdAt: "asc" } } } });
     if (!b) return null;
     const s = await this.settings();
     return { ref: b.ref, pdf: await bookingPdf(b, s as never, await this.getLogo()) };
@@ -68,7 +68,7 @@ export class BookingMail {
 
   // The invoice on its own, for the admin to see or download
   async invoiceFor(bookingId: string) {
-    const b = await this.db.booking.findUnique({ where: { id: bookingId }, include: { course: true } });
+    const b = await this.db.booking.findUnique({ where: { id: bookingId }, include: { course: true, payments: { where: { counted: true }, orderBy: { createdAt: "asc" } } } });
     if (!b) return null;
     const s = await this.settings();
     return { number: invoiceNumber(b.ref), pdf: await invoicePdf(b, s as never, await this.getLogo()) };
@@ -81,7 +81,7 @@ export class BookingMail {
       return { ok: false, error: "Email is not set up yet. Add the SMTP settings to the API." };
     }
     try {
-      const b = await this.db.booking.findUnique({ where: { id: bookingId }, include: { course: true } });
+      const b = await this.db.booking.findUnique({ where: { id: bookingId }, include: { course: true, payments: { where: { counted: true }, orderBy: { createdAt: "asc" } } } });
       if (!b || !b.email) return { ok: false, error: "Booking not found" };
       const s = await this.settings();
       const logo = await this.getLogo();

@@ -15,6 +15,7 @@ type Props = {
     allowPartial: boolean;
     depositPence: number;
     dates: string[];
+    dateMode?: string;
     formType?: string;
     trainingPence?: number;
   };
@@ -51,7 +52,15 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
   const [busy, setBusy] = useState(false);
 
   // With one date it is picked for the candidate, with more they choose
-  const [preferredDate, setPreferredDate] = useState(course.dates.length === 1 ? course.dates[0] : "");
+  const dateMode = course.dateMode === "MANY" || course.dateMode === "ALL" ? course.dateMode : "ONE";
+  // ONE and MANY: what the candidate ticked (one date on its own is ticked for them). ALL: nothing to choose.
+  const [picked, setPicked] = useState<string[]>(course.dates.length === 1 && dateMode !== "ALL" ? [course.dates[0]] : []);
+  const preferredDate = picked[0] ?? "";
+  const toggleDate = (d: string) => {
+    setDateError("");
+    if (dateMode === "MANY") setPicked(picked.includes(d) ? picked.filter((x) => x !== d) : [...picked, d]);
+    else setPicked([d]);
+  };
   const [dateError, setDateError] = useState("");
   const [payOption, setPayOption] = useState<PayOption>("FULL");
   const [codeInput, setCodeInput] = useState("");
@@ -110,8 +119,8 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
   async function pay(e: React.FormEvent) {
     e.preventDefault();
     setFormError("");
-    if (!hse && course.dates.length && !course.dates.includes(preferredDate)) {
-      setDateError("Please choose your course date.");
+    if (!hse && course.dates.length && dateMode !== "ALL" && !picked.some((d) => course.dates.includes(d))) {
+      setDateError(dateMode === "MANY" ? "Please choose at least one course date." : "Please choose your course date.");
       document.getElementById("course-dates")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -124,6 +133,7 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
       const res = await startCheckout({
         bookingId,
         preferredDate,
+        preferredDates: picked,
         payOption,
         couponCode: coupon?.code ?? "",
         acceptedTerms: accepted,
@@ -257,25 +267,34 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
             </div>
           ) : null}
 
-          {!hse && course.dates.length ? (
+          {!hse && course.dates.length && dateMode === "ALL" ? (
+            <div id="course-dates">
+              <p className="label">{course.dates.length === 1 ? "Your course date" : "Your course dates"}</p>
+              <ul className="divide-y divide-line border border-line bg-white">
+                {course.dates.map((d) => (
+                  <li key={d} className="px-4 py-3 font-semibold text-navy">{d}</li>
+                ))}
+              </ul>
+              <p className="mt-2 text-sm text-ink/60">You attend all of these dates. There is nothing to choose.</p>
+            </div>
+          ) : null}
+
+          {!hse && course.dates.length && dateMode !== "ALL" ? (
             <fieldset id="course-dates" className="space-y-3">
-              <legend className="label">Choose your course date</legend>
+              <legend className="label">{dateMode === "MANY" ? "Choose your course dates (tick one or more)" : "Choose your course date"}</legend>
               {course.dates.map((d) => (
                 <label
                   key={d}
                   className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition ${
-                    preferredDate === d ? "border-brand bg-brand/10" : dateError ? "border-error bg-white" : "border-line bg-white"
+                    picked.includes(d) ? "border-brand bg-brand/10" : dateError ? "border-error bg-white" : "border-line bg-white"
                   }`}
                 >
                   <input
-                    type="radio"
+                    type={dateMode === "MANY" ? "checkbox" : "radio"}
                     name="preferredDate"
-                    className="accent-[#0065bd]"
-                    checked={preferredDate === d}
-                    onChange={() => {
-                      setPreferredDate(d);
-                      setDateError("");
-                    }}
+                    className="h-4 w-4 accent-[#0065bd]"
+                    checked={picked.includes(d)}
+                    onChange={() => toggleDate(d)}
                   />
                   <span className="font-semibold text-navy">{d}</span>
                 </label>

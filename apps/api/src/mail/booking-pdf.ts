@@ -21,6 +21,7 @@ export type PdfBooking = {
   formData: unknown;
   createdAt: Date;
   course: { title: string; type: string; location: string; duration: string; formType: string };
+  payments?: { method: string; paidPence: number; checkoutId: string; transactionCode: string; paidAt: Date | null; counted: boolean }[];
 };
 
 export type PdfSettings = { siteName: string; address: string; phone1: string; email: string; companyLine: string };
@@ -200,7 +201,7 @@ export async function bookingPdf(b: PdfBooking, s: PdfSettings, logo: Uint8Array
   row("Type", TYPE[b.course.type] ?? b.course.type);
   if (b.course.duration) row("Duration", b.course.duration);
   if (b.course.location) row("Where", b.course.location);
-  if (b.preferredDate) row(b.course.formType === "HSE" ? "Test date" : "Date", b.preferredDate);
+  if (b.preferredDate) row(b.course.formType === "HSE" ? "Test date" : b.preferredDate.includes("; ") ? "Dates" : "Date", b.preferredDate);
 
   if (b.course.formType === "HSE") {
     section("CITB HS&E Test form");

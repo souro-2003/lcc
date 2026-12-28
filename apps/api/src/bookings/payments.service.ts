@@ -31,6 +31,7 @@ type SumUpCheckout = {
   merchant_code?: string;
   checkout_reference?: string;
   hosted_checkout_url?: string;
+  transactions?: { id?: string; transaction_code?: string; status?: string }[];
   message?: string;
   error_code?: string;
 };
@@ -95,11 +96,11 @@ export class PaymentsService {
 
   // Counts one Payment row on its booking. Safe to call any number of times, at the same time:
   // the row is claimed with counted=false inside the transaction, so only one call can count it.
-  private async settle(paymentId: string, paidPence: number, extra: { checkoutId?: string; note?: string } = {}) {
+  private async settle(paymentId: string, paidPence: number, extra: { checkoutId?: string; note?: string; transactionCode?: string } = {}) {
     const done = await this.db.$transaction(async (tx) => {
       const claim = await tx.payment.updateMany({
         where: { id: paymentId, counted: false },
-        data: { counted: true, status: "PAID", paidPence, paidAt: new Date(), ...(extra.checkoutId ? { checkoutId: extra.checkoutId } : {}) },
+        data: { counted: true, status: "PAID", paidPence, paidAt: new Date(), ...(extra.checkoutId ? { checkoutId: extra.checkoutId } : {}), ...(extra.transactionCode ? { transactionCode: extra.transactionCode } : {}) },
       });
       if (claim.count !== 1) return null;
       const p = await tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
@@ -213,7 +214,8 @@ export class PaymentsService {
         return "FAILED";
       }
       const note = p.amountPence && paid !== p.amountPence ? `Asked for ${gbp(p.amountPence)} but SumUp took ${gbp(paid)}.` : undefined;
-      await this.settle(p.id, paid, { checkoutId: c.id, note });
+      const tx = c.transactions?.find((t) => String(t.status).toUpperCase() === "SUCCESSFUL") ?? c.transactions?.[0];
+      await this.settle(p.id, paid, { checkoutId: c.id, note, transactionCode: String(tx?.transaction_code ?? tx?.id ?? "").slice(0, 60) });
       return "PAID";
     }
     if (status === "FAILED" || status === "EXPIRED") {

@@ -110,6 +110,15 @@ export default async function CourseEdit({
             <input id="location" name="location" defaultValue={c?.location} className="input" placeholder="e.g. Southall, or Live on Zoom" />
           </div>
         </div>
+        <div className="border border-line p-4">
+          <label className="label" htmlFor="dateMode">How candidates use the dates</label>
+          <select id="dateMode" name="dateMode" defaultValue={c?.dateMode ?? "ONE"} className="input">
+            <option value="ONE">Candidate chooses one date</option>
+            <option value="MANY">Candidate can choose one or more dates</option>
+            <option value="ALL">All dates are part of the course (candidate does not choose, the dates are shown)</option>
+          </select>
+          <p className="mt-2 text-xs text-ink/60">Use the last option for a course that runs over several days, for example a 5 day course with set dates.</p>
+        </div>
         <div>
           <DatesField name="dates" defaultValue={c?.dates} counts={c?.dateCounts} bookingsLink={c ? `/admin/bookings?course=${c.id}` : undefined} />
         </div>

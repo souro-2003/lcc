@@ -1,3 +1,4 @@
+import { DATE_SEP } from "../dates";
 import { pingIndexNow } from "../indexnow";
 import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
@@ -55,7 +56,7 @@ export class AdminService {
     if (filter === "paid") where.status = "PAID";
     if (filter === "cancelled") where.status = "CANCELLED";
     if (f.course) where.courseId = String(f.course);
-    if (f.date) where.preferredDate = String(f.date);
+    if (f.date) where.preferredDate = { contains: String(f.date) };
     if (f.type && ["CLASSROOM", "ONLINE", "SELF_PACED"].includes(f.type)) where.course = { type: f.type as "CLASSROOM" | "ONLINE" | "SELF_PACED" };
     if (f.pay === "FULL" || f.pay === "PARTIAL") where.payOption = f.pay;
     if (f.contacted === "yes") where.contacted = true;
@@ -89,7 +90,7 @@ export class AdminService {
       where: { id },
       include: {
         course: { select: { title: true, slug: true, type: true, location: true, duration: true, formType: true, pricePence: true } },
-        payments: { orderBy: { createdAt: "desc" }, select: { id: true, method: true, status: true, amountPence: true, paidPence: true, checkoutId: true, note: true, createdAt: true, paidAt: true } },
+        payments: { orderBy: { createdAt: "desc" }, select: { id: true, method: true, status: true, amountPence: true, paidPence: true, checkoutId: true, transactionCode: true, note: true, createdAt: true, paidAt: true } },
       },
     });
   }
@@ -153,9 +154,12 @@ export class AdminService {
     });
     const dateCounts: Record<string, { paid: number; unpaid: number }> = {};
     for (const r of rows) {
-      const d = (dateCounts[r.preferredDate] ??= { paid: 0, unpaid: 0 });
-      if (r.status === "UNPAID") d.unpaid += r._count._all;
-      else d.paid += r._count._all;
+      // A booking can hold several dates
+      for (const label of r.preferredDate.split(DATE_SEP)) {
+        const d = (dateCounts[label] ??= { paid: 0, unpaid: 0 });
+        if (r.status === "UNPAID") d.unpaid += r._count._all;
+        else d.paid += r._count._all;
+      }
     }
     return { ...c, dateCounts };
   }
@@ -184,6 +188,7 @@ export class AdminService {
       seoTitle: clean(body.seoTitle, 80),
       seoDescription: clean(body.seoDescription, 200),
       formType: clean(body.formType) === "HSE" ? "HSE" : "STANDARD",
+      dateMode: ["ONE", "MANY", "ALL"].includes(clean(body.dateMode)) ? clean(body.dateMode) : "ONE",
       trainingPence: toPence(body.trainingFee),
       // Normal price, plus an optional lower offer price. The offer is what the candidate pays.
       ...offerPrices(toPence(body.price), toPence(body.offerPrice)),

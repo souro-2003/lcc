@@ -35,6 +35,7 @@ export async function checkCoupon(code: string) {
 type CheckoutInput = {
   bookingId: string;
   preferredDate: string;
+  preferredDates?: string[];
   payOption: PayOption;
   couponCode: string;
   acceptedTerms: boolean;

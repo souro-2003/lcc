@@ -33,15 +33,18 @@ function time(t: string) {
   return `${h % 12 || 12}:${m[2]}${h < 12 ? "am" : "pm"}`;
 }
 
+// Several chosen dates are saved on a booking joined with this
+export const DATE_SEP = "; ";
+
 export function formatRow(r: DateRow) {
-  if (!r.date) return r.note;
+  if (!r.date) return r.note.replace(/;/g, ",");
   const [y, mo, d] = r.date.split("-").map(Number);
   const day = DAYS[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()];
   let out = `${day} ${d} ${MONTHS[mo - 1]} ${y}`;
   const s = time(r.start);
   const e = time(r.end);
   if (s) out += `, ${s}${e ? ` to ${e}` : ""} UK time`;
-  if (r.note) out += ` (${r.note})`;
+  if (r.note) out += ` (${r.note.replace(/;/g, ",")})`;
   return out;
 }
 

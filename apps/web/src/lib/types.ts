@@ -4,6 +4,8 @@ export type Course = {
   id: string;
   // Admin only: how many candidates picked each date
   dateCounts?: Record<string, { paid: number; unpaid: number }>;
+  // ONE: candidate picks one date. MANY: one or more. ALL: every date, nothing to pick.
+  dateMode?: string;
   title: string;
   slug: string;
   type: CourseType;
@@ -65,6 +67,7 @@ export type PaymentRow = {
   amountPence: number;
   paidPence: number;
   checkoutId: string;
+  transactionCode?: string;
   note: string;
   createdAt: string;
   paidAt: string | null;

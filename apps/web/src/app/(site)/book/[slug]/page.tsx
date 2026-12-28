@@ -136,6 +136,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
               allowPartial: course.allowPartial,
               depositPence: course.depositPence,
               dates,
+              dateMode: course.dateMode ?? "ONE",
               formType: course.formType,
               trainingPence: course.trainingPence ?? 0,
             }}
@@ -187,7 +188,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
 
         {dates.length ? (
           <div className="mt-6">
-            <h2 className="text-lg font-semibold text-navy">Available dates</h2>
+            <h2 className="text-lg font-semibold text-navy">{course.dateMode === "ALL" ? "Course dates" : "Available dates"}</h2>
             <ul className="mt-2 flex flex-wrap gap-2">
               {dates.map((d) => <li key={d} className="badge">{d}</li>)}
             </ul>
@@ -211,6 +212,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
               allowPartial: course.allowPartial,
               depositPence: course.depositPence,
               dates,
+              dateMode: course.dateMode ?? "ONE",
               formType: course.formType,
               trainingPence: course.trainingPence ?? 0,
             }}

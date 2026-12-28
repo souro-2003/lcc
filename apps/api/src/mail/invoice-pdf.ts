@@ -141,7 +141,7 @@ export async function invoicePdf(b: PdfBooking, s: PdfSettings, logo: Uint8Array
     page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.6, color: LINE });
   };
 
-  const sub = [TYPE[b.course.type] ?? b.course.type, b.course.duration, b.preferredDate || b.course.location].filter(Boolean).join(", ");
+  const sub = [TYPE[b.course.type] ?? b.course.type, b.course.duration, b.course.location].filter(Boolean).join(", ") + (b.preferredDate ? `. ${b.preferredDate.includes("; ") ? "Dates" : "Date"}: ${b.preferredDate}` : "");
   item(b.course.title, sub, gbp(b.subtotalPence - b.trainingPence));
   if (b.trainingPence) item("CITB HS&E operative training", "Training session, 8am to 4pm", gbp(b.trainingPence));
   if (b.discountPence > 0) item(`Discount${b.couponCode ? ` (code ${b.couponCode})` : ""}`, "", `-${gbp(b.discountPence)}`, "");
@@ -162,6 +162,32 @@ export async function invoicePdf(b: PdfBooking, s: PdfSettings, logo: Uint8Array
   page.drawRectangle({ x: xLab - 10, y: y - 9, width: W - M - xLab + 10, height: 28, color: balance > 0 ? rgb(1, 0.96, 0.9) : rgb(0.93, 0.97, 0.95) });
   y += 1;
   total("Balance due", gbp(balance), true, balance > 0 ? AMBER : GREEN);
+
+  // Payments received, with SumUp's references so each one can be found in SumUp
+  const received = (b.payments ?? []).filter((p) => p.counted && p.paidPence > 0);
+  if (received.length) {
+    y -= 18;
+    text("PAYMENTS RECEIVED", M + 8, y, 8.5, bold, MUTED);
+    y -= 8;
+    page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 1.2, color: NAVY });
+    for (const p of received) {
+      y -= 16;
+      const how = p.method === "MANUAL" ? "Recorded by our team" : "Card payment (SumUp)";
+      text(p.paidAt ? ukDate(p.paidAt) : "", M + 8, y, 9.5);
+      text(how, M + 120, y, 9.5, bold, NAVY);
+      right(gbp(p.paidPence), xAmt, y, 9.5, bold, INK);
+      if (p.method !== "MANUAL") {
+        const refs = [p.transactionCode ? `SumUp transaction ${p.transactionCode}` : "", p.checkoutId ? `SumUp ID ${p.checkoutId}` : ""].filter(Boolean).join("   ");
+        if (refs) {
+          y -= 12;
+          text(refs, M + 120, y, 8, font, MUTED);
+        }
+      }
+      y -= 8;
+      page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.6, color: LINE });
+    }
+    y -= 6;
+  }
 
   // Payment note
   y -= 16;
