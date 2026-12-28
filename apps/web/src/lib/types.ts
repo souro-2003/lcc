@@ -2,6 +2,8 @@ export type CourseType = "CLASSROOM" | "ONLINE" | "SELF_PACED";
 
 export type Course = {
   id: string;
+  // Admin only: how many candidates picked each date
+  dateCounts?: Record<string, { paid: number; unpaid: number }>;
   title: string;
   slug: string;
   type: CourseType;

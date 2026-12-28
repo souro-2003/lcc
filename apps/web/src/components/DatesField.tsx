@@ -6,7 +6,17 @@ import { formatRow, parseDateLines, toDateLines, todayLondon, ukNow, type DateRo
 const empty: DateRow = { date: "", start: "09:00", end: "16:00", note: "" };
 
 // Pick each course date from a calendar and times from a clock.
-export default function DatesField({ name, defaultValue }: { name: string; defaultValue?: string }) {
+export default function DatesField({
+  name,
+  defaultValue,
+  counts,
+  bookingsLink,
+}: {
+  name: string;
+  defaultValue?: string;
+  counts?: Record<string, { paid: number; unpaid: number }>;
+  bookingsLink?: string;
+}) {
   const [rows, setRows] = useState<DateRow[]>(() => parseDateLines(defaultValue ?? ""));
   const [now, setNow] = useState("");
   useEffect(() => {
@@ -53,6 +63,18 @@ export default function DatesField({ name, defaultValue }: { name: string; defau
               <p className="text-xs font-semibold text-error sm:col-span-5">This date has passed, so it will not show on the website.</p>
             ) : null}
             {r.date || r.note ? <p className="text-xs text-ink/60 sm:col-span-5">Shows as: {formatRow(r)}</p> : null}
+            {(() => {
+              const n = counts?.[formatRow(r)];
+              if (!n || !(r.date || r.note)) return null;
+              return (
+                <p className="text-xs font-semibold text-navy sm:col-span-5">
+                  Chosen by {n.paid + n.unpaid} candidate{n.paid + n.unpaid === 1 ? "" : "s"}: {n.paid} paid, {n.unpaid} not paid yet.
+                  {bookingsLink ? (
+                    <a href={`${bookingsLink}&date=${encodeURIComponent(formatRow(r))}`} className="ml-2 text-brand underline">See them</a>
+                  ) : null}
+                </p>
+              );
+            })()}
           </div>
         ))}
       </div>

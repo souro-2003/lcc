@@ -5,11 +5,18 @@ import BookingTable from "@/components/BookingTable";
 import AutoSubmitForm from "@/components/AutoSubmitForm";
 import { filterQuery, STATUS_OPTIONS, type BookingFilterValues } from "@/lib/bookingFilters";
 import { gbp } from "@/lib/pricing";
+import { upcomingLabels } from "@/lib/dates";
 
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<BookingFilterValues> }) {
   const f = await searchParams;
   const query = filterQuery(f);
-  const [rows, courses] = await Promise.all([admin<Booking[]>(`/admin/bookings?${query}`), admin<Course[]>("/admin/courses")]);
+  const [rows, courses, picked] = await Promise.all([
+    admin<Booking[]>(`/admin/bookings?${query}`),
+    admin<Course[]>("/admin/courses"),
+    f.course ? admin<Course | null>(`/admin/courses/${encodeURIComponent(f.course)}`).catch(() => null) : Promise.resolve(null),
+  ]);
+  // Dates of the chosen course: dates still to come and any date candidates already picked
+  const dateOptions = picked ? Array.from(new Set([...upcomingLabels(picked.dates), ...Object.keys(picked.dateCounts ?? {}), ...(f.date ? [f.date] : [])])) : [];
   const active = query.length > 0;
   const paid = rows.reduce((sum, b) => sum + b.amountPaidPence, 0);
   const owed = rows.reduce((sum, b) => sum + (b.status === "CANCELLED" ? 0 : Math.max(0, b.totalPence - b.amountPaidPence)), 0);
@@ -75,6 +82,18 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           <label className="label" htmlFor="f-to">Booked to (UK date)</label>
           <input id="f-to" name="to" type="date" defaultValue={f.to ?? ""} className="input" />
         </div>
+        {picked ? (
+          <div className="sm:col-span-2 xl:col-span-3">
+            <label className="label" htmlFor="f-date">Course date</label>
+            <select id="f-date" name="date" defaultValue={f.date ?? ""} className="input">
+              <option value="">All dates</option>
+              {dateOptions.map((d) => {
+                const n = picked.dateCounts?.[d];
+                return <option key={d} value={d}>{d}{n ? ` (${n.paid + n.unpaid})` : ""}</option>;
+              })}
+            </select>
+          </div>
+        ) : null}
         <div className="sm:col-span-2 xl:col-span-3">
           <label className="label" htmlFor="f-q">Search</label>
           <input id="f-q" name="q" defaultValue={f.q ?? ""} placeholder="Name, email, phone or reference" className="input" />

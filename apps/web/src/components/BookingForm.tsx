@@ -50,7 +50,9 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
-  const [preferredDate, setPreferredDate] = useState(course.dates[0] ?? "");
+  // With one date it is picked for the candidate, with more they choose
+  const [preferredDate, setPreferredDate] = useState(course.dates.length === 1 ? course.dates[0] : "");
+  const [dateError, setDateError] = useState("");
   const [payOption, setPayOption] = useState<PayOption>("FULL");
   const [codeInput, setCodeInput] = useState("");
   const [coupon, setCoupon] = useState<(NonNullable<CouponLike> & { code: string }) | null>(null);
@@ -108,6 +110,11 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
   async function pay(e: React.FormEvent) {
     e.preventDefault();
     setFormError("");
+    if (!hse && course.dates.length && !course.dates.includes(preferredDate)) {
+      setDateError("Please choose your course date.");
+      document.getElementById("course-dates")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     if (!accepted) {
       setFormError("Please tick the box to accept the terms.");
       return;
@@ -251,12 +258,30 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
           ) : null}
 
           {!hse && course.dates.length ? (
-            <div>
-              <label htmlFor="preferredDate" className="label">Choose your date</label>
-              <select id="preferredDate" className="input" value={preferredDate} onChange={(e) => setPreferredDate(e.target.value)}>
-                {course.dates.map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
-            </div>
+            <fieldset id="course-dates" className="space-y-3">
+              <legend className="label">Choose your course date</legend>
+              {course.dates.map((d) => (
+                <label
+                  key={d}
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition ${
+                    preferredDate === d ? "border-brand bg-brand/10" : dateError ? "border-error bg-white" : "border-line bg-white"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="preferredDate"
+                    className="accent-[#0065bd]"
+                    checked={preferredDate === d}
+                    onChange={() => {
+                      setPreferredDate(d);
+                      setDateError("");
+                    }}
+                  />
+                  <span className="font-semibold text-navy">{d}</span>
+                </label>
+              ))}
+              {dateError ? <p className="text-sm font-semibold text-error">{dateError}</p> : null}
+            </fieldset>
           ) : null}
 
           {q.canPartial || payOption === "PARTIAL" ? (

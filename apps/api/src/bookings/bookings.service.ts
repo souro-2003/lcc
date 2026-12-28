@@ -5,6 +5,7 @@ import { PaymentsService } from "./payments.service";
 import { clean, quote } from "../util";
 import { readHse } from "./hse";
 import { BookingMail } from "../mail/booking-mail";
+import { formatRow, upcoming } from "../dates";
 
 const TIME_LABEL: Record<string, string> = { MORNING: "morning (8am to 12pm)", AFTERNOON: "afternoon (12pm to 4pm)", EVENING: "evening (4pm to 6:30pm)" };
 const ukLong = (iso: string) =>
@@ -147,6 +148,13 @@ export class BookingsService {
     if (code && !coupon) return { ok: false, error: "Sorry, that discount code is not valid." };
 
     const hse = booking.course.formType === "HSE";
+    // The date must be one of the course's dates still to come
+    const dates = hse ? [] : upcoming(booking.course.dates).map(formatRow);
+    const chosenDate = clean(input.preferredDate, 120);
+    if (dates.length && !chosenDate) return { ok: false, error: "Please choose your course date." };
+    if (dates.length && !dates.includes(chosenDate)) {
+      return { ok: false, error: "Sorry, that date is no longer available. Please refresh the page and choose another date." };
+    }
     const priced = { ...booking.course, pricePence: booking.course.pricePence + (hse ? booking.trainingPence : 0) };
     const q = quote(priced, coupon, input.payOption === "PARTIAL" ? "PARTIAL" : "FULL");
 
@@ -155,7 +163,7 @@ export class BookingsService {
       where: { id: booking.id, status: { in: ["LEAD", "UNPAID"] }, amountPaidPence: booking.amountPaidPence },
       data: {
         // The HS&E form already holds the test date and time
-        ...(hse ? {} : { preferredDate: clean(input.preferredDate, 120) }),
+        ...(hse ? {} : { preferredDate: dates.length ? chosenDate : "" }),
         payOption: q.partial ? "PARTIAL" : "FULL",
         couponCode: coupon?.code ?? "",
         subtotalPence: q.subtotal,

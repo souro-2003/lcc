@@ -55,6 +55,7 @@ export class AdminService {
     if (filter === "paid") where.status = "PAID";
     if (filter === "cancelled") where.status = "CANCELLED";
     if (f.course) where.courseId = String(f.course);
+    if (f.date) where.preferredDate = String(f.date);
     if (f.type && ["CLASSROOM", "ONLINE", "SELF_PACED"].includes(f.type)) where.course = { type: f.type as "CLASSROOM" | "ONLINE" | "SELF_PACED" };
     if (f.pay === "FULL" || f.pay === "PARTIAL") where.payOption = f.pay;
     if (f.contacted === "yes") where.contacted = true;
@@ -141,8 +142,22 @@ export class AdminService {
     });
   }
 
-  course(id: string) {
-    return this.db.course.findUnique({ where: { id } });
+  // The course, with how many candidates picked each date (by the date's wording)
+  async course(id: string) {
+    const c = await this.db.course.findUnique({ where: { id } });
+    if (!c) return null;
+    const rows = await this.db.booking.groupBy({
+      by: ["preferredDate", "status"],
+      where: { courseId: id, preferredDate: { not: "" }, status: { in: ["UNPAID", "PARTIAL", "PAID"] } },
+      _count: { _all: true },
+    });
+    const dateCounts: Record<string, { paid: number; unpaid: number }> = {};
+    for (const r of rows) {
+      const d = (dateCounts[r.preferredDate] ??= { paid: 0, unpaid: 0 });
+      if (r.status === "UNPAID") d.unpaid += r._count._all;
+      else d.paid += r._count._all;
+    }
+    return { ...c, dateCounts };
   }
 
   async saveCourse(body: Body) {
@@ -405,4 +420,5 @@ export type BookingFilters = {
   from?: string;
   to?: string;
   q?: string;
+  date?: string;
 };

@@ -111,7 +111,7 @@ export default async function CourseEdit({
           </div>
         </div>
         <div>
-          <DatesField name="dates" defaultValue={c?.dates} />
+          <DatesField name="dates" defaultValue={c?.dates} counts={c?.dateCounts} bookingsLink={c ? `/admin/bookings?course=${c.id}` : undefined} />
         </div>
         <DetailsField name="details" defaultValue={c?.details} />
         <div>
