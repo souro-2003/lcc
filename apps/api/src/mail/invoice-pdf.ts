@@ -187,10 +187,8 @@ export async function invoicePdf(b: PdfBooking, s: PdfSettings, logo: Uint8Array
 
   // Footer
   page.drawLine({ start: { x: M, y: M + 26 }, end: { x: W - M, y: M + 26 }, thickness: 0.6, color: LINE });
-  const foot1 = safe(font, `${s.siteName}, ${s.address}`);
-  const foot2 = safe(font, s.companyLine);
-  page.drawText(foot1, { x: (W - font.widthOfTextAtSize(foot1, 8)) / 2, y: M + 12, size: 8, font, color: MUTED });
-  page.drawText(foot2, { x: (W - font.widthOfTextAtSize(foot2, 8)) / 2, y: M, size: 8, font, color: MUTED });
+  const foot = safe(font, s.companyLine);
+  page.drawText(foot, { x: (W - font.widthOfTextAtSize(foot, 8)) / 2, y: M + 8, size: 8, font, color: MUTED });
 
   return Buffer.from(await doc.save());
 }
