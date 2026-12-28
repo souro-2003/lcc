@@ -107,13 +107,27 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
     setBusy(false);
   }
 
+  // Checks the code with the server. Returns true when the code is valid.
   async function applyCoupon() {
-    if (!codeInput.trim()) return;
+    const code = codeInput.trim().toUpperCase();
+    if (!code) {
+      setCoupon(null);
+      setCouponMsg("");
+      return true;
+    }
     setBusy(true);
-    const res = await checkCoupon(codeInput);
-    setCoupon(res.ok && res.coupon ? res.coupon : null);
-    setCouponMsg(res.message);
-    setBusy(false);
+    try {
+      const res = await checkCoupon(code);
+      setCoupon(res.ok && res.coupon ? res.coupon : null);
+      setCouponMsg(res.message);
+      return !!(res.ok && res.coupon);
+    } catch {
+      setCoupon(null);
+      setCouponMsg("We could not check that code. Please try again.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function pay(e: React.FormEvent) {
@@ -123,6 +137,17 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
       setDateError(dateMode === "MANY" ? "Please choose at least one course date." : "Please choose your course date.");
       document.getElementById("course-dates")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
+    }
+    // A code typed but not applied yet is checked first, and the new price shown before paying
+    const typed = codeInput.trim().toUpperCase();
+    if (typed !== (coupon?.code ?? "")) {
+      const ok = await applyCoupon();
+      if (typed) {
+        // Valid: the new total and "Discount applied." show, and the candidate presses Pay again
+        if (!ok) setFormError("That discount code is not valid. Remove it or try another code.");
+        else document.getElementById("coupon")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
     }
     if (!accepted) {
       setFormError("Please tick the box to accept the terms.");
@@ -318,7 +343,20 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
           <div>
             <label htmlFor="coupon" className="label">Discount code (optional)</label>
             <div className="flex gap-2">
-              <input id="coupon" className="input uppercase" value={codeInput} onChange={(e) => setCodeInput(e.target.value)} placeholder="Enter code" />
+              <input
+                id="coupon"
+                className="input uppercase"
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value)}
+                onKeyDown={(e) => {
+                  // Enter applies the code instead of sending the payment form
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    applyCoupon();
+                  }
+                }}
+                placeholder="Enter code"
+              />
               <button type="button" className="btn-outline shrink-0" onClick={applyCoupon} disabled={busy}>Apply</button>
             </div>
             {couponMsg ? <p className={`mt-1 text-sm ${coupon ? "text-navy" : "text-error"}`}>{couponMsg}</p> : null}
