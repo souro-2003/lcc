@@ -57,6 +57,15 @@ export class AdminController {
     res.send(out.pdf);
   }
 
+  // The invoice the candidate gets by email
+  @Get("bookings/:id/invoice")
+  async bookingInvoice(@Param("id") id: string, @Res() res: Response) {
+    const out = await this.mail.invoiceFor(id);
+    if (!out) throw new NotFoundException();
+    res.set({ "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="Invoice ${out.number}.pdf"`, "Cache-Control": "private, no-store" });
+    res.send(out.pdf);
+  }
+
   @Post("bookings/:id/cancel")
   @HttpCode(200)
   cancelBooking(@Param("id") id: string) {

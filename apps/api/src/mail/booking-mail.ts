@@ -3,6 +3,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 import { PrismaService } from "../prisma.service";
 import { DEFAULT_SETTINGS } from "../util";
 import { bookingPdf } from "./booking-pdf";
+import { invoiceNumber, invoicePdf } from "./invoice-pdf";
 
 // Sends the candidate their booking form as a PDF (with the logo) when a payment comes in.
 // Uses your own email account by SMTP: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and MAIL_FROM.
@@ -65,6 +66,14 @@ export class BookingMail {
     return { ref: b.ref, pdf: await bookingPdf(b, s as never, await this.getLogo()) };
   }
 
+  // The invoice on its own, for the admin to see or download
+  async invoiceFor(bookingId: string) {
+    const b = await this.db.booking.findUnique({ where: { id: bookingId }, include: { course: true } });
+    if (!b) return null;
+    const s = await this.settings();
+    return { number: invoiceNumber(b.ref), pdf: await invoicePdf(b, s as never, await this.getLogo()) };
+  }
+
   // Returns true when the email went out
   async send(bookingId: string, reason: "first" | "payment" | "resend" = "first") {
     if (!this.ready()) {
@@ -75,7 +84,9 @@ export class BookingMail {
       const b = await this.db.booking.findUnique({ where: { id: bookingId }, include: { course: true } });
       if (!b || !b.email) return { ok: false, error: "Booking not found" };
       const s = await this.settings();
-      const pdf = await bookingPdf(b, s as never, await this.getLogo());
+      const logo = await this.getLogo();
+      const pdf = await bookingPdf(b, s as never, logo);
+      const invoice = await invoicePdf(b, s as never, logo);
       // Names from the HS&E form are saved in capitals: "ASHA" becomes "Asha" in the greeting
       const first = b.firstName === b.firstName.toUpperCase() ? b.firstName.toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase()) : b.firstName;
       const balance = b.status === "CANCELLED" ? 0 : Math.max(0, b.totalPence - b.amountPaidPence);
@@ -85,7 +96,7 @@ export class BookingMail {
       const lines = [
         `Hello ${first},`,
         reason === "payment" ? `Thank you. We have received your payment for ${b.course.title}.` : `Thank you for booking ${b.course.title} with ${s.siteName}.`,
-        `Your booking form is attached as a PDF. Please keep it for your records.`,
+        `Your invoice and booking form are attached as PDFs. Please keep them for your records.`,
         `Reference: ${b.ref}`,
         b.preferredDate ? `Date: ${b.preferredDate}` : "",
         `Paid: ${gbp(b.amountPaidPence)} of ${gbp(b.totalPence)}`,
@@ -101,7 +112,7 @@ export class BookingMail {
 <tr><td style="padding:8px 32px 6px"><h1 style="margin:0;font-size:21px;color:#193d68">${esc(subject)}</h1></td></tr>
 <tr><td style="padding:10px 32px;font-size:15px;line-height:1.6">
 <p style="margin:0 0 12px">Hello ${esc(first)},</p>
-<p style="margin:0 0 12px">${reason === "payment" ? `Thank you. We have received your payment for <b>${esc(b.course.title)}</b>.` : `Thank you for booking <b>${esc(b.course.title)}</b> with ${esc(s.siteName)}.`} Your booking form is attached as a PDF. Please keep it for your records.</p>
+<p style="margin:0 0 12px">${reason === "payment" ? `Thank you. We have received your payment for <b>${esc(b.course.title)}</b>.` : `Thank you for booking <b>${esc(b.course.title)}</b> with ${esc(s.siteName)}.`} Your <b>invoice</b> and <b>booking form</b> are attached as PDFs. Please keep them for your records.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #dfe5ea;font-size:14px">
 <tr><td style="padding:9px 0;color:#6b7785;width:42%">Reference</td><td style="padding:9px 0;font-weight:bold;color:#0065bd">${esc(b.ref)}</td></tr>
 ${b.preferredDate ? `<tr><td style="padding:9px 0;color:#6b7785;border-top:1px solid #eef2f5">Date</td><td style="padding:9px 0;border-top:1px solid #eef2f5">${esc(b.preferredDate)}</td></tr>` : ""}
@@ -123,7 +134,10 @@ ${b.course.formType === "HSE" ? `<p style="margin:18px 0 0;font-weight:bold;colo
         subject,
         text: lines.join("\n\n"),
         html,
-        attachments: [{ filename: `Booking ${b.ref}.pdf`, content: pdf, contentType: "application/pdf" }],
+        attachments: [
+          { filename: `Invoice ${invoiceNumber(b.ref)}.pdf`, content: invoice, contentType: "application/pdf" },
+          { filename: `Booking form ${b.ref}.pdf`, content: pdf, contentType: "application/pdf" },
+        ],
       });
       await this.db.booking.update({ where: { id: b.id }, data: { emailedAt: new Date() } });
       this.log.log(`Booking form ${b.ref} emailed to ${b.email}`);

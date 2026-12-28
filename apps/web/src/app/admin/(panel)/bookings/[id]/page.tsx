@@ -48,16 +48,17 @@ export default async function BookingDetail({
         </a>
       </div>
       {saved ? <p className="rounded-xl bg-teal/15 p-3 text-sm text-navy">Saved.</p> : null}
-      {emailed ? <p className="bg-teal/15 p-3 text-sm text-navy">Booking form emailed to {b.email}.</p> : null}
+      {emailed ? <p className="bg-teal/15 p-3 text-sm text-navy">Invoice and booking form emailed to {b.email}.</p> : null}
       {mailerror ? <p className="bg-error/10 p-3 text-sm text-error">{mailerror}</p> : null}
 
       <div className="flex flex-wrap items-center gap-3 border border-line bg-white p-4 text-sm">
         <span className="text-ink/70">
           {b.emailedAt
-            ? `Booking form PDF last emailed to the candidate on ${new Date(b.emailedAt).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}.`
-            : "The booking form PDF is emailed to the candidate when they pay."}
+            ? `Invoice and booking form last emailed to the candidate on ${new Date(b.emailedAt).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}.`
+            : "The invoice and booking form are emailed to the candidate when they pay."}
         </span>
-        <a href={`/admin/booking-pdf/${b.id}`} target="_blank" className="btn-outline btn-sm ml-auto">See the email PDF</a>
+        <a href={`/admin/booking-invoice/${b.id}`} target="_blank" className="btn-outline btn-sm ml-auto">See invoice</a>
+        <a href={`/admin/booking-pdf/${b.id}`} target="_blank" className="btn-outline btn-sm">See booking form</a>
         <form action={emailBookingForm}>
           <input type="hidden" name="id" value={b.id} />
           <button className="btn btn-sm">{b.emailedAt ? "Send it again" : "Email it now"}</button>
