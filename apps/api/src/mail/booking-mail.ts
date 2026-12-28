@@ -111,7 +111,7 @@ export class BookingMail {
       const html = `<!doctype html><html><body style="margin:0;background:#f3f6f9;font-family:Arial,Helvetica,sans-serif;color:#33404d">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-top:4px solid #0065bd">
-<tr><td style="padding:26px 32px 10px"><img src="${esc(this.site())}/lcc_logo.png" alt="${esc(s.siteName)}" height="46" style="display:block;height:46px;width:auto"></td></tr>
+<tr><td style="padding:26px 32px 10px">${logo ? `<img src="cid:lcc-logo" alt="${esc(s.siteName)}" height="46" style="display:block;height:46px;width:auto;border:0">` : `<span style="font-size:20px;font-weight:bold;color:#193d68">${esc(s.siteName)}</span>`}</td></tr>
 <tr><td style="padding:8px 32px 6px"><h1 style="margin:0;font-size:21px;color:#193d68">${esc(subject)}</h1></td></tr>
 <tr><td style="padding:10px 32px;font-size:15px;line-height:1.6">
 <p style="margin:0 0 12px">Hello ${esc(first)},</p>
@@ -139,6 +139,8 @@ ${b.course.formType === "HSE" ? `<p style="margin:18px 0 0;font-weight:bold;colo
         text: lines.join("\n\n"),
         html,
         attachments: [
+          // The logo travels inside the email (cid), so it shows even when the website address is not reachable
+          ...(logo ? [{ filename: "logo.png", content: Buffer.from(logo), contentType: "image/png", cid: "lcc-logo", contentDisposition: "inline" as const }] : []),
           { filename: `Invoice ${invoiceNumber(b.ref)}.pdf`, content: invoice, contentType: "application/pdf" },
           { filename: `Booking form ${b.ref}.pdf`, content: pdf, contentType: "application/pdf" },
         ],
