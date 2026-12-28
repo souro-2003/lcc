@@ -91,17 +91,25 @@ export class BookingsService {
       }
     }
 
-    const booking = await this.db.booking.create({
-      data: {
-        ...data,
-        cardType: clean(input.cardType, 150),
-        ref: makeRef(),
-        courseId: course.id,
-        subtotalPence: course.pricePence,
-        totalPence: course.pricePence,
-        ...extra,
-      },
-    });
+    // A new reference is tried if one is ever already taken
+    let booking: { id: string } | null = null;
+    for (let i = 0; !booking; i++) {
+      try {
+        booking = await this.db.booking.create({
+          data: {
+            ...data,
+            cardType: clean(input.cardType, 150),
+            ref: makeRef(),
+            courseId: course.id,
+            subtotalPence: course.pricePence,
+            totalPence: course.pricePence,
+            ...extra,
+          },
+        });
+      } catch (e) {
+        if (i >= 4 || (e as { code?: string }).code !== "P2002") throw e;
+      }
+    }
     if (form) await this.linkDocs(booking.id, docs.map((d) => d.id));
     return { ok: true, bookingId: booking.id, trainingPence };
   }
@@ -122,10 +130,13 @@ export class BookingsService {
 
   // Step 2. Prices are always worked out again here, then the candidate goes to pay.
   async startCheckout(input: Record<string, unknown>) {
-    const booking = await this.db.booking.findUnique({
-      where: { id: clean(input.bookingId) },
-      include: { course: true },
-    });
+    const id = clean(input.bookingId);
+    // Anything already paid at SumUp (another tab, a slow notice) is counted before anything else
+    await this.payments.syncBooking(id).catch(() => undefined);
+    const booking = await this.db.booking.findUnique({ where: { id }, include: { course: true } });
+    if (booking && (booking.status === "PAID" || booking.status === "PARTIAL")) {
+      return { ok: true, url: `/booking/result?ref=${booking.ref}` };
+    }
     if (!booking || !["LEAD", "UNPAID"].includes(booking.status)) {
       return { ok: false, error: "We could not find your booking. Please start again." };
     }
@@ -139,8 +150,9 @@ export class BookingsService {
     const priced = { ...booking.course, pricePence: booking.course.pricePence + (hse ? booking.trainingPence : 0) };
     const q = quote(priced, coupon, input.payOption === "PARTIAL" ? "PARTIAL" : "FULL");
 
-    await this.db.booking.update({
-      where: { id: booking.id },
+    // Only while the booking is still unpaid, so a payment counted a moment ago is never overwritten
+    const saved = await this.db.booking.updateMany({
+      where: { id: booking.id, status: { in: ["LEAD", "UNPAID"] }, amountPaidPence: booking.amountPaidPence },
       data: {
         // The HS&E form already holds the test date and time
         ...(hse ? {} : { preferredDate: clean(input.preferredDate, 120) }),
@@ -154,19 +166,22 @@ export class BookingsService {
         ...(hse ? {} : { marketingOk: input.marketingOk === true }),
       },
     });
+    if (saved.count !== 1) return { ok: true, url: `/booking/result?ref=${booking.ref}` };
 
     if (q.dueNow === 0) {
-      await this.payments.applyPayment(booking.id, 0);
+      await this.payments.confirmFree(booking.id);
       return { ok: true, url: `/booking/result?ref=${booking.ref}` };
     }
 
     const label = q.partial ? `${booking.course.title} (deposit)` : booking.course.title;
-    const url = await this.payments.createCheckout(booking, q.dueNow, label);
+    const pay = await this.payments.createCheckout(booking, q.dueNow, label);
     // No online payment page (SumUp not set up or not answering): the booking is still received,
-    // so the candidate gets the "booking received" email with the invoice and booking form now.
+    // so the candidate gets the "booking received" email with the invoice and booking form, once.
     // Paid bookings get the "booking confirmed" email when the payment comes in.
-    if (url.includes("state=offline")) await this.mail.send(booking.id, "request");
-    return { ok: true, url };
+    if (pay.kind === "offline" && !booking.emailedAt) {
+      await this.mail.send(booking.id, "request").catch(() => undefined);
+    }
+    return { ok: true, url: pay.url };
   }
 
   // A link sent by the team lets a candidate carry on where they stopped.
@@ -201,14 +216,14 @@ export class BookingsService {
 
   async result(ref: string) {
     if (!ref) return null;
-    try {
-      // The candidate is back from SumUp: check the payment straight away
-      await this.payments.confirmForBooking(ref);
-    } catch {
-      // SumUp's own notice will still confirm the payment if this check fails
-    }
+    const found = await this.db.booking.findUnique({ where: { ref }, select: { id: true } });
+    if (!found) return null;
+    // The candidate is back from SumUp (or refreshed): ask SumUp straight away.
+    // If SumUp cannot be reached, its notice and the regular checks still count the payment later.
+    await this.payments.syncBooking(found.id).catch(() => undefined);
     const b = await this.db.booking.findUnique({ where: { ref }, include: { course: true } });
-    return b ? this.summary(b) : null;
+    if (!b) return null;
+    return { ...this.summary(b), payment: await this.payments.latest(b.id) };
   }
 
   async balance(id: string) {
@@ -217,9 +232,12 @@ export class BookingsService {
   }
 
   async payBalance(id: string) {
+    await this.payments.syncBooking(id).catch(() => undefined);
     const b = await this.db.booking.findUnique({ where: { id }, include: { course: true } });
-    if (!b || b.status !== "PARTIAL") return { url: "/" };
+    if (!b) return { url: "/" };
+    if (b.status !== "PARTIAL") return { url: `/booking/result?ref=${b.ref}` };
     const due = b.totalPence - b.amountPaidPence;
-    return { url: await this.payments.createCheckout(b, due, `${b.course.title} (balance)`) };
+    if (due <= 0) return { url: `/booking/result?ref=${b.ref}` };
+    return { url: (await this.payments.createCheckout(b, due, `${b.course.title} (balance)`)).url };
   }
 }

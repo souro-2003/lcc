@@ -1,22 +1,34 @@
 import Link from "next/link";
 import { headers } from "next/headers";
+import { randomUUID } from "crypto";
 import { notFound } from "next/navigation";
 import { admin } from "@/lib/api";
 import type { Booking, BookingDoc } from "@/lib/types";
 import { gbp, STATUS_LABEL } from "@/lib/pricing";
 import { hseRows } from "@/lib/hse";
 import { STATUS_STYLE } from "@/components/BookingTable";
-import { deleteBooking, emailBookingForm, recordPayment, setBookingCancelled, updateBooking } from "@/lib/actions/admin";
+import { deleteBooking, emailBookingForm, recordPayment, setBookingCancelled, syncPayments, updateBooking } from "@/lib/actions/admin";
+
+const PAY_LABEL: Record<string, string> = {
+  CREATING: "Opening",
+  PENDING: "Not paid yet",
+  PAID: "Paid",
+  FAILED: "Failed",
+  EXPIRED: "Expired unpaid",
+  CANCELLED: "Closed unpaid",
+};
+const when = (d: string) =>
+  new Date(d).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 export default async function BookingDetail({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; emailed?: string; mailerror?: string }>;
+  searchParams: Promise<{ saved?: string; emailed?: string; mailerror?: string; checked?: string }>;
 }) {
   const { id } = await params;
-  const { saved, emailed, mailerror } = await searchParams;
+  const { saved, emailed, mailerror, checked } = await searchParams;
   const b = await admin<Booking | null>(`/admin/bookings/${encodeURIComponent(id)}`);
   if (!b) notFound();
   const docs = b.course.formType === "HSE" ? await admin<BookingDoc[]>(`/admin/bookings/${encodeURIComponent(id)}/docs`).catch(() => []) : [];
@@ -50,6 +62,7 @@ export default async function BookingDetail({
       {saved ? <p className="rounded-xl bg-teal/15 p-3 text-sm text-navy">Saved.</p> : null}
       {emailed ? <p className="bg-teal/15 p-3 text-sm text-navy">Invoice and booking form emailed to {b.email}.</p> : null}
       {mailerror ? <p className="bg-error/10 p-3 text-sm text-error">{mailerror}</p> : null}
+      {checked ? <p className="bg-teal/15 p-3 text-sm text-navy">Checked with SumUp. The payments below are up to date.</p> : null}
 
       <div className="flex flex-wrap items-center gap-3 border border-line bg-white p-4 text-sm">
         <span className="text-ink/70">
@@ -120,6 +133,52 @@ export default async function BookingDetail({
         </div>
       ) : null}
 
+      <div className="card">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <h2 className="font-semibold text-navy">Payments</h2>
+          <form action={syncPayments} className="ml-auto">
+            <input type="hidden" name="id" value={b.id} />
+            <button className="btn-outline btn-sm">Check with SumUp now</button>
+          </form>
+        </div>
+        {b.payments?.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs uppercase text-ink/60">
+                <tr>
+                  <th className="py-2 pr-4">Started</th>
+                  <th className="py-2 pr-4">How</th>
+                  <th className="py-2 pr-4">Amount</th>
+                  <th className="py-2 pr-4">Result</th>
+                  <th className="py-2">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {b.payments.map((p) => (
+                  <tr key={p.id} className="border-t border-line align-top">
+                    <td className="py-2 pr-4 whitespace-nowrap">{when(p.createdAt)}</td>
+                    <td className="py-2 pr-4">{p.method === "MANUAL" ? "Recorded by team" : "SumUp card"}</td>
+                    <td className="py-2 pr-4 whitespace-nowrap">{gbp(p.status === "PAID" ? p.paidPence : p.amountPence)}</td>
+                    <td className="py-2 pr-4 whitespace-nowrap">
+                      <span className={`font-semibold ${p.status === "PAID" ? "text-navy" : p.status === "PENDING" || p.status === "CREATING" ? "text-brand" : "text-ink/60"}`}>
+                        {PAY_LABEL[p.status] ?? p.status}
+                      </span>
+                      {p.paidAt ? <span className="block text-xs text-ink/60">{when(p.paidAt)}</span> : null}
+                    </td>
+                    <td className="py-2 text-xs text-ink/70">
+                      {p.note}
+                      {p.checkoutId ? <span className="block text-ink/50">SumUp id {p.checkoutId}</span> : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-sm text-ink/60">No payment attempts yet.</p>
+        )}
+      </div>
+
       {payLink && b.status !== "CANCELLED" ? (
         <div className="card space-y-3">
           <h2 className="font-semibold text-navy">Chase this payment</h2>
@@ -145,6 +204,8 @@ export default async function BookingDetail({
             <form action={recordPayment} className="card space-y-4">
               <h2 className="font-semibold text-navy">Record a payment taken by phone, bank or cash</h2>
               <input type="hidden" name="id" value={b.id} />
+              {/* Pressing the button twice records the payment once */}
+              <input type="hidden" name="token" value={randomUUID()} />
               <div>
                 <label className="label" htmlFor="amount">Amount received (£)</label>
                 <input id="amount" name="amount" type="number" step="0.01" min="0.01" defaultValue={(balance / 100).toFixed(2)} className="input" />

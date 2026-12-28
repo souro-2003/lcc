@@ -169,6 +169,11 @@ export async function recordPayment(fd: FormData) {
   redirect(`/admin/bookings/${id(fd)}?saved=${Date.now()}`);
 }
 
+export async function syncPayments(fd: FormData) {
+  const res = await admin<{ ok: boolean; error?: string }>(`/admin/bookings/${id(fd)}/sync`, "POST").catch(() => ({ ok: false, error: "SumUp could not be checked." }));
+  redirect(`/admin/bookings/${id(fd)}?${res.ok ? `checked=${Date.now()}` : `mailerror=${encodeURIComponent(res.error ?? "SumUp could not be checked.")}`}`);
+}
+
 export async function setBookingCancelled(fd: FormData) {
   await admin(`/admin/bookings/${id(fd)}/cancel`, "POST");
   redirect(`/admin/bookings/${id(fd)}?saved=${Date.now()}`);

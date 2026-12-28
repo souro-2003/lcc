@@ -53,6 +53,19 @@ export type Booking = {
   trainingPence?: number;
   emailedAt?: string | null;
   course: { title: string; slug: string; type?: string; location?: string; duration?: string; formType?: string; pricePence?: number };
+  payments?: PaymentRow[];
+};
+
+export type PaymentRow = {
+  id: string;
+  method: string;
+  status: string;
+  amountPence: number;
+  paidPence: number;
+  checkoutId: string;
+  note: string;
+  createdAt: string;
+  paidAt: string | null;
 };
 
 export type BookingSummary = {
@@ -64,6 +77,8 @@ export type BookingSummary = {
   totalPence: number;
   amountPaidPence: number;
   course: { title: string; slug: string };
+  // Latest SumUp attempt: CREATING, PENDING, PAID, FAILED, EXPIRED, CANCELLED, or null
+  payment?: string | null;
 };
 
 export type CscsCard = {

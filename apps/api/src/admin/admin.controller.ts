@@ -35,6 +35,12 @@ export class AdminController {
     return this.admin.updateBooking(id, body ?? {});
   }
 
+  @Post("bookings/:id/sync")
+  @HttpCode(200)
+  syncPayments(@Param("id") id: string) {
+    return this.admin.syncPayments(id);
+  }
+
   @Post("bookings/:id/payment")
   @HttpCode(200)
   recordPayment(@Param("id") id: string, @Body() body: Body_) {

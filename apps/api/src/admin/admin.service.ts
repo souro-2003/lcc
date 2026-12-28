@@ -16,9 +16,16 @@ export class AdminService {
     private readonly media: MediaService
   ) {}
 
+  // Checks unfinished SumUp payments, but never makes an admin page wait more than a few seconds
+  private async catchUp(bookingId?: string) {
+    const job = (bookingId ? this.payments.syncBooking(bookingId) : this.payments.reconcile(15)).catch(() => undefined);
+    await Promise.race([job, new Promise((r) => setTimeout(r, 6000))]);
+  }
+
   // Dashboard
 
   async dashboard() {
+    await this.catchUp();
     const [unpaid, partial, paid, money, courses, followUp] = await Promise.all([
       this.db.booking.count({ where: { status: { in: ["LEAD", "UNPAID"] } } }),
       this.db.booking.count({ where: { status: "PARTIAL" } }),
@@ -75,10 +82,14 @@ export class AdminService {
     });
   }
 
-  booking(id: string) {
+  async booking(id: string) {
+    await this.catchUp(id);
     return this.db.booking.findUnique({
       where: { id },
-      include: { course: { select: { title: true, slug: true, type: true, location: true, duration: true, formType: true, pricePence: true } } },
+      include: {
+        course: { select: { title: true, slug: true, type: true, location: true, duration: true, formType: true, pricePence: true } },
+        payments: { orderBy: { createdAt: "desc" }, select: { id: true, method: true, status: true, amountPence: true, paidPence: true, checkoutId: true, note: true, createdAt: true, paidAt: true } },
+      },
     });
   }
 
@@ -93,8 +104,18 @@ export class AdminService {
   // For money taken by phone, bank transfer or cash.
   async recordPayment(id: string, body: Body) {
     const amount = toPence(body.amount);
-    if (amount > 0) await this.payments.applyPayment(id, amount);
+    if (amount > 0) await this.payments.recordManual(id, amount, clean(body.note, 200) || "Recorded by the team", clean(body.token, 60));
     return { ok: true };
+  }
+
+  // Asks SumUp about this booking's unfinished payments now
+  async syncPayments(id: string) {
+    try {
+      await this.payments.syncBooking(id);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: `SumUp could not be checked: ${(e as Error).message}` };
+    }
   }
 
   async cancelBooking(id: string) {
@@ -103,7 +124,11 @@ export class AdminService {
   }
 
   async deleteBooking(id: string) {
-    await this.db.$transaction([this.db.bookingDocument.deleteMany({ where: { bookingId: id } }), this.db.booking.deleteMany({ where: { id } })]);
+    await this.db.$transaction([
+      this.db.bookingDocument.deleteMany({ where: { bookingId: id } }),
+      this.db.payment.deleteMany({ where: { bookingId: id } }),
+      this.db.booking.deleteMany({ where: { id } }),
+    ]);
     return { ok: true };
   }
 

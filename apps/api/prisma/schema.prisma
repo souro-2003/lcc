@@ -88,11 +88,42 @@ model Booking {
   adminNotes      String        @default("")
   // When the booking form PDF was last emailed to the candidate
   emailedAt       DateTime?
+  // Held for a few seconds while a payment page is being made, so two requests never make two
+  payLockUntil    DateTime?
+  payments        Payment[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
   @@index([status])
   @@index([email])
+}
+
+// One row for every payment attempt (a SumUp payment page, or money the team recorded by hand).
+// A booking only counts money from rows marked counted, and each row is counted at most once.
+model Payment {
+  id          String    @id @default(cuid())
+  booking     Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  bookingId   String
+  // SUMUP or MANUAL
+  method      String    @default("SUMUP")
+  // The reference sent to SumUp. Saved before SumUp is asked, so a lost answer can be found again.
+  reference   String    @unique
+  checkoutId  String    @default("")
+  hostedUrl   String    @default("")
+  // CREATING, PENDING, PAID, FAILED, EXPIRED, CANCELLED
+  status      String    @default("CREATING")
+  amountPence Int
+  paidPence   Int       @default(0)
+  counted     Boolean   @default(false)
+  note        String    @default("")
+  validUntil  DateTime?
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([bookingId])
+  @@index([checkoutId])
+  @@index([status])
 }
 
 model Coupon {

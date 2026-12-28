@@ -29,6 +29,11 @@ export default async function ResultPage({
   const paid = booking.status === "PAID" || booking.status === "PARTIAL";
   const balance = booking.totalPence - booking.amountPaidPence;
   const resumeLink = `/book/${booking.course.slug}?b=${booking.id}`;
+  // The balance of a part-paid booking is paid on its own page
+  const payAgain = booking.status === "PARTIAL" ? `/pay/${booking.id}` : resumeLink;
+  // A payment page is open and not paid yet (or SumUp has not confirmed it yet)
+  const waiting = !paid && (booking.payment === "PENDING" || booking.payment === "CREATING");
+  const failed = !paid && ["FAILED", "EXPIRED", "CANCELLED"].includes(booking.payment ?? "");
 
   return (
     <div className="wrap max-w-xl py-16">
@@ -43,26 +48,38 @@ export default async function ResultPage({
             <h1 className="mt-4 text-2xl font-semibold text-navy">Thank you, {booking.firstName}. You are booked in.</h1>
             <p className="mt-2 text-ink/70">Your booking form is on its way to your email as a PDF. Our team will contact you with joining instructions.</p>
           </>
-        ) : state === "cancelled" ? (
+        ) : state === "offline" ? (
           <>
-            <h1 className="text-2xl font-semibold text-navy">Your payment was not completed</h1>
-            <p className="mt-2 text-ink/70">No money has been taken. Your details are saved, so you can finish whenever you are ready.</p>
-            <Link href={resumeLink} className="btn mt-6">Try payment again</Link>
+            <h1 className="text-2xl font-semibold text-navy">Thank you, {booking.firstName}. We have your booking request.</h1>
+            <p className="mt-2 text-ink/70">
+              We have emailed your invoice and booking form. Payment is still to be made: our team will contact you to arrange it, or call us on {settings.phone1}.
+            </p>
+          </>
+        ) : waiting ? (
+          <>
+            <h1 className="text-2xl font-semibold text-navy">We are waiting for SumUp to confirm your payment</h1>
+            <p className="mt-2 text-ink/70">
+              If you have just paid, this can take a moment. Please refresh this page rather than paying again. If you did not finish paying, you can go back to the same payment page.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link href={`/booking/result?ref=${encodeURIComponent(booking.ref)}`} className="btn">Refresh</Link>
+              <Link href={payAgain} className="btn-outline">Back to payment</Link>
+            </div>
+          </>
+        ) : failed || state === "cancelled" ? (
+          <>
+            <h1 className="text-2xl font-semibold text-navy">Your payment did not go through</h1>
+            <p className="mt-2 text-ink/70">No money has been taken. Your details are saved, so you can try again whenever you are ready, or call us on {settings.phone1}.</p>
+            <Link href={payAgain} className="btn mt-6">Try payment again</Link>
           </>
         ) : (
           <>
             <h1 className="text-2xl font-semibold text-navy">Thank you, {booking.firstName}. We have your booking request.</h1>
-            <p className="mt-2 text-ink/70">
-              {state === "offline"
-                ? `We have emailed your invoice and booking form. Payment is still to be made: our team will contact you to arrange it, or call us on ${settings.phone1}.`
-                : "We have not had confirmation of your card payment yet. If you have just paid, wait a moment and refresh this page."}
-            </p>
-            {state === "offline" ? null : (
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Link href={`/booking/result?ref=${encodeURIComponent(booking.ref)}`} className="btn-outline">Refresh</Link>
-                <Link href={resumeLink} className="btn">Pay now</Link>
-              </div>
-            )}
+            <p className="mt-2 text-ink/70">Your booking is not paid yet. You can pay now, or call us on {settings.phone1}.</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link href={`/booking/result?ref=${encodeURIComponent(booking.ref)}`} className="btn-outline">Refresh</Link>
+              <Link href={payAgain} className="btn">Pay now</Link>
+            </div>
           </>
         )}
 
