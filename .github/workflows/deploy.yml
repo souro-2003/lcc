@@ -21,6 +21,8 @@ jobs:
           script: |
             set -e
             cd ~/learningconnectconstruction
+            export PATH="$HOME/.nodenv/bin:$PATH"
+            eval "$(nodenv init -)"
             git pull origin main
             pnpm install --frozen-lockfile
             pnpm --filter api run build
