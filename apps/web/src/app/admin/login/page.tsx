@@ -9,9 +9,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <span className="login-blob login-blob-a" aria-hidden="true" />
       <span className="login-blob login-blob-b" aria-hidden="true" />
 
-      <div className="login-rise relative w-full max-w-[520px]">
-        <form action={login} className="border border-line bg-white/95 px-8 pb-10 pt-9 shadow-[0_24px_60px_-20px_rgba(25,61,104,0.35)] backdrop-blur sm:px-12">
-          <div className="h-1 -mx-8 -mt-9 mb-9 bg-gradient-to-r from-brand via-teal to-brand sm:-mx-12" />
+      <div className="login-rise relative w-full max-w-[680px]">
+        <form action={login} className="border border-line bg-white/95 px-8 pb-12 pt-10 shadow-[0_24px_60px_-20px_rgba(25,61,104,0.35)] backdrop-blur sm:px-16">
+          <div className="h-1 -mx-8 -mt-10 mb-10 bg-gradient-to-r from-brand via-teal to-brand sm:-mx-16" />
 
           <div className="flex flex-col items-center text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
