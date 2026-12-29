@@ -83,7 +83,7 @@ export class SspService {
     if (!v.city) errors.city = "Please enter your town or city";
     if (!v.postcode) errors.postcode = "Please enter your postcode";
     else if (/^united kingdom$/i.test(v.country) && !UK_POSTCODE.test(v.postcode)) errors.postcode = "Please enter a valid UK postcode";
-    if (!v.country) errors.country = "Please choose your country";
+    if (!["United Kingdom", "Ireland", "Other"].includes(v.country)) errors.country = "Please choose your country";
     if (!PUBLICATION.includes(v.publication)) errors.publication = "Please choose how you want your certificate";
     if (Object.keys(errors).length) return { ok: false, errors };
 
