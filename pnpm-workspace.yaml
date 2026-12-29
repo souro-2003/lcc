@@ -8,3 +8,11 @@ allowBuilds:
   "@prisma/engines": true
   prisma: true
   sharp: true
+
+# The same list for pnpm 10, which uses this name instead
+onlyBuiltDependencies:
+  - "@nestjs/core"
+  - "@prisma/client"
+  - "@prisma/engines"
+  - prisma
+  - sharp
