@@ -126,7 +126,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
           </div>
         </section>
         <div className="wrap py-10">
-          <section id="book" className="mx-auto max-w-4xl scroll-mt-36">
+          <section id="book" className="mx-auto max-w-6xl scroll-mt-36">
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <BookingForm
             course={{

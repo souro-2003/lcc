@@ -116,9 +116,46 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
       <Section n={3} title="Your test">
         {radios("examName", "Exam name")}
         {form.examName === "OTHER" ? text("examOther", "Name of the exam", true) : null}
-        {radios("voiceOver", "Voice over language")}
-        {form.voiceOver === "YES" ? radios("voiceLanguage", "Which language?", true, form.voiceLanguage !== "OTHER") : null}
-        {form.voiceOver === "YES" && form.voiceLanguage === "OTHER" ? text("voiceOther", "Language", true) : null}
+        {/* Laid out as on the paper form: Yes with its languages underneath, then No */}
+        <div className="sm:col-span-2" role="radiogroup" aria-label="Voice over language">
+          <Label text="Voice over language (if available)" required />
+          <div className="space-y-1">
+            <Option type="radio" name="hse-voiceOver" checked={form.voiceOver === "YES"} onChange={() => set("voiceOver", "YES")}>
+              Yes, I need voice over (if available)
+            </Option>
+            <div className={`ml-7 flex flex-wrap gap-x-7 gap-y-1 border-l-2 pl-4 ${form.voiceOver === "YES" ? "border-brand/40" : "border-line opacity-60"}`}>
+              {HSE_OPTIONS.voiceLanguage.map(([v, l]) => (
+                <Option
+                  key={v}
+                  type="radio"
+                  name="hse-voiceLanguage"
+                  checked={form.voiceOver === "YES" && form.voiceLanguage === v}
+                  onChange={() => setForm({ ...form, voiceOver: "YES", voiceLanguage: v })}
+                >
+                  {l}
+                </Option>
+              ))}
+            </div>
+            {form.voiceOver === "YES" && form.voiceLanguage === "OTHER" ? (
+              <div className="ml-7 max-w-sm pl-4 pt-1">
+                <input
+                  id="hse-voiceOther"
+                  className={`input uppercase placeholder:normal-case ${errors.voiceOther ? "border-error" : ""}`}
+                  value={form.voiceOther}
+                  onChange={(e) => set("voiceOther", e.target.value)}
+                  placeholder="Write the language"
+                  aria-label="Voice over language"
+                />
+                <Err k="voiceOther" errors={errors} />
+              </div>
+            ) : null}
+            <Option type="radio" name="hse-voiceOver" checked={form.voiceOver === "NO"} onChange={() => set("voiceOver", "NO")}>
+              No, I do NOT need voice over
+            </Option>
+          </div>
+          <p className="mt-2 text-sm italic text-ink/60">If you choose Yes and do not pick a language, English is chosen for you.</p>
+          <Err k="voiceOver" errors={errors} />
+        </div>
         {date("appointmentDate", "Preferred date of appointment", { min: today() })}
         <div className="hidden sm:block" />
         {radios("appointmentTime", "Preferred time of appointment")}
