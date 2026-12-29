@@ -17,6 +17,7 @@ import {
   type UploadKind,
 } from "./ssp-form";
 import { sspPdf } from "./ssp-pdf";
+import { SspMail } from "./ssp-mail";
 
 type Body = Record<string, unknown>;
 
@@ -45,7 +46,10 @@ export class SspService {
   private readonly log = new Logger("SSP");
   private logo: Uint8Array | null = null;
 
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly mail: SspMail
+  ) {}
 
   courses() {
     return COURSES.map((title) => ({ id: title, title }));
@@ -122,6 +126,8 @@ export class SspService {
           await tx.sspAudit.create({ data: { sspId: r.id, action: "Submitted", detail: `${docs.length} file(s) attached` } });
           return r;
         });
+        // Confirmation email to the candidate. Sent in the background, so a slow mail server never holds up the form.
+        void this.mail.send(row.id).catch(() => undefined);
         return { ok: true, ref: row.ref };
       } catch (e) {
         const code = (e as { code?: string; meta?: { target?: string[] } }).code;

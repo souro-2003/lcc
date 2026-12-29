@@ -15,10 +15,11 @@ import { MediaController } from "./media/media.controller";
 import { MediaService } from "./media/media.service";
 import { SspController } from "./ssp/ssp.controller";
 import { SspService } from "./ssp/ssp.service";
+import { SspMail } from "./ssp/ssp-mail";
 import { SettingsUpdate } from "./settings-update";
 
 @Module({
   controllers: [AuthController, PublicController, BookingsController, AdminController, MediaController, SspController, DocumentsController],
-  providers: [PrismaService, AdminGuard, BookingsService, PaymentsService, AdminService, MediaService, SspService, SettingsUpdate, GoogleRating, BookingMail],
+  providers: [PrismaService, AdminGuard, BookingsService, PaymentsService, AdminService, MediaService, SspService, SspMail, SettingsUpdate, GoogleRating, BookingMail],
 })
 export class AppModule {}

@@ -206,6 +206,11 @@ export async function deleteSsp(fd: FormData) {
   redirect(`${to}${to.includes("?") ? "&" : "?"}${res.ok ? "deleted=1" : "failed=1"}`);
 }
 
+export async function emailSsp(fd: FormData) {
+  const res = await admin<{ ok: boolean; error?: string }>(`/admin/ssp/${id(fd)}/email`, "POST").catch(() => ({ ok: false, error: "The email could not be sent." }));
+  redirect(`/admin/ssp/${id(fd)}?${res.ok ? "emailed=1" : `mailerror=${encodeURIComponent(res.error ?? "The email could not be sent.")}`}`);
+}
+
 export async function restoreSsp(fd: FormData) {
   const res = await admin<{ ok: boolean }>(`/admin/ssp/${id(fd)}/restore`, "POST").catch(() => ({ ok: false }));
   redirect(res.ok ? `/admin/ssp/${id(fd)}?restored=1` : "/admin/ssp?deleted=1&view=deleted&failed=1");

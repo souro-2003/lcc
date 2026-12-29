@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { admin } from "@/lib/api";
 import type { SspRegistration } from "@/lib/types";
 import DeleteEntryDialog from "@/components/DeleteEntryDialog";
-import { deleteSsp, purgeSsp, restoreSsp, updateSsp } from "@/lib/actions/admin";
+import { deleteSsp, emailSsp, purgeSsp, restoreSsp, updateSsp } from "@/lib/actions/admin";
 import { ENGLISH, isRefresher, READINESS, SSP_DELIVERY, SSP_LABELS, SSP_PUBLICATION, SSP_STATUS, ukDate } from "@/lib/ssp";
 import { ENGLISH_KEY } from "@/lib/ssp-key";
 
@@ -31,10 +31,10 @@ export default async function SspDetail({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; restored?: string }>;
+  searchParams: Promise<{ saved?: string; restored?: string; emailed?: string; mailerror?: string }>;
 }) {
   const { id } = await params;
-  const { saved, restored } = await searchParams;
+  const { saved, restored, emailed, mailerror } = await searchParams;
   const r = await admin<SspRegistration | null>(`/admin/ssp/${encodeURIComponent(id)}`);
   if (!r) notFound();
   const a = (r.answers ?? {}) as Record<string, unknown>;
@@ -76,6 +76,8 @@ export default async function SspDetail({
       ) : null}
       {saved ? <p className="bg-teal/15 p-3 text-sm text-navy">Saved.</p> : null}
       {restored ? <p className="bg-teal/15 p-3 text-sm text-navy">The entry was restored.</p> : null}
+      {emailed ? <p className="bg-teal/15 p-3 text-sm text-navy">The confirmation email was sent to {r.email}.</p> : null}
+      {mailerror ? <p className="bg-error/10 p-3 text-sm text-error">{mailerror}</p> : null}
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-6">
@@ -209,6 +211,15 @@ export default async function SspDetail({
               <textarea id="adminNotes" name="adminNotes" defaultValue={r.adminNotes} rows={5} className="input" />
             </div>
             <button className="btn w-full">Save</button>
+          </form>
+
+          <form action={emailSsp} className="card space-y-2">
+            <input type="hidden" name="id" value={r.id} />
+            <h2 className="font-semibold text-navy">Confirmation email</h2>
+            <p className="text-sm text-ink/65">
+              {(r.audit ?? []).some((h) => h.action === "Email sent") ? "Sent. See History for when." : "Not sent yet."} It goes to {r.email}.
+            </p>
+            <button className="btn-outline btn-sm">Send it again</button>
           </form>
 
           <section className="card">

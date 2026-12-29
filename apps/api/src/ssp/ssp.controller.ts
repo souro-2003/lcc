@@ -3,6 +3,7 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import type { Response } from "express";
 import { AdminGuard } from "../auth/admin.guard";
 import { SspService, type SspFilters } from "./ssp.service";
+import { SspMail } from "./ssp-mail";
 
 // File names in a download header, safe for every browser
 const disposition = (type: "inline" | "attachment", name: string) =>
@@ -11,7 +12,10 @@ const disposition = (type: "inline" | "attachment", name: string) =>
 // SSP course pre-registration: public form, uploads and the admin side
 @Controller()
 export class SspController {
-  constructor(private readonly ssp: SspService) {}
+  constructor(
+    private readonly ssp: SspService,
+    private readonly mail: SspMail
+  ) {}
 
   @Get("public/ssp/courses")
   courses() {
@@ -61,6 +65,14 @@ export class SspController {
   @Delete("admin/ssp/:id")
   remove(@Param("id") id: string) {
     return this.ssp.softDelete(id);
+  }
+
+  // Sends the confirmation email to the candidate again
+  @UseGuards(AdminGuard)
+  @Post("admin/ssp/:id/email")
+  @HttpCode(200)
+  email(@Param("id") id: string) {
+    return this.mail.send(id, true);
   }
 
   @UseGuards(AdminGuard)
