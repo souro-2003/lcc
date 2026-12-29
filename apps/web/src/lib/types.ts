@@ -162,10 +162,21 @@ export type SspRegistration = {
   postcode: string;
   country: string;
   publication: "ELECTRONIC" | "PHYSICAL";
-  status: "NEW" | "CONFIRMED" | "CANCELLED";
+  status: string;
   contacted: boolean;
   adminNotes: string;
   createdAt: string;
+  answers?: Record<string, unknown>;
+  schemaVersion?: string;
+  declarationAccepted?: boolean;
+  declarationVersion?: string;
+  declarationText?: string;
+  declaredAt?: string | null;
+  batch?: string;
+  deletedAt?: string | null;
+  documents?: { id: string; kind: string; filename: string; mimeType: string; size: number; createdAt: string }[];
+  audit?: { id: string; action: string; detail: string; createdAt: string }[];
+  _count?: { documents: number };
 };
 
 export type BookingDoc = { id: string; kind: string; filename: string; size: number; createdAt: string };

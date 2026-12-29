@@ -2,15 +2,14 @@
 
 import { call } from "@/lib/api";
 
-export type SspState = { ok: boolean; ref?: string; errors?: Record<string, string>; values?: Record<string, string> };
+export type SspResult = { ok: boolean; ref?: string; errors?: Record<string, string>; step?: number };
 
-// SSP Registration form. Sent to the API, which checks every required box again.
-export async function submitSsp(_prev: SspState, fd: FormData): Promise<SspState> {
-  const values = Object.fromEntries(Array.from(fd.entries()).map(([k, v]) => [k, String(v)]));
+// SSP course pre-registration. The API checks every applicable box again before saving.
+export async function submitSsp(values: Record<string, unknown>): Promise<SspResult> {
   try {
-    const res = await call<{ ok: boolean; ref?: string; errors?: Record<string, string> }>("/public/ssp", "POST", values);
-    return res.ok ? { ok: true, ref: res.ref } : { ok: false, errors: res.errors ?? {}, values };
+    const res = await call<SspResult>("/public/ssp", "POST", values);
+    return res.ok ? { ok: true, ref: res.ref } : { ok: false, errors: res.errors ?? {}, step: res.step };
   } catch {
-    return { ok: false, errors: { form: "Sorry, we could not send your form. Please try again or call us." }, values };
+    return { ok: false, errors: { form: "Sorry, we could not send your registration. Please try again. Your answers are still here." } };
   }
 }

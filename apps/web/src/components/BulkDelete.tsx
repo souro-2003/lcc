@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 
 // Tick boxes for deleting several rows at once. The row tick boxes belong to the hidden form by its id.
-type Props = { formId: string; action: (fd: FormData) => Promise<void>; back: string; noun: string };
+type Props = { formId: string; action: (fd: FormData) => Promise<void>; back: string; noun: string; soft?: boolean };
 
-export function BulkDeleteBar({ formId, action, back, noun }: Props) {
+export function BulkDeleteBar({ formId, action, back, noun, soft }: Props) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export function BulkDeleteBar({ formId, action, back, noun }: Props) {
         type="submit"
         className="btn btn-sm !bg-error !shadow-none hover:!bg-error/90"
         onClick={(e) => {
-          if (!window.confirm(`Delete ${count} ${noun}${count === 1 ? "" : "s"} for good? This cannot be undone.`)) e.preventDefault();
+          if (!window.confirm(soft ? `Move ${count} ${noun}${count === 1 ? "" : "s"} and their documents to Deleted entries? They can be restored from there.` : `Delete ${count} ${noun}${count === 1 ? "" : "s"} for good? This cannot be undone.`)) e.preventDefault();
         }}
       >
         Delete selected

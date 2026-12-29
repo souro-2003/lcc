@@ -226,14 +226,62 @@ model SspRegistration {
   postcode       String
   country        String
   publication    String   @default("ELECTRONIC")
+  // Answers to steps 2 to 4 (identity, experience, readiness, support, English), saved exactly as submitted
+  answers        Json     @default("{}")
+  // Version of the questions, so an old record can still be read after the form changes
+  schemaVersion  String   @default("")
+  declarationAccepted Boolean   @default(false)
+  declarationVersion  String    @default("")
+  declarationText     String    @default("")
+  declaredAt          DateTime?
+  // Sent by the browser once per form, so a repeated click or retry saves one entry
+  submissionKey  String?  @unique
+  // Staff only
+  batch          String   @default("")
   status         String   @default("NEW")
   contacted      Boolean  @default(false)
   adminNotes     String   @default("")
+  // Soft deletion: hidden from the normal list, can be restored
+  deletedAt      DateTime?
+  documents      SspDocument[]
+  audit          SspAudit[]
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   @@index([status])
   @@index([email])
+  @@index([deletedAt])
+  @@index([batch])
+}
+
+// Files a candidate uploads with the SSP pre-registration form, kept as the original file (not compressed).
+// Private: only admin can download them.
+model SspDocument {
+  id        String           @id @default(cuid())
+  ssp       SspRegistration? @relation(fields: [sspId], references: [id], onDelete: Cascade)
+  // Empty until the form is sent; unlinked uploads are removed after a day
+  sspId     String?
+  // ID, SSSTS_CERT or SMSTS_CERT
+  kind      String
+  filename  String
+  mimeType  String
+  size      Int
+  data      Bytes
+  createdAt DateTime         @default(now())
+
+  @@index([sspId])
+}
+
+// Who did what to a registration, and when
+model SspAudit {
+  id        String          @id @default(cuid())
+  ssp       SspRegistration @relation(fields: [sspId], references: [id], onDelete: Cascade)
+  sspId     String
+  action    String
+  detail    String          @default("")
+  createdAt DateTime        @default(now())
+
+  @@index([sspId])
 }
 
 // Documents a candidate uploads with the CITB HS&E Test form (ID and others). Private: only admin can open them.

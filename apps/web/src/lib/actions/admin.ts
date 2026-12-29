@@ -198,10 +198,23 @@ export async function updateSsp(fd: FormData) {
   redirect(`/admin/ssp/${id(fd)}?saved=${Date.now()}`);
 }
 
+// Moves the entry to Deleted entries (it can be restored)
 export async function deleteSsp(fd: FormData) {
-  await admin(`/admin/ssp/${id(fd)}`, "DELETE");
+  const res = await admin<{ ok: boolean; done?: boolean }>(`/admin/ssp/${id(fd)}`, "DELETE").catch(() => ({ ok: false }));
   const back = String(fd.get("back") ?? "");
-  redirect(back.startsWith("/admin") ? back : "/admin/ssp");
+  const to = back.startsWith("/admin") ? back : "/admin/ssp";
+  redirect(`${to}${to.includes("?") ? "&" : "?"}${res.ok ? "deleted=1" : "failed=1"}`);
+}
+
+export async function restoreSsp(fd: FormData) {
+  const res = await admin<{ ok: boolean }>(`/admin/ssp/${id(fd)}/restore`, "POST").catch(() => ({ ok: false }));
+  redirect(res.ok ? `/admin/ssp/${id(fd)}?restored=1` : "/admin/ssp?deleted=1&view=deleted&failed=1");
+}
+
+// Removes an entry for good. Only possible from Deleted entries.
+export async function purgeSsp(fd: FormData) {
+  const res = await admin<{ ok: boolean }>(`/admin/ssp/${id(fd)}/permanent`, "DELETE").catch(() => ({ ok: false }));
+  redirect(`/admin/ssp?view=deleted&${res.ok ? "purged=1" : "failed=1"}`);
 }
 
 // Sends the booking form PDF to the candidate again
