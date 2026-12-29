@@ -56,6 +56,9 @@ export function readHse(input: Record<string, unknown>) {
     pearsonConsent: f.pearsonConsent === true,
     // No choice means yes, as the paper form says
     citbContact: pick(f.citbContact, ["YES", "NO"], "YES"),
+    declaration: f.declaration === true,
+    // Typed full name, in place of the paper form's signature
+    signature: caps(f.signature, 80),
   };
   // Ids of uploaded documents; checked and linked to the booking by the service
   const documents = Array.isArray(f.documents)
@@ -89,6 +92,8 @@ export function readHse(input: Record<string, unknown>) {
   }
   if (!data.idType) e.idType = "Please choose the ID you will bring";
   if (!data.pearsonConsent) e.pearsonConsent = "Please tick to give permission";
+  if (!data.declaration) e.declaration = "Please tick to accept the declaration";
+  if (data.signature.length < 3) e.signature = "Please type your full name as your signature";
 
   return { data, documents, errors: e };
 }

@@ -1,5 +1,5 @@
 import { gbp, STATUS_LABEL } from "@/lib/pricing";
-import { CITB_CONTACT_TEXT, dmy, EMPTY_HSE, HSE_OPTIONS, ID_NOTE, PEARSON_TEXT, type HseForm } from "@/lib/hse";
+import { CITB_CONTACT_TEXT, dmy, EMPTY_HSE, HSE_OPTIONS, DECLARATION_TEXT, ID_NOTE, PEARSON_TEXT, type HseForm } from "@/lib/hse";
 import type { Booking, BookingDoc } from "@/lib/types";
 
 type Settings = { siteName: string; address: string; phone1: string; email: string; companyLine: string };
@@ -166,13 +166,18 @@ export default function HsePrint({ b, s, docs = [] }: { b: Booking; s: Settings;
           </Row>
         </Table>
 
-        <div className="mt-3 space-y-2 border border-line p-3 text-[10.5px] leading-relaxed text-ink/75">
+        <div className="mt-3 space-y-1.5 border border-line p-2.5 text-[10px] leading-snug text-ink/75">
           <p><Box on={f.pearsonConsent} label="Agreed" /> {PEARSON_TEXT}</p>
           <p>{CITB_CONTACT_TEXT} <span className="ml-2"><Choices k="citbContact" value={f.citbContact} /></span></p>
-          <p>
-            <Box on={!!b.acceptedTerms} label="Agreed" /> I accept the Terms and Conditions, Admission Policy, Privacy Policy and Cancellation Policy of Learning Connect
-            Construction.
-          </p>
+          {/* The declaration includes the terms; older bookings without it show the terms box they accepted */}
+          {f.declaration ? (
+            <p><Box on label="Agreed" /> {DECLARATION_TEXT}</p>
+          ) : (
+            <p>
+              <Box on={!!b.acceptedTerms} label="Agreed" /> I accept the Terms and Conditions, Admission Policy, Privacy Policy and Cancellation Policy of Learning Connect
+              Construction.
+            </p>
+          )}
           <p className="font-semibold text-navy">{ID_NOTE}</p>
         </div>
 
@@ -189,9 +194,11 @@ export default function HsePrint({ b, s, docs = [] }: { b: Booking; s: Settings;
           <Row label="Office notes">{b.adminNotes ? <span className="whitespace-pre-line">{b.adminNotes}</span> : <span className="block h-4" />}</Row>
         </Table>
 
-        <div className="mt-6 flex items-end gap-4 text-[11px] text-ink/70">
+        <div className="mt-4 flex items-end gap-4 text-[11px] text-ink/70">
           <span>Candidate sign and date</span>
-          <span className="h-6 flex-1 border-b border-ink/50" />
+          <span className="flex-1 border-b border-ink/50 pb-0.5 text-[12px] font-semibold text-navy">
+            {f.signature ? `${f.signature}, ${ukDateTime(b.createdAt).split(" at ")[0]}` : "\u00a0"}
+          </span>
         </div>
         <Footer s={s} />
       </main>

@@ -226,15 +226,15 @@ export default function BookingForm({ course, policies, cardType, heading }: Pro
             <>
               <div className="space-y-2 text-[15px] leading-relaxed text-ink/75">
                 <p>
-                  Fill in this form to book your CITB Health, Safety and Environment Test, also known as the touch screen test. The test booking is{" "}
-                  <b className="text-navy">{gbp(course.pricePence)} (non-refundable)</b>, which includes the CITB exam fee and the admin and booking fee.
+                  Fill in the booking form <b className="text-navy">(IN CAPITAL LETTERS ONLY)</b> below to take your CITB Health, Safety and Environment Test. The CITB test
+                  booking is <b className="text-navy">{gbp(course.pricePence)} (non-refundable)</b>, which includes the £23.50 CITB exam fee and the admin and booking fee.
                 </p>
-                {course.trainingPence ? (
-                  <p className="font-medium text-navy">
-                    If you need CITB Health, Safety and Environment training, there is an extra fee of {gbp(course.trainingPence)} (non-refundable) for each training session.
-                  </p>
-                ) : null}
-                <p className="text-xs text-ink/55">Your answers are saved in capital letters. Boxes marked with a red star must be filled in.</p>
+                <p className="font-medium text-navy">
+                  For the initial two sessions, CITB HSE training incurs {gbp(course.trainingPence || 10000)} (non-refundable). Third training session: £50 (non-refundable).
+                  Post third, free training and exams for candidates who attend Saturday training sessions. In the event that you reserve the exam slot but fail to attend the
+                  training session, a fee of £50 will be incurred.
+                </p>
+                <p className="text-xs text-ink/55">Your answers are saved in capital letters. Required information is marked with a red star.</p>
               </div>
               <HseFields
                 form={hseForm}

@@ -81,6 +81,8 @@ function hseRows(raw: unknown): [string, string][] {
     ["Heard about us from", o("heardFrom", "heardFrom", "heardOther")],
     ["Pearson VUE permission", f.pearsonConsent === true ? "Given" : "Not given"],
     ["CITB may contact by email", L.yesNo[v("citbContact")] ?? ""],
+    ["Declaration", f.declaration === true ? "Accepted" : ""],
+    ["Candidate signature", v("signature")],
   ];
 }
 

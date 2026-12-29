@@ -1,7 +1,7 @@
 "use client";
 
 import DocUpload from "@/components/DocUpload";
-import { CITB_CONTACT_TEXT, HSE_OPTIONS, ID_NOTE, PEARSON_TEXT, type HseForm } from "@/lib/hse";
+import { CITB_CONTACT_TEXT, DECLARATION_TEXT, HSE_OPTIONS, ID_NOTE, PEARSON_TEXT, type HseForm } from "@/lib/hse";
 
 type Props = {
   form: HseForm;
@@ -242,7 +242,32 @@ export default function HseFields({ form, setForm, errors, basics }: Props) {
             ))}
           </div>
         </div>
+        <label className="flex cursor-pointer gap-3">
+          <input type="checkbox" className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#0065bd]" checked={form.declaration} onChange={(e) => set("declaration", e.target.checked)} />
+          <span>
+            {DECLARATION_TEXT} <span className="text-error">*</span>
+          </span>
+        </label>
+        <Err k="declaration" errors={errors} />
         <p className="border-l-2 border-brand pl-3 font-medium text-navy">{ID_NOTE}</p>
+        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="hse-signature" text="Candidate signature: type your full name" required />
+            <input
+              id="hse-signature"
+              className={`input uppercase placeholder:normal-case ${errors.signature ? "border-error" : ""}`}
+              value={form.signature}
+              onChange={(e) => set("signature", e.target.value)}
+              placeholder="Your full name"
+              autoComplete="name"
+            />
+            <Err k="signature" errors={errors} />
+          </div>
+          <div>
+            <span className="label">Date</span>
+            <p className="input flex items-center bg-[#f3f7fb] text-ink/70">{today().split("-").reverse().join("/")}</p>
+          </div>
+        </div>
       </fieldset>
     </div>
   );

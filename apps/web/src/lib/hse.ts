@@ -35,6 +35,9 @@ export type HseForm = {
   heardOther: string;
   pearsonConsent: boolean;
   citbContact: string;
+  // Typed full name in place of the paper form's signature
+  signature: string;
+  declaration: boolean;
   documents: { id: string; kind: "ID" | "OTHER"; name: string; thumb: string }[];
 };
 
@@ -72,13 +75,15 @@ export const EMPTY_HSE: HseForm = {
   heardOther: "",
   pearsonConsent: false,
   citbContact: "YES",
+  signature: "",
+  declaration: false,
   documents: [],
 };
 
 type Opt = [value: string, label: string];
 
 export const HSE_OPTIONS: Record<string, Opt[]> = {
-  title: [["MR", "Mr"], ["MRS", "Mrs"], ["MISS", "Miss"], ["MS", "Ms"], ["OTHER", "Other"]],
+  title: [["MR", "Mr"], ["MRS", "Mrs"], ["MISS", "Miss"], ["OTHER", "Other"]],
   gender: [["MALE", "Male"], ["FEMALE", "Female"]],
   examName: [["OPERATIVE", "Operative"], ["SUPERVISOR", "Supervisor"], ["MAP", "MAP (Managers and Professionals)"], ["OTHER", "Other"]],
   voiceOver: [["YES", "Yes, I need voice over (if available)"], ["NO", "No, I do not need voice over"]],
@@ -87,11 +92,11 @@ export const HSE_OPTIONS: Record<string, Opt[]> = {
   nationality: [["INDIAN", "Indian"], ["PAKISTANI", "Pakistani"], ["BRITISH", "British"], ["OTHER", "Other"]],
   needTraining: [["YES", "Yes, I need training"], ["NO", "No, I do not need training"]],
   contact: [
-    ["EMAIL", "Email, registration confirmation"],
-    ["POST", "Post, registration confirmation"],
-    ["REMIND_EMAIL", "Reminder by email"],
-    ["REMIND_SMS", "Reminder by text message"],
-    ["DO_NOT_CONTACT", "Do not contact"],
+    ["EMAIL", "Email: registration confirmation"],
+    ["POST", "Post: registration confirmation"],
+    ["REMIND_EMAIL", "Send reminder: via email"],
+    ["REMIND_SMS", "Send reminder: via SMS"],
+    ["DO_NOT_CONTACT", "DO NOT CONTACT"],
   ],
   bookedBefore: [["YES", "Yes"], ["NO", "No"]],
   idType: [["PASSPORT", "Passport"], ["DRIVING_LICENCE", "Driving licence"]],
@@ -109,6 +114,9 @@ export const PEARSON_TEXT =
 
 export const CITB_CONTACT_TEXT =
   "CITB would like to contact you by email about related products and services that may be useful to you. Do you agree to be contacted in this way? If you make no choice, Yes is selected.";
+
+export const DECLARATION_TEXT =
+  "By signing, I accept the Terms and Conditions, Admission Policy, Privacy Policy and Cancellation Policy of Learning Connect Construction. To cancel your test, tell us by your registered email address at support@learningconnect.co.uk. You can cancel the booking up to 5 working days before the scheduled start date of the CITB test or training. During this period, you can change your decision for any reason, deciding not to enrol in the CITB HS&E test or training. When I paid using a credit or debit card, I understand that I agreed not to request a refund from the bank, as the payment was processed for the course or exam. Any fees paid to Learning Connect are non-refundable and non-adjustable if they fall outside the specified time frame as per Learning Connect's terms and cancellation policy. I understand and read the appeal and complaint procedure. I must bring a valid ID, passport or driving licence, on my scheduled test date. If I do not, I understand that the centre will not permit me to take the exam.";
 
 export const ID_NOTE = "I must bring a valid passport or driving licence on the day of the test, the same ID I give on this form. If I do not, the centre will not let me take the test.";
 
@@ -138,5 +146,7 @@ export function hseRows(raw: Record<string, unknown> | undefined): [string, stri
     ["Heard about us from", o("heardFrom", f.heardFrom, f.heardOther)],
     ["Pearson VUE permission", f.pearsonConsent ? "Given" : "Not given"],
     ["CITB may contact by email", o("citbContact", f.citbContact)],
+    ["Declaration", f.declaration ? "Accepted" : ""],
+    ["Candidate signature", f.signature],
   ];
 }
