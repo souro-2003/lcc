@@ -36,7 +36,7 @@ export type PdfSsp = {
   declarationText: string;
   declaredAt: Date | null;
   batch: string;
-  documents: { kind: string; filename: string; size: number }[];
+  documents: { kind: string; filename: string; size: number; mimeType?: string; data?: Uint8Array }[];
 };
 
 const ukDateTime = (d: Date) =>
@@ -192,7 +192,7 @@ export async function sspPdf(r: PdfSsp, companyLine: string, logo: Uint8Array | 
 
   section("Uploaded documents");
   if (!r.documents.length) row("Files", "None");
-  for (const d of r.documents) row(LABELS.kind[d.kind] ?? d.kind, `${d.filename} (${Math.max(1, Math.round(d.size / 1024))} KB). Original file kept separately.`);
+  for (const d of r.documents) row(LABELS.kind[d.kind] ?? d.kind, `${d.filename} (${Math.max(1, Math.round(d.size / 1024))} KB). Shown at the end of this PDF. Original file kept separately.`);
 
   section("Course readiness and support");
   const readiness = Array.isArray(a.readiness) ? (a.readiness as string[]) : [];
@@ -216,6 +216,52 @@ export async function sspPdf(r: PdfSsp, companyLine: string, logo: Uint8Array | 
   row("Declaration version", r.declarationVersion || "Not recorded");
   row("Declaration text", r.declarationText || (r.declarationAccepted ? DECLARATION_TEXT : ""));
   row("Form version", r.schemaVersion || "Earlier form");
+
+  // Uploaded documents at the end: each picture on its own page, PDF files page by page
+  for (const d of r.documents) {
+    if (!d.data?.length) continue;
+    const title = `${LABELS.kind[d.kind] ?? d.kind}: ${d.filename}`;
+    const top = () => {
+      newPage();
+      text(title, M, y - 2, 11, bold, NAVY);
+      y -= 16;
+    };
+    try {
+      if (d.mimeType === "application/pdf") {
+        const src = await PDFDocument.load(d.data, { ignoreEncryption: true });
+        const pages = await doc.embedPages(src.getPages());
+        pages.forEach((ep, i) => {
+          top();
+          if (pages.length > 1) {
+            text(`Page ${i + 1} of ${pages.length} of the uploaded file`, M, y, 9, font, MUTED);
+            y -= 12;
+          }
+          const maxW = CW;
+          const maxH = y - (M + 30);
+          const k = Math.min(maxW / ep.width, maxH / ep.height, 1.5);
+          const w = ep.width * k;
+          const h = ep.height * k;
+          page.drawPage(ep, { x: M + (CW - w) / 2, y: y - h, width: w, height: h });
+          page.drawRectangle({ x: M + (CW - w) / 2, y: y - h, width: w, height: h, borderColor: LINE, borderWidth: 0.8 });
+        });
+      } else {
+        const image = d.mimeType === "image/png" ? await doc.embedPng(d.data) : await doc.embedJpg(d.data);
+        top();
+        const maxH = y - (M + 30);
+        const k = Math.min(CW / image.width, maxH / image.height, 1);
+        const w = image.width * k;
+        const h = image.height * k;
+        page.drawImage(image, { x: M + (CW - w) / 2, y: y - h, width: w, height: h });
+        page.drawRectangle({ x: M + (CW - w) / 2, y: y - h, width: w, height: h, borderColor: LINE, borderWidth: 0.8 });
+      }
+    } catch {
+      top();
+      for (const ln of wrap(safe(font, "This file could not be shown inside the PDF. Download the original file from the admin panel."), font, 10, CW)) {
+        text(ln, M, y - 4, 10, font, MUTED);
+        y -= 14;
+      }
+    }
+  }
 
   // Footer and page numbers on every page
   const pages = doc.getPages();

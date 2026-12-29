@@ -255,10 +255,23 @@ export class SspService {
 
   // The complete registration PDF, made fresh from the saved record each time
   async pdf(id: string) {
-    const r = await this.db.sspRegistration.findUnique({ where: { id }, include: { documents: { select: { kind: true, filename: true, size: true }, orderBy: { createdAt: "asc" } } } });
+    const r = await this.db.sspRegistration.findUnique({ where: { id }, include: { documents: { select: { kind: true, filename: true, size: true, mimeType: true, data: true }, orderBy: { createdAt: "asc" } } } });
     if (!r) return null;
     const line = await this.db.setting.findUnique({ where: { key: "companyLine" } });
-    const pdf = await sspPdf(r, line?.value || DEFAULT_SETTINGS.companyLine, await this.getLogo());
+    // Phone photos are turned the right way up for the PDF (the original file is not changed)
+    const documents = await Promise.all(
+      r.documents.map(async (d) => {
+        if (!d.mimeType.startsWith("image/")) return d;
+        try {
+          const sharp = (await import("sharp")).default;
+          const data = await sharp(Buffer.from(d.data), { limitInputPixels: 80_000_000 }).rotate().resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
+          return { ...d, mimeType: "image/jpeg", data: new Uint8Array(data) };
+        } catch {
+          return d;
+        }
+      })
+    );
+    const pdf = await sspPdf({ ...r, documents }, line?.value || DEFAULT_SETTINGS.companyLine, await this.getLogo());
     const name = [r.firstName, r.middleName, r.lastName].filter(Boolean).join(" ").replace(/[^\p{L}\p{N} .'-]/gu, "").trim();
     await this.audit(r.id, "Downloaded", "Registration PDF");
     return { pdf: Buffer.from(pdf), filename: `Registration - ${r.ref} - ${name} - ${r.courseTitle}.pdf` };
