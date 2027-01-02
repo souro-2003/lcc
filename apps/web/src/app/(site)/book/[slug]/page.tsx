@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CourseImage from "@/components/CourseImage";
 import ZoomText from "@/components/ZoomText";
 import { Suspense } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -78,8 +79,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     <Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.title }]} />
     {course.imageUrl ? (
       <div className="relative max-h-[460px] w-full overflow-hidden bg-navy" style={{ aspectRatio: "16 / 5" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={course.imageUrl} alt={course.title} fetchPriority="high" className="h-full w-full object-cover" />
+        <CourseImage src={course.imageUrl} alt={course.title} label={course.title} priority className="h-full w-full object-cover" />
         <div className="absolute inset-0" style={{ backgroundImage: "linear-gradient(180deg, rgba(25,61,104,0) 50%, rgba(25,61,104,0.55) 100%)" }} />
       </div>
     ) : null}

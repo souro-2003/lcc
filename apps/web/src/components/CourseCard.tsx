@@ -2,6 +2,7 @@ import Link from "next/link";
 import { gbp, savingPence, TYPE_LABEL } from "@/lib/pricing";
 import { upcomingLabels } from "@/lib/dates";
 import ZoomText from "@/components/ZoomText";
+import CourseImage from "@/components/CourseImage";
 
 export type CardCourse = {
   slug: string;
@@ -33,12 +34,7 @@ export default function CourseCard({ course }: { course: CardCourse }) {
         <span className="block h-full origin-left scale-x-0 bg-brand transition-transform duration-500 group-hover:scale-x-100" />
       </span>
       <Link href={href} tabIndex={-1} aria-hidden="true" className="block overflow-hidden bg-neutral/40" style={{ aspectRatio: "16 / 5" }}>
-        {course.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={course.imageUrl} alt={course.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-        ) : (
-          <span className="flex h-full items-center bg-gradient-to-r from-brand/10 to-teal/20 px-6 text-lg font-semibold text-navy/70">{TYPE_LABEL[course.type] ?? course.type} course</span>
-        )}
+        <CourseImage src={course.imageUrl} alt={course.title} label={`${TYPE_LABEL[course.type] ?? course.type} course`} className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
       </Link>
       <div className="flex flex-1 flex-col p-6">
         <div className="flex flex-wrap gap-2">
